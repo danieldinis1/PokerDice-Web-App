@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GradleMigrationSettings" migrationVersion="1" />
+  <component name="GradleSettings">
+    <option name="linkedExternalProjectsSettings">
+      <GradleProjectSettings>
+        <option name="externalProjectPath" value="$PROJECT_DIR$/code/jvm/IMsystem" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/domain" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/gradle-intro" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/host" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/http" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/repository" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/repository-jdbi" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/services" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/servlet-intro" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/spring-boot-mvc-intro" />
+            <option value="$PROJECT_DIR$/code/jvm/IMsystem/spring-context" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+    </option>
+  </component>
+</project>
