@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project version="4">
-  <component name="ProjectModuleManager">
-    <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/2024-daw-leic51d-g06-1.iml" filepath="$PROJECT_DIR$/.idea/2024-daw-leic51d-g06-1.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/host/IMsystem.host.test.iml" filepath="$PROJECT_DIR$/.idea/modules/host/IMsystem.host.test.iml" />
-    </modules>
-  </component>
-</project>
