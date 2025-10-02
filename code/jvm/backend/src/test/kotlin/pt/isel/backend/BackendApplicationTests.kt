@@ -1,4 +1,4 @@
-package pt.isel.Backend
+package pt.isel.backend
 
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest

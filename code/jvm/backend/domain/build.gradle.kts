@@ -3,7 +3,7 @@ plugins {
     id("org.jlleitschuh.gradle.ktlint") version "12.1.1"
 }
 
-group = "isel.daw"
+group = "pt.isel"
 version = "0.0.1-SNAPSHOT"
 
 repositories {
