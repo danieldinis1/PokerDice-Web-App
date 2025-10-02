@@ -1,5 +1,5 @@
-package pt.isel
+package pt.isel.domain
 
-class PasswordValidationInformation(validationInfo: String)
-
-
+data class PasswordValidationInformation(
+    val validationInfo: String,
+)

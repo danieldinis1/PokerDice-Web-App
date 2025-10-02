@@ -1,7 +1,8 @@
-package pt.isel
+package pt.isel.domain
 
 data class User(
     val id: Int,
+    val password: String,
     val username: String,
-    val email: String,
+    val balance: Int,
 )

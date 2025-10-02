@@ -1,7 +1,6 @@
-package pt.isel
+package pt.isel.domain
 
-class AuthUser (
+class AuthUser(
     val user: User,
     val token: String,
 )
-
