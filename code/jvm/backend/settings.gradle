@@ -7,3 +7,4 @@ plugins {
 rootProject.name = 'Backend'
 include("repository-jdbi")
 include("domain")
+include("services")

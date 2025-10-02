@@ -1,4 +1,4 @@
-package pt.isel
+package pt.isel.domain
 
 import kotlinx.datetime.Instant
 
