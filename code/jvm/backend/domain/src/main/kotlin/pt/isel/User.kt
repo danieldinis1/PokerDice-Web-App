@@ -1,4 +1,7 @@
 package pt.isel
 
-class User {
-}
+data class User(
+    val id: Int,
+    val username: String,
+    val email: String,
+)
