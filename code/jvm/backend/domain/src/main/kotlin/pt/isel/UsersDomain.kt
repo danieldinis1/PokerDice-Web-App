@@ -1,4 +1,4 @@
-package pt.isel
+package pt.isel.domain
 
 import kotlinx.datetime.Instant
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -10,7 +10,6 @@ class UsersDomain(
     private val tokenEncoder: TokenEncoder,
     private val config: UsersDomainConfig,
 ) {
-
     fun createValidationInformation(token: String) = tokenEncoder.createValidationInformation(token)
 
     fun createValidationInformationPassword(password: String) =
@@ -25,7 +24,6 @@ class UsersDomain(
         password,
         validationInfo,
     )
-
 
     fun generateTokenValue(): String =
         ByteArray(config.tokenSize).let { byteArray ->
@@ -49,9 +47,7 @@ class UsersDomain(
     ): Boolean {
         val now = clock.now()
         return token.createdAt <= now &&
-                (now - token.createdAt) <= config.tokenExpire &&
-                (now - token.lastUsedAt) <= config.tokenRollingExpire
+            (now - token.createdAt) <= config.tokenExpire &&
+            (now - token.lastUsedAt) <= config.tokenRollingExpire
     }
-
-
 }
