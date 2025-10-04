@@ -2,7 +2,7 @@ package pt.isel.domain
 
 import kotlinx.datetime.Instant
 
-data class LobbyInvite (
+data class LobbyInvite(
     val id: Int,
     val inviteValidationInfo: InviteValidationInformation,
     val inviterId: Int,

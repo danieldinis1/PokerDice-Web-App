@@ -1,5 +1,6 @@
 package pt.isel.domain
 
+import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Component
@@ -38,7 +39,6 @@ class UsersDomain(
         validationInfo,
     )
 
-
     fun generateTokenValue(): String =
         ByteArray(config.tokenSize).let { byteArray ->
             java.security.SecureRandom.getInstanceStrong().nextBytes(byteArray)
@@ -56,14 +56,12 @@ class UsersDomain(
     }
 
     fun isTokenTimeValid(
-        clock: kotlinx.datetime.Clock,
+        clock: Clock,
         token: Token,
     ): Boolean {
         val now = clock.now()
         return token.createdAt <= now &&
-                (now - token.createdAt) <= config.tokenExpire &&
-                (now - token.lastUsedAt) <= config.tokenRollingExpire
+            (now - token.createdAt) <= config.tokenExpire &&
+            (now - token.lastUsedAt) <= config.tokenRollingExpire
     }
-
-
 }
