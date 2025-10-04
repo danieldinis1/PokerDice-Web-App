@@ -1,21 +1,20 @@
 package pt.isel
 
-import pt.isel.domain.Token
-import pt.isel.domain.User
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
 import org.slf4j.LoggerFactory
 import pt.isel.Mappers.UserMapper
 import pt.isel.domain.PasswordValidationInformation
+import pt.isel.domain.Token
 import pt.isel.domain.TokenValidationInformation
+import pt.isel.domain.User
 import java.time.Instant
 
-class UsersRepository( private val handle : Handle): UserRepository {
+class UsersRepository(private val handle: Handle) : UserRepository {
     override fun getUser(userId: Int): User? =
         handle.createQuery("SELECT * FROM dbo.users WHERE id = :id")
             .bind("id", userId).map(UserMapper())
             .findOne().orElse(null)
-
 
     override fun getUser(username: String): User? =
         handle.createQuery("SELECT * FROM dbo.users WHERE username = :username")
@@ -27,23 +26,32 @@ class UsersRepository( private val handle : Handle): UserRepository {
             .map(UserMapper())
             .list()
 
-    override fun createUser(username: String, passwordValidationInfo: PasswordValidationInformation): User {
-        val id = handle.createUpdate("INSERT INTO dbo.users (username, password) VALUES (:username,:password)")
-        .bind("username", username)
-        .bind("password", passwordValidationInfo.validationInfo)
-        .executeAndReturnGeneratedKeys().mapTo(Int::class.java)
-        .one()
-        return User(id,username,passwordValidationInfo,0)
+    override fun createUser(
+        username: String,
+        passwordValidationInfo: PasswordValidationInformation,
+    ): User {
+        val id =
+            handle.createUpdate("INSERT INTO dbo.users (username, password) VALUES (:username,:password)")
+                .bind("username", username)
+                .bind("password", passwordValidationInfo.validationInfo)
+                .executeAndReturnGeneratedKeys().mapTo(Int::class.java)
+                .one()
+        return User(id, username, passwordValidationInfo, 0)
     }
 
     override fun getTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Pair<User, Token>? =
-        handle.createQuery("""SELECT id, username,password, token,created_at,last_used_at from dbo.USERS as users inner join dbo.TOKENS as tokens on users.id = tokens.user_id where  token = :validation_info""")
-            .bind("validation_info",tokenValidationInfo)
+        handle.createQuery(
+            """SELECT id, username,password, token,created_at,last_used_at from dbo.USERS as users inner join dbo.TOKENS as tokens on users.id = tokens.user_id where  token = :validation_info""",
+        )
+            .bind("validation_info", tokenValidationInfo)
             .mapTo<UserAndTokenModel>()
             .singleOrNull()
             ?.userAndToken
 
-    override fun createToken(token: Token, maxTokens: Int){
+    override fun createToken(
+        token: Token,
+        maxTokens: Int,
+    )  {
         val deletions =
             handle
                 .createUpdate(
@@ -74,7 +82,10 @@ class UsersRepository( private val handle : Handle): UserRepository {
             .execute()
     }
 
-    override fun updateTokenLastUsed(token: Token, now: Instant): Int =
+    override fun updateTokenLastUsed(
+        token: Token,
+        now: Instant,
+    ): Int =
         handle
             .createUpdate(
                 """
@@ -85,7 +96,6 @@ class UsersRepository( private val handle : Handle): UserRepository {
             ).bind("last_used_at", now.epochSecond)
             .bind("validation_information", token.tokenValidation.validationInfo)
             .execute()
-
 
     override fun removeTokenValidationInfo(tokenValidationInfo: TokenValidationInformation): Int =
         handle

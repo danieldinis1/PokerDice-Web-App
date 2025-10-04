@@ -1,5 +1,6 @@
 package pt.isel.domain
 
+import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Component
@@ -10,6 +11,19 @@ class UsersDomain(
     private val tokenEncoder: TokenEncoder,
     private val config: UsersDomainConfig,
 ) {
+    companion object {
+        private const val USERNAME_REGEX = "^[a-zA-Z0-9_]{3,64}\$"
+        private const val PASSWORD_MINIMUM_LENGTH = 8
+        private const val PASSWORD_REGEX = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d@\$!%*?&]{$PASSWORD_MINIMUM_LENGTH,}\$"
+    }
+
+    val maxTokenPerUser: Int
+        get() = config.maxTokensPerUser
+
+    fun isValidUsername(username: String): Boolean = USERNAME_REGEX.toRegex().matches(username)
+
+    fun isSafePassword(password: String): Boolean = PASSWORD_REGEX.toRegex().matches(password)
+
     fun createValidationInformation(token: String) = tokenEncoder.createValidationInformation(token)
 
     fun createValidationInformationPassword(password: String) =
@@ -42,7 +56,7 @@ class UsersDomain(
     }
 
     fun isTokenTimeValid(
-        clock: kotlinx.datetime.Clock,
+        clock: Clock,
         token: Token,
     ): Boolean {
         val now = clock.now()

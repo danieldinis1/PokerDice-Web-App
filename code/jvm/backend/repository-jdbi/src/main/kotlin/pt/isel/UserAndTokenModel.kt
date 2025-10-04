@@ -1,10 +1,10 @@
 package pt.isel
 
+import kotlinx.datetime.Instant
 import pt.isel.domain.PasswordValidationInformation
 import pt.isel.domain.Token
 import pt.isel.domain.TokenValidationInformation
 import pt.isel.domain.User
-import java.time.Instant
 
 data class UserAndTokenModel(
     val userId: Int,
@@ -18,12 +18,12 @@ data class UserAndTokenModel(
     val userAndToken: Pair<User, Token>
         get() =
             Pair(
-                User(userId, username, passwordValidation,balance),
+                User(userId, username, passwordValidation, balance),
                 Token(
                     userId,
                     tokenValidation,
-                    Instant.ofEpochSecond(createdAt),
-                    Instant.ofEpochSecond(lastUsedAt),
+                    Instant.fromEpochSeconds(createdAt),
+                    Instant.fromEpochSeconds(lastUsedAt),
                 ),
             )
 }
