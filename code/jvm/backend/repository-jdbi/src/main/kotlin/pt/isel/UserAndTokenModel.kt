@@ -7,9 +7,8 @@ import pt.isel.domain.User
 import java.time.Instant
 
 data class UserAndTokenModel(
-    val id: Int,
-    val name: String,
-    val email: String,
+    val userId: Int,
+    val username: String,
     val passwordValidation: PasswordValidationInformation,
     val balance: Int,
     val tokenValidation: TokenValidationInformation,
@@ -19,9 +18,9 @@ data class UserAndTokenModel(
     val userAndToken: Pair<User, Token>
         get() =
             Pair(
-                User(id, name, passwordValidation,balance),
+                User(userId, username, passwordValidation,balance),
                 Token(
-                    id,
+                    userId,
                     tokenValidation,
                     Instant.ofEpochSecond(createdAt),
                     Instant.ofEpochSecond(lastUsedAt),

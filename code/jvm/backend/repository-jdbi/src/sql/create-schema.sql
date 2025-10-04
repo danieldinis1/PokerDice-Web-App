@@ -8,21 +8,21 @@ create table dbo.USERS (
     balance integer not null default 0
 );
 
-create table dbo.TOKENS (
-    id integer references dbo.USERS(id) on delete cascade not null,
-    tokenValidation varchar(255) unique not null,
+create table dbo.TOKENS(
+    user_id integer references dbo.USERS(id) on delete cascade not null,
+    token_validation varchar(255) not null,
     created_at TIMESTAMP NOT NULL,
     last_used_at TIMESTAMP NOT NULL,
-    expiry_at TIMESTAMP NOT NULL
+    primary key (user_id, token_validation)
 );
 
-create table dbo.LOBBIES (
-    id serial primary key,
-    host integer references dbo.USERS(id) on delete cascade not null,
-    description varchar(255) not null,
-    number_rounds integer not null,
-    max_players integer not null
-);
+    create table dbo.LOBBIES (
+        id serial primary key,
+        host integer references dbo.USERS(id) on delete cascade not null,
+        description varchar(255) not null,
+        number_rounds integer not null,
+        max_players integer not null
+    );
 
 create table dbo.LOBBY_PLAYERS
 (

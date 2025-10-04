@@ -12,7 +12,7 @@ import java.time.Instant
 
 class UsersRepository( private val handle : Handle): UserRepository {
     override fun getUser(userId: Int): User? =
-        handle.createQuery("SELECT * FROM dbo.users WHERE user_id = :id")
+        handle.createQuery("SELECT * FROM dbo.users WHERE id = :id")
             .bind("id", userId).map(UserMapper())
             .findOne().orElse(null)
 
@@ -28,7 +28,7 @@ class UsersRepository( private val handle : Handle): UserRepository {
             .list()
 
     override fun createUser(username: String, passwordValidationInfo: PasswordValidationInformation): User {
-        val id = handle.createUpdate("INSERT INTO dbo.users (username, password) VALUES (:username,:password")
+        val id = handle.createUpdate("INSERT INTO dbo.users (username, password) VALUES (:username,:password)")
         .bind("username", username)
         .bind("password", passwordValidationInfo.validationInfo)
         .executeAndReturnGeneratedKeys().mapTo(Int::class.java)
@@ -69,8 +69,8 @@ class UsersRepository( private val handle : Handle): UserRepository {
                 """.trimIndent(),
             ).bind("user_id", token.userId)
             .bind("token_validation", token.tokenValidation.validationInfo)
-            .bind("created_at", token.createdAt.epochSecond)
-            .bind("last_used_at", token.lastUsedAt.epochSecond)
+            .bind("created_at", token.createdAt)
+            .bind("last_used_at", token.lastUsedAt)
             .execute()
     }
 

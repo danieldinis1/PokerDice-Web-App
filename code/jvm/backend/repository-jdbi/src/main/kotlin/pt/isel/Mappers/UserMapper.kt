@@ -13,8 +13,8 @@ class UserMapper : RowMapper<User> {
     ): User =
         User(
             id = rs.getInt("id"),
-            passwordValidationInfo = PasswordValidationInformation(rs.getString("password_validation")),
-            username = rs.getString("name"),
+            passwordValidationInfo = PasswordValidationInformation(rs.getString("password")),
+            username = rs.getString("username"),
             balance = rs.getInt("balance")
         )
 }
