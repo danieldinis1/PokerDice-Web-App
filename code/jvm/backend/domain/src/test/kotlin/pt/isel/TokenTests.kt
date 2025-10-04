@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test
 import pt.isel.domain.Sha256TokenEncoder
 
 class TokenTests {
-
     private val encoder = Sha256TokenEncoder()
     private val token = "my token"
 
@@ -18,8 +17,5 @@ class TokenTests {
     fun `token is valid for its validation information`() {
         val validationInfo = encoder.createValidationInformation(token)
         assert(encoder.isValidHash(token, validationInfo))
-
     }
-
-
 }
