@@ -1,7 +1,7 @@
 package pt.isel
 
 import org.junit.jupiter.api.Test
-import java.util.Objects.hash
+import pt.isel.domain.Sha256TokenEncoder
 
 class TokenTests {
 

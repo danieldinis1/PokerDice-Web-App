@@ -1,48 +1,59 @@
-
+drop schema dbo cascade;
 create schema dbo;
 
-create table dbo.USER (
+
+create table dbo.USERS(
     id serial primary key,
     username varchar(255) unique not null,
     password varchar(255) not null,
     balance integer not null default 0
 );
 
-create table dbo.TOKEN (
-    id integer references dbo.USER(user_id) on delete cascade not null,
+create table dbo.TOKENS(
+    id integer references dbo.USER(id) on delete cascade not null,
     tokenValidation varchar(255) unique not null,
-    created_at TIMESTAMP NOT NULL,
-    last_used_at TIMESTAMP NOT NULL,
-    expiry_at TIMESTAMP NOT NULL
+    created_at TIMESTAMP not null,
+    last_used_at TIMESTAMP not null
 );
 
-create table dbo.LOBBY (
+create table dbo.LOBBIES(
     id serial primary key,
-    host integer references dbo.USER(user_id) on delete cascade not null,
+    hostId integer references dbo.USER(id) on delete cascade not null,
     description varchar(255) not null,
     number_rounds integer not null,
     max_players integer not null
 );
 
-create table dbo.LOBBY_PLAYER
+create table dbo.LOBBY_PLAYERS
 (
-    lobby integer references dbo.LOBBY (lobby_id) on delete cascade not null,
-    player integer references dbo.USER (user_id) on delete cascade not null,
+    lobbyId integer references dbo.LOBBY (id) on delete cascade not null,
+    player integer references dbo.USER (id) on delete cascade not null,
     is_host boolean not null,
     is_ready boolean not null
 );
 
 
-create table dbo.MATCH (
+create table dbo.MATCHS(
     id serial primary key,
-    lobby integer references dbo.LOBBY(lobby_id) on delete cascade not null,
+    lobbyId integer references dbo.LOBBY(id) on delete cascade not null,
     current_round integer not null,
-    winner_id integer references dbo.USER(user_id) on delete cascade
+    winnerId integer references dbo.USER(id) on delete cascade
 );
 
-create table dbo.ROUND (
-    match integer references dbo.MATCH(match_id) on delete cascade not null,
+create table dbo.ROUNDS(
+    matchId integer references dbo.MATCH(id) on delete cascade not null,
     round integer not null,
-    winner integer references dbo.USER(user_id) on delete cascade,
+    winner integer references dbo.USER(id) on delete cascade,
     is_finished boolean not null default false /* Não sei */
 );
+
+create table dbo.LOBBY_INVITES(
+    id serial primary key,
+    inviteValidationInfo varchar(255) unique not null,
+    inviterId integer references dbo.USER(id) on delete cascade not null,
+    inviteeId integer references dbo.USER(id) on delete cascade not null,
+    lobbyId integer references dbo.LOBBY(id) on delete cascade not null,
+    state varchar(20) not null CHECK (state IN ('pending', 'accepted', 'declined', 'expired')),
+    created_at TIMESTAMP NOT NULL
+);
+

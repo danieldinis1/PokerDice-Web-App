@@ -1,4 +1,4 @@
-package pt.isel
+package pt.isel.domain
 
 interface TokenEncoder {
     fun createValidationInformation(token: String): TokenValidationInformation

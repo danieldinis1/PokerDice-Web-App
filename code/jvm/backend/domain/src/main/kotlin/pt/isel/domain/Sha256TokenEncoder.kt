@@ -1,4 +1,4 @@
-package pt.isel
+package pt.isel.domain
 
 import java.security.MessageDigest
 import java.util.Base64
