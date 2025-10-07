@@ -15,7 +15,7 @@ interface UserRepository {
 
     fun createUser(
         username: String,
-        passwordValidationInfo: PasswordValidationInformation, // Change to class Password??
+        passwordValidationInfo: PasswordValidationInformation,
     ): User
 
     fun getTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Pair<User, Token>?

@@ -3,11 +3,11 @@ package pt.isel
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
 import org.slf4j.LoggerFactory
-import pt.isel.Mappers.UserMapper
 import pt.isel.domain.PasswordValidationInformation
 import pt.isel.domain.Token
 import pt.isel.domain.TokenValidationInformation
 import pt.isel.domain.User
+import pt.isel.mappers.UserMapper
 import java.time.Instant
 
 class UsersRepository(private val handle: Handle) : UserRepository {
@@ -41,7 +41,13 @@ class UsersRepository(private val handle: Handle) : UserRepository {
 
     override fun getTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Pair<User, Token>? =
         handle.createQuery(
-            """SELECT id, username,password, token,created_at,last_used_at from dbo.USERS as users inner join dbo.TOKENS as tokens on users.id = tokens.user_id where  token = :validation_info""",
+            """
+                SELECT id, username,password, token,created_at,last_used_at 
+                from dbo.USERS as users 
+                inner join dbo.TOKENS as tokens 
+                on users.id = tokens.user_id 
+                where  token = :validation_info
+            """.trimMargin(),
         )
             .bind("validation_info", tokenValidationInfo)
             .mapTo<UserAndTokenModel>()
@@ -51,7 +57,7 @@ class UsersRepository(private val handle: Handle) : UserRepository {
     override fun createToken(
         token: Token,
         maxTokens: Int,
-    )  {
+    ) {
         val deletions =
             handle
                 .createUpdate(
