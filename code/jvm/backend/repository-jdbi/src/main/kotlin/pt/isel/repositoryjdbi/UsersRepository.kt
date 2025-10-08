@@ -1,30 +1,54 @@
-package pt.isel
+package pt.isel.repositoryjdbi
 
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
-import org.slf4j.LoggerFactory
 import pt.isel.domain.PasswordValidationInformation
 import pt.isel.domain.Token
 import pt.isel.domain.TokenValidationInformation
 import pt.isel.domain.User
-import pt.isel.mappers.UserMapper
+import pt.isel.repository.RepositoryUser
+import pt.isel.repositoryjdbi.mappers.UserMapper
 import java.time.Instant
 
-class UsersRepository(private val handle: Handle) : UserRepository {
-    override fun getUser(userId: Int): User? =
+class UsersRepository(private val handle: Handle) : RepositoryUser {
+    override fun findById(userId: Int): User? =
         handle.createQuery("SELECT * FROM dbo.users WHERE id = :id")
             .bind("id", userId).map(UserMapper())
             .findOne().orElse(null)
 
-    override fun getUser(username: String): User? =
-        handle.createQuery("SELECT * FROM dbo.users WHERE username = :username")
-            .bind("username", username).map(UserMapper())
-            .findOne().orElse(null)
-
-    override fun getAllUsers(): List<User> =
+    override fun findAll(): List<User> =
         handle.createQuery("SELECT * FROM dbo.USERS")
             .map(UserMapper())
             .list()
+
+    override fun save(entity: User) {
+        handle
+            .createUpdate(
+                """
+            UPDATE dbo.users 
+            SET name = :name, email = :email 
+            WHERE id = :id
+            """,
+            ).bindBean(entity)
+            .execute()
+    }
+
+    override fun deleteById(id: Int) {
+        handle
+            .createUpdate("DELETE FROM dbo.users WHERE id = :id")
+            .bind("id", id)
+            .execute()
+    }
+
+    override fun clear() {
+        handle.createUpdate("DELETE FROM dbo.Tokens").execute()
+        handle.createUpdate("DELETE FROM dbo.users").execute()
+    }
+
+    override fun getUserByUsername(username: String): User? =
+        handle.createQuery("SELECT * FROM dbo.users WHERE username = :username")
+            .bind("username", username).map(UserMapper())
+            .findOne().orElse(null)
 
     override fun createUser(
         username: String,
@@ -73,8 +97,6 @@ class UsersRepository(private val handle: Handle) : UserRepository {
                 .bind("offset", maxTokens - 1)
                 .execute()
 
-        logger.info("{} tokens deleted when creating new token", deletions)
-
         handle
             .createUpdate(
                 """
@@ -103,7 +125,7 @@ class UsersRepository(private val handle: Handle) : UserRepository {
             .bind("validation_information", token.tokenValidation.validationInfo)
             .execute()
 
-    override fun removeTokenValidationInfo(tokenValidationInfo: TokenValidationInformation): Int =
+    override fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Int =
         handle
             .createUpdate(
                 """
@@ -112,8 +134,4 @@ class UsersRepository(private val handle: Handle) : UserRepository {
             """,
             ).bind("validation_information", tokenValidationInfo.validationInfo)
             .execute()
-
-    companion object {
-        private val logger = LoggerFactory.getLogger(UserRepository::class.java)
-    }
 }

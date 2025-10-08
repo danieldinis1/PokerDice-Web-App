@@ -1,10 +1,10 @@
-package pt.isel
+package pt.isel.repositoryjdbi
 
-import kotlinx.datetime.Instant
 import pt.isel.domain.PasswordValidationInformation
 import pt.isel.domain.Token
 import pt.isel.domain.TokenValidationInformation
 import pt.isel.domain.User
+import java.time.Instant
 
 data class UserAndTokenModel(
     val userId: Int,
@@ -22,8 +22,8 @@ data class UserAndTokenModel(
                 Token(
                     userId,
                     tokenValidation,
-                    Instant.fromEpochSeconds(createdAt),
-                    Instant.fromEpochSeconds(lastUsedAt),
+                    Instant.ofEpochSecond(createdAt),
+                    Instant.ofEpochSecond(lastUsedAt),
                 ),
             )
 }
