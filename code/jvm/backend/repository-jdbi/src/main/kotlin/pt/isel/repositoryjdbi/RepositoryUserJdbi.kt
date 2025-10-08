@@ -10,10 +10,10 @@ import pt.isel.repository.RepositoryUser
 import pt.isel.repositoryjdbi.mappers.UserMapper
 import java.time.Instant
 
-class UsersRepository(private val handle: Handle) : RepositoryUser {
-    override fun findById(userId: Int): User? =
+class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
+    override fun findById(id: Int): User? =
         handle.createQuery("SELECT * FROM dbo.users WHERE id = :id")
-            .bind("id", userId).map(UserMapper())
+            .bind("id", id).map(UserMapper())
             .findOne().orElse(null)
 
     override fun findAll(): List<User> =
@@ -51,16 +51,16 @@ class UsersRepository(private val handle: Handle) : RepositoryUser {
             .findOne().orElse(null)
 
     override fun createUser(
-        username: String,
-        passwordValidationInfo: PasswordValidationInformation,
+        name: String,
+        passwordValidation: PasswordValidationInformation,
     ): User {
         val id =
             handle.createUpdate("INSERT INTO dbo.users (username, password) VALUES (:username,:password)")
-                .bind("username", username)
-                .bind("password", passwordValidationInfo.validationInfo)
+                .bind("username", name)
+                .bind("password", passwordValidation.validationInfo)
                 .executeAndReturnGeneratedKeys().mapTo(Int::class.java)
                 .one()
-        return User(id, username, passwordValidationInfo, 0)
+        return User(id, name, passwordValidation, 0)
     }
 
     override fun getTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Pair<User, Token>? =
@@ -82,21 +82,6 @@ class UsersRepository(private val handle: Handle) : RepositoryUser {
         token: Token,
         maxTokens: Int,
     ) {
-        val deletions =
-            handle
-                .createUpdate(
-                    """
-                    delete from dbo.Tokens 
-                    where user_id = :user_id 
-                        and token_validation in (
-                            select token_validation from dbo.Tokens where user_id = :user_id 
-                                order by last_used_at desc offset :offset
-                        )
-                    """.trimIndent(),
-                ).bind("user_id", token.userId)
-                .bind("offset", maxTokens - 1)
-                .execute()
-
         handle
             .createUpdate(
                 """
