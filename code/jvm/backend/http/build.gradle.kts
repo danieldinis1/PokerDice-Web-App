@@ -22,6 +22,10 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.16")
 
     implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.4.1")
+
+    testImplementation("org.springframework:spring-test:6.2.11")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test {

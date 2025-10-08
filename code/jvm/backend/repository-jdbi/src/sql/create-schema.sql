@@ -1,6 +1,4 @@
-drop schema dbo cascade;
-create schema dbo;
-
+CREATE SCHEMA IF NOT EXISTS dbo;
 
 create table dbo.USERS(
     id serial primary key,
