@@ -1,4 +1,4 @@
-package pt.isel.service
+package pt.isel.services
 
 sealed class Either<out L, out R> {
     data class Left<out L>(

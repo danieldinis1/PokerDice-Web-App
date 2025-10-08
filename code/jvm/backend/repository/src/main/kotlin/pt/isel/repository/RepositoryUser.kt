@@ -1,4 +1,4 @@
-package pt.isel
+package pt.isel.repository
 
 import pt.isel.domain.PasswordValidationInformation
 import pt.isel.domain.Token
@@ -6,17 +6,16 @@ import pt.isel.domain.TokenValidationInformation
 import pt.isel.domain.User
 import java.time.Instant
 
-interface UserRepository {
-    fun getUser(userId: Int): User?
-
-    fun getUser(username: String): User?
-
-    fun getAllUsers(): List<User>
-
+/**
+ * Repository interface for managing users, extends the generic Repository
+ */
+interface RepositoryUser : Repository<User> {
     fun createUser(
-        username: String,
-        passwordValidationInfo: PasswordValidationInformation,
+        name: String,
+        passwordValidation: PasswordValidationInformation,
     ): User
+
+    fun getUserByUsername(username: String): User?
 
     fun getTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Pair<User, Token>?
 
@@ -30,5 +29,5 @@ interface UserRepository {
         now: Instant,
     ): Int
 
-    fun removeTokenValidationInfo(tokenValidationInfo: TokenValidationInformation): Int
+    fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Int
 }

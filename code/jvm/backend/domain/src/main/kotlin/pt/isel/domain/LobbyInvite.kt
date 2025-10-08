@@ -1,6 +1,6 @@
 package pt.isel.domain
 
-import kotlinx.datetime.Instant
+import java.time.Instant
 
 data class LobbyInvite(
     val id: Int,

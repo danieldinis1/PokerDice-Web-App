@@ -1,9 +1,10 @@
 package pt.isel.domain
 
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Component
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 
 @Component
 class UsersDomain(
@@ -59,9 +60,9 @@ class UsersDomain(
         clock: Clock,
         token: Token,
     ): Boolean {
-        val now = clock.now()
+        val now = Instant.now(clock) // Corrigido para usar Instant.now(clock)
         return token.createdAt <= now &&
-            (now - token.createdAt) <= config.tokenExpire &&
-            (now - token.lastUsedAt) <= config.tokenRollingExpire
+            Duration.between(token.createdAt, now) <= config.tokenExpire &&
+            Duration.between(token.lastUsedAt, now) <= config.tokenRollingExpire
     }
 }
