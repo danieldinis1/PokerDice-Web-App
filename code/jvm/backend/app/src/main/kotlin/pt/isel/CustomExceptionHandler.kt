@@ -1,4 +1,4 @@
-package pt.isel.app
+package pt.isel
 
 import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory

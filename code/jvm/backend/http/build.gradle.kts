@@ -16,7 +16,8 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":services"))
 
-    implementation("org.springframework:spring-webmvc:6.1.13")
+    implementation("org.springframework:spring-webmvc:6.2.11")
+
     compileOnly("jakarta.servlet:jakarta.servlet-api:6.1.0")
 
     implementation("org.slf4j:slf4j-api:2.0.16")

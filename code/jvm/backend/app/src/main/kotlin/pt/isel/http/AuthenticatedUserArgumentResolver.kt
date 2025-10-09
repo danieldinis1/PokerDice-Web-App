@@ -1,4 +1,4 @@
-package pt.isel.app.http
+package pt.isel.http
 
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.core.MethodParameter

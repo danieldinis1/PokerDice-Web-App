@@ -1,4 +1,4 @@
-package pt.isel.app
+package pt.isel
 
 import org.jdbi.v3.core.Jdbi
 import org.postgresql.ds.PGSimpleDataSource
@@ -10,12 +10,13 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
-import pt.isel.app.http.AuthenticatedUserArgumentResolver
-import pt.isel.app.http.AuthenticationInterceptor
 import pt.isel.domain.Sha256TokenEncoder
 import pt.isel.domain.UsersDomainConfig
+import pt.isel.http.AuthenticatedUserArgumentResolver
+import pt.isel.http.AuthenticationInterceptor
 import pt.isel.repositoryjdbi.TransactionManagerJdbi
 import pt.isel.repositoryjdbi.configureWithAppRequirements
+import pt.isel.services.UserAuthService
 import java.time.Clock
 import java.time.Duration
 
@@ -65,6 +66,9 @@ class AppPokerDice {
             maxTokensPerUser = 3,
             minPasswordLength = 4,
         )
+
+    @Bean
+    fun userAuthService() = UserAuthService(passwordEncoder(), tokenEncoder(), usersDomainConfig(), trxManagerJdbi(jdbi()), clock())
 }
 
 fun main(args: Array<String>) {
