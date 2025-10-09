@@ -1,4 +1,4 @@
-package pt.isel.app.http
+package pt.isel.http
 
 import org.springframework.stereotype.Component
 import pt.isel.domain.AuthUser

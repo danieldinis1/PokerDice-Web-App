@@ -1,4 +1,4 @@
-package pt.isel.app.http
+package pt.isel.http
 
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -29,7 +29,7 @@ class AuthenticationInterceptor(
                 response.addHeader(NAME_WWW_AUTHENTICATE_HEADER, RequestTokenProcessor.SCHEME)
                 false
             } else {
-                AuthenticatedUserArgumentResolver.Companion.addUserTo(user, request)
+                AuthenticatedUserArgumentResolver.addUserTo(user, request)
                 true
             }
         }
