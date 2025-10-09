@@ -13,6 +13,8 @@ dependencies {
     api(project(":repository"))
     api(project(":domain"))
 
+    implementation("org.springframework:spring-context")
+
     // For dependency injection
     implementation("jakarta.inject:jakarta.inject-api:2.0.1")
 

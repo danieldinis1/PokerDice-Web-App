@@ -18,16 +18,6 @@ import pt.isel.services.UserError
 class UserController(
     private val userService: UserAuthService,
 ) {
-    /**
-     * Try with:
-     curl -X POST http://localhost:8080/api/users \
-     -H "Content-Type: application/json" \
-     -d '{
-     "name": "Paul Atreides",
-     "email": "paul@atreides.com",
-     "password": "muadib"
-     }'
-     */
     @PostMapping(Uris.Users.REGISTER)
     fun createUser(
         @RequestBody userInput: UserInput,

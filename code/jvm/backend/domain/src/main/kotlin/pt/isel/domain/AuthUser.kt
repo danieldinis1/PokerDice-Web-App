@@ -2,5 +2,5 @@ package pt.isel.domain
 
 class AuthUser(
     val user: User,
-    val token: Token,
+    val token: String,
 )
