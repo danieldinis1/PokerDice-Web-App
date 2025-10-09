@@ -15,6 +15,8 @@ dependencies {
     implementation(project(":repository"))
 
     implementation("jakarta.inject:jakarta.inject-api:2.0.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.4.0")
+    implementation("ch.qos.logback:logback-classic:1.4.14")
 
     // for JDBI
     implementation("org.jdbi:jdbi3-core:3.37.1")
@@ -25,12 +27,15 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
 
     // To use Kotlin specific date and time functions
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.4.1")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation(kotlin("test"))
 }
 
 tasks.test {
     useJUnitPlatform()
+    systemProperty("DB_USER", "postgres")
+    systemProperty("DB_PASSWORD", "password")
 }
 kotlin {
     jvmToolchain(21)
