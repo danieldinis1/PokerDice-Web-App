@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm")
+    kotlin("jvm") version "1.9.25"
     kotlin("plugin.spring")
     id("org.springframework.boot") version "3.3.3"
     id("io.spring.dependency-management") version "1.1.6"
@@ -16,6 +16,8 @@ repositories {
 dependencies {
     api(project(":http"))
     implementation(project(":repository-jdbi"))
+    implementation(project(":domain"))
+    implementation(project(":services"))
 
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
@@ -68,7 +70,7 @@ tasks.register<Copy>("extractUberJar") {
     from(
         zipTree(
             layout.buildDirectory
-                .file("libs/lesson12-agenda-app-$version.jar")
+                .file("libs/app-0.0.1-SNAPSHOT.jar")
                 .get()
                 .toString(),
         ),
@@ -90,7 +92,7 @@ tasks.register<Exec>("buildImagePostgres") {
         dockerImagePostgres, // Name:tag of the image to be built (e.g., "my-postgres:test")
         "-f", // Flag to specify a custom Dockerfile
         "docker/Dockerfile-postgres", // Path to the Dockerfile used to build the image
-        "../lesson13-agenda-repository-jdbi", // Build context directory containing files referenced by the Dockerfile
+        "../repository-jdbi", // Build context directory containing files referenced by the Dockerfile
     )
 }
 

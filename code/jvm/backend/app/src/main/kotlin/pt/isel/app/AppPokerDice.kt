@@ -67,6 +67,6 @@ class AppPokerDice {
         )
 }
 
-fun main() {
-    runApplication<AppPokerDice>()
+fun main(args: Array<String>) {
+    runApplication<AppPokerDice>(*args)
 }
