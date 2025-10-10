@@ -2,12 +2,12 @@ services:
   # Just a machine running ubuntu, with 'dig' installed so that we can observe the docker compose environment.
   ubuntu:
     container_name: ubuntu
-    image: agenda-ubuntu
+    image: pokerdice-ubuntu
     tty: true
 
-  agenda-postgres:
-    container_name: agenda-postgres
-    image: agenda-postgres
+  pokerdice-postgres:
+    container_name: pokerdice-postgres
+    image: pokerdice-postgres
     environment:
       - POSTGRES_USER=dbuser
       - POSTGRES_PASSWORD=postgres
@@ -15,12 +15,12 @@ services:
     ports:
       - 5432:5432
 
-  agenda-jvm:
-    container_name: agenda-jvm
-    hostname: agenda-jvm
-    image: agenda-jvm
+  pokerdice-jvm:
+    container_name: pokerdice-jvm
+    hostname: pokerdice-jvm
+    image: pokerdice-jvm
     environment:
       PORT: 8080
-      DB_URL: "jdbc:postgresql://agenda-postgres:5432/db?user=dbuser&password=postgres"
+      DB_URL: "jdbc:postgresql://pokerdice-postgres:5432/db?user=dbuser&password=postgres"
     ports:
       - 8080:8080

@@ -51,9 +51,9 @@ kotlin {
 /**
  * Docker related tasks
  */
-val dockerImageJvm = "agenda-jvm"
-val dockerImagePostgres = "agenda-postgres"
-val dockerImageUbuntu = "agenda-ubuntu"
+val dockerImageJvm = "pokerdice-jvm"
+val dockerImagePostgres = "pokerdice-postgres"
+val dockerImageUbuntu = "pokerdice-ubuntu"
 val dockerExe =
     when (
         org.gradle.internal.os.OperatingSystem
