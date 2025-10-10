@@ -2,15 +2,22 @@ package pt.isel.http
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import pt.isel.domain.AuthUser
 import pt.isel.domain.User
 import pt.isel.http.model.Problem
+import pt.isel.http.model.UserCreateTokenInputModel
+import pt.isel.http.model.UserCreateTokenOutputModel
+import pt.isel.http.model.UserHomeOutputModel
 import pt.isel.http.model.UserInput
 import pt.isel.services.Either
 import pt.isel.services.Failure
 import pt.isel.services.Success
+import pt.isel.services.TokenCreationError
 import pt.isel.services.UserAuthService
 import pt.isel.services.UserError
 
@@ -18,7 +25,7 @@ import pt.isel.services.UserError
 class UserController(
     private val userService: UserAuthService,
 ) {
-    @PostMapping(Uris.Users.REGISTER)
+    @PostMapping(Uris.Users.CREATE)
     fun createUser(
         @RequestBody userInput: UserInput,
     ): ResponseEntity<*> {
@@ -44,4 +51,47 @@ class UserController(
                 }
         }
     }
+
+    @PostMapping(Uris.Users.TOKEN)
+    fun token(
+        @RequestBody input: UserCreateTokenInputModel,
+    ): ResponseEntity<*> {
+        val res = userService.createToken(input.username, input.password)
+        return when (res) {
+            is Success ->
+                ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(UserCreateTokenOutputModel(res.value.tokenValue))
+
+            is Failure ->
+                when (res.value) {
+                    TokenCreationError.UserOrPasswordAreInvalid ->
+                        Problem.UserOrPasswordAreInvalid.response(HttpStatus.BAD_REQUEST)
+                }
+        }
+    }
+
+    @PostMapping(Uris.Users.LOGOUT)
+    fun logout(user: AuthUser) {
+        userService.revokeToken(user.token)
+    }
+
+    @GetMapping(Uris.Users.GET_BY_ID)
+    fun getById(
+        @PathVariable id: String,
+    ) {
+// TODO()
+    }
+
+    @GetMapping(Uris.Users.HOME)
+    fun userHome(userAuthenticatedUser: AuthUser): ResponseEntity<UserHomeOutputModel> =
+        ResponseEntity
+            .status(HttpStatus.OK)
+            .body(
+                UserHomeOutputModel(
+                    id = userAuthenticatedUser.user.id,
+                    username = userAuthenticatedUser.user.username,
+                    balance = userAuthenticatedUser.user.balance,
+                ),
+            )
 }

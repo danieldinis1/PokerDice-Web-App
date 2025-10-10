@@ -8,9 +8,8 @@ create table dbo.USERS(
 );
 
 create table dbo.TOKENS(
-    id integer references dbo.USERS(id) on delete cascade not null,
-    token varchar(255) unique not null,
-    tokenValidation varchar(255) unique not null,
+    user_id  integer references dbo.USERS(id) on delete cascade not null,
+    token_validation varchar(255) unique not null,
     created_at TIMESTAMP not null,
     last_used_at TIMESTAMP not null
 );
