@@ -31,7 +31,7 @@ create table dbo.LOBBY_PLAYERS
 );
 
 
-create table dbo.MATCHS(
+create table dbo.MATCHES(
     id serial primary key,
     lobbyId integer references dbo.LOBBIES(id) on delete cascade not null,
     current_round integer not null,
@@ -39,7 +39,7 @@ create table dbo.MATCHS(
 );
 
 create table dbo.ROUNDS(
-    matchId integer references dbo.MATCHS(id) on delete cascade not null,
+    matchId integer references dbo.MATCHES(id) on delete cascade not null,
     round integer not null,
     winner integer references dbo.USERS(id) on delete cascade,
     is_finished boolean not null default false /* Não sei */
