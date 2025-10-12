@@ -27,11 +27,12 @@ create table dbo.LOBBY_PLAYERS
     lobbyId integer references dbo.LOBBIES(id) on delete cascade not null,
     player integer references dbo.USERS(id) on delete cascade not null,
     is_host boolean not null,
-    is_ready boolean not null
+    is_ready boolean not null,
+    primary key (lobbyId, player)
 );
 
 
-create table dbo.MATCHS(
+create table dbo.MATCHES(
     id serial primary key,
     lobbyId integer references dbo.LOBBIES(id) on delete cascade not null,
     current_round integer not null,
@@ -39,10 +40,12 @@ create table dbo.MATCHS(
 );
 
 create table dbo.ROUNDS(
-    matchId integer references dbo.MATCHS(id) on delete cascade not null,
+    matchId integer references dbo.MATCHES(id) on delete cascade not null,
     round integer not null,
     winner integer references dbo.USERS(id) on delete cascade,
-    is_finished boolean not null default false /* Não sei */
+    bet integer not null default 0,
+    is_finished boolean not null default false, /* Não sei */
+    primary key (matchId, round)
 );
 
 create table dbo.LOBBY_INVITES(
@@ -55,3 +58,13 @@ create table dbo.LOBBY_INVITES(
     created_at TIMESTAMP NOT NULL
 );
 
+create table dbo.HANDS(
+    id serial primary key,
+    matchId integer not null,
+    round integer not null,
+    playerId integer references dbo.USERS(id) on delete cascade not null,
+    handType varchar(255) not null,
+    hand_rank integer not null default 0,
+    rolls_remaining integer not null default 3,
+    foreign key (matchId, round) references dbo.ROUNDS(matchId, round) on delete cascade
+);

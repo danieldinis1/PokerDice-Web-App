@@ -1,8 +1,9 @@
 
-drop table if exists users;
-drop table if exists tokens;
-drop table if exists lobby_players;
-drop table if exists lobbies;
-drop table if exists rounds;
-drop table if exists matches;
-drop table if exists lobby_invites;
+drop table if exists dbo.hands;
+drop table if exists dbo.rounds;
+drop table if exists dbo.matches;
+drop table if exists dbo.lobby_invites;
+drop table if exists dbo.lobby_players;
+drop table if exists dbo.lobbies;
+drop table if exists dbo.tokens;
+drop table if exists dbo.users;

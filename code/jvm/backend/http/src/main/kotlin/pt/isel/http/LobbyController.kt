@@ -1,0 +1,93 @@
+package pt.isel.http
+
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RestController
+import pt.isel.domain.AuthUser
+import pt.isel.domain.Lobby
+import pt.isel.http.model.CreateLobbyInputModel
+import pt.isel.http.model.LobbyOutputModel
+import pt.isel.http.model.Problem
+import pt.isel.services.Either
+import pt.isel.services.Failure
+import pt.isel.services.LobbyError
+import pt.isel.services.LobbyService
+import pt.isel.services.Success
+
+@RestController
+class LobbyController(
+    private val lobbyService: LobbyService,
+) {
+    @PostMapping(Uris.Lobbies.CREATE)
+    fun createLobby(
+        @RequestBody input: CreateLobbyInputModel,
+        user: AuthUser,
+    ): ResponseEntity<*> {
+        val result: Either<LobbyError, Lobby> =
+            lobbyService.createLobby(
+                hostId = user.user.id,
+                description = input.description,
+                numberRounds = input.numberRounds,
+                maxPlayers = input.maxPlayers,
+            )
+
+        return when (result) {
+            is Success ->
+                ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .header(
+                        "Location",
+                        "/api/lobbies/${result.value.id}",
+                    ).body(
+                        LobbyOutputModel(
+                            id = result.value.id,
+                            hostId = result.value.hostId,
+                            description = result.value.description,
+                            numberRounds = result.value.numberRounds,
+                            maxPlayers = result.value.maxPlayers,
+                        ),
+                    )
+
+            is Failure ->
+                when (result.value) {
+                    LobbyError.InvalidNumberOfRounds ->
+                        Problem.InvalidNumberOfRounds.response(HttpStatus.BAD_REQUEST)
+
+                    LobbyError.InvalidMaxPlayers ->
+                        Problem.InvalidMaxPlayers.response(HttpStatus.BAD_REQUEST)
+                }
+        }
+    }
+
+    @GetMapping(Uris.Lobbies.GET_BY_ID)
+    fun getLobbyById(
+        @PathVariable id: String,
+    ): ResponseEntity<*> {
+        return try {
+            val lobbyId = id.toInt()
+            val lobby = lobbyService.getLobbyById(lobbyId)
+
+            if (lobby != null) {
+                ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(
+                        LobbyOutputModel(
+                            id = lobby.id,
+                            hostId = lobby.hostId,
+                            description = lobby.description,
+                            numberRounds = lobby.numberRounds,
+                            maxPlayers = lobby.maxPlayers,
+                        ),
+                    )
+            } else {
+                Problem.LobbyNotFound.response(HttpStatus.NOT_FOUND)
+            }
+        } catch (e: NumberFormatException) {
+            Problem.LobbyNotFound.response(HttpStatus.BAD_REQUEST)
+        }
+    }
+}

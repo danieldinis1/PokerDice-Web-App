@@ -40,5 +40,11 @@ sealed class Problem(
 
     data object UserNotFound : Problem(URI("$PROBLEM_URI_PATH/user-not-found"))
 
+    data object InvalidNumberOfRounds : Problem(URI("$PROBLEM_URI_PATH/invalid-number-of-rounds"))
+
+    data object InvalidMaxPlayers : Problem(URI("$PROBLEM_URI_PATH/invalid-max-players"))
+
+    data object LobbyNotFound : Problem(URI("$PROBLEM_URI_PATH/lobby-not-found"))
+
     data object InvalidRequestContent : Problem(URI("$PROBLEM_URI_PATH/invalid-request-content"))
 }

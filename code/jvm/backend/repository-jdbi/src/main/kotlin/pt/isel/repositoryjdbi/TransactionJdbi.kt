@@ -7,6 +7,7 @@ class TransactionJdbi(
     private val handle: Handle,
 ) : Transaction {
     override val repoUsers = RepositoryUserJdbi(handle)
+    override val repoLobbies = RepositoryLobbyJdbi(handle)
 
     override fun rollback() {
         handle.rollback()

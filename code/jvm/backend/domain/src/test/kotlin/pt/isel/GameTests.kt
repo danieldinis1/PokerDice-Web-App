@@ -47,6 +47,8 @@ class GameTests {
         assertEquals(Rank.FIVE_OF_A_KIND, hand.rank)
     }
 
+    // TODO() Fix this gamble test
+
     @Test
     fun `rollHand only rolls dices marked as ROLL`() {
         val initial = arrayOf(Dice.ACE, Dice.KING, Dice.QUEEN, Dice.JACK, Dice.TEN)

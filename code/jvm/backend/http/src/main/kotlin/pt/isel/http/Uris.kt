@@ -27,4 +27,13 @@ object Uris {
 
         fun addBalance(): URI = URI(ADD_BALANCE)
     }
+
+    object Lobbies {
+        const val CREATE = "$PREFIX/lobbies"
+        const val GET_BY_ID = "$PREFIX/lobbies/{id}"
+
+        fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
+
+        fun create(): URI = URI(CREATE)
+    }
 }
