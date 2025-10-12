@@ -8,15 +8,18 @@ import pt.isel.repositoryjdbi.UserAndTokenModel
 import java.sql.ResultSet
 
 class UserAndTokenMapper : RowMapper<UserAndTokenModel> {
-    override fun map(rs: ResultSet, ctx: StatementContext): UserAndTokenModel {
+    override fun map(
+        rs: ResultSet,
+        ctx: StatementContext,
+    ): UserAndTokenModel {
         return UserAndTokenModel(
             userId = rs.getInt("id"),
             username = rs.getString("username"),
             passwordValidation = PasswordValidationInformation(rs.getString("password")),
             balance = rs.getInt("balance"),
             tokenValidation = TokenValidationInformation(rs.getString("token_validation")),
-            createdAt = rs.getLong("created_at"),
-            lastUsedAt = rs.getLong("last_used_at")
+            createdAt = rs.getTimestamp("created_at").time / 1000,
+            lastUsedAt = rs.getTimestamp("last_used_at").time / 1000,
         )
     }
 }

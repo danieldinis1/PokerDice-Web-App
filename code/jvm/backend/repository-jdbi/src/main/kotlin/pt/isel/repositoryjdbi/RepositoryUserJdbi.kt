@@ -9,6 +9,7 @@ import pt.isel.domain.TokenValidationInformation
 import pt.isel.domain.User
 import pt.isel.repository.RepositoryUser
 import pt.isel.repositoryjdbi.mappers.UserMapper
+import pt.isel.repositoryjdbi.mappers.UserAndTokenMapper
 import java.time.Instant
 
 class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
@@ -68,14 +69,14 @@ class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
         handle
             .createQuery(
                 """
-                select id, username, password, token_validation, created_at, last_used_at
+                select users.id, users.username, users.password, users.balance, tokens.token_validation, tokens.created_at, tokens.last_used_at
                 from dbo.Users as users 
                 inner join dbo.Tokens as tokens 
                 on users.id = tokens.user_id
-                where token_validation = :validation_information
+                where tokens.token_validation = :validation_information
             """,
             ).bind("validation_information", tokenValidationInfo.validationInfo)
-            .mapTo<UserAndTokenModel>()
+            .map(UserAndTokenMapper())
             .singleOrNull()
             ?.userAndToken
 
@@ -91,8 +92,8 @@ class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
                 """.trimIndent(),
             ).bind("user_id", token.userId)
             .bind("token_validation", token.tokenValidation.validationInfo)
-            .bind("created_at", token.createdAt)
-            .bind("last_used_at", token.lastUsedAt)
+            .bind("created_at", java.sql.Timestamp.from(token.createdAt))
+            .bind("last_used_at", java.sql.Timestamp.from(token.lastUsedAt))
             .execute()
     }
 
@@ -107,7 +108,7 @@ class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
                 set last_used_at = :last_used_at
                 where token_validation = :validation_information
                 """.trimIndent(),
-            ).bind("last_used_at", now.epochSecond)
+            ).bind("last_used_at", java.sql.Timestamp.from(now))
             .bind("validation_information", token.tokenValidation.validationInfo)
             .execute()
 
