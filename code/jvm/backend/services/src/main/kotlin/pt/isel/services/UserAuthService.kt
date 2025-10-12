@@ -124,6 +124,12 @@ class UserAuthService(
         }
     }
 
+    fun getUserById(id: Int): User? {
+        return trxManager.run { trx ->
+            trx.repoUsers.findById(id)
+        }
+    }
+
     private fun canBeToken(token: String): Boolean =
         try {
             getUrlDecoder().decode(token).size == config.tokenSize
@@ -154,6 +160,17 @@ class UserAuthService(
             absoluteExpiration
         } else {
             rollingExpiration
+        }
+    }
+
+    fun addBalance(
+        user: User,
+        amount: Int,
+    ): User {
+        return trxManager.run { trx ->
+            user.balance += amount
+            trx.repoUsers.save(user)
+            user
         }
     }
 }

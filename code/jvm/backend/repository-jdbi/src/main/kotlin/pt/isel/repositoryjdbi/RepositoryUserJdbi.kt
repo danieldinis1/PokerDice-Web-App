@@ -8,8 +8,8 @@ import pt.isel.domain.Token
 import pt.isel.domain.TokenValidationInformation
 import pt.isel.domain.User
 import pt.isel.repository.RepositoryUser
-import pt.isel.repositoryjdbi.mappers.UserMapper
 import pt.isel.repositoryjdbi.mappers.UserAndTokenMapper
+import pt.isel.repositoryjdbi.mappers.UserMapper
 import java.time.Instant
 
 class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
@@ -28,10 +28,12 @@ class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
             .createUpdate(
                 """
             UPDATE dbo.users 
-            SET name = :name, email = :email 
+            SET username = :username, balance = :balance 
             WHERE id = :id
             """,
-            ).bindBean(entity)
+            ).bind("username", entity.username)
+            .bind("balance", entity.balance)
+            .bind("id", entity.id)
             .execute()
     }
 

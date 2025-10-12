@@ -38,5 +38,7 @@ sealed class Problem(
 
     data object UserOrPasswordAreInvalid : Problem(URI("$PROBLEM_URI_PATH/user-or-password-are-invalid"))
 
+    data object UserNotFound : Problem(URI("$PROBLEM_URI_PATH/user-not-found"))
+
     data object InvalidRequestContent : Problem(URI("$PROBLEM_URI_PATH/invalid-request-content"))
 }

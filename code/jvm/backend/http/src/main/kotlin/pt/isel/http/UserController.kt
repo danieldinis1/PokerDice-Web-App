@@ -5,15 +5,18 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 import pt.isel.domain.AuthUser
 import pt.isel.domain.User
 import pt.isel.http.model.Problem
+import pt.isel.http.model.UserAddBalanceInputModel
 import pt.isel.http.model.UserCreateTokenInputModel
 import pt.isel.http.model.UserCreateTokenOutputModel
 import pt.isel.http.model.UserHomeOutputModel
 import pt.isel.http.model.UserInput
+import pt.isel.http.model.UserOutputModel
 import pt.isel.services.Either
 import pt.isel.services.Failure
 import pt.isel.services.Success
@@ -79,8 +82,45 @@ class UserController(
     @GetMapping(Uris.Users.GET_BY_ID)
     fun getById(
         @PathVariable id: String,
-    ) {
-// TODO()
+    ): ResponseEntity<*> {
+        return try {
+            val userId = id.toInt()
+            val user = userService.getUserById(userId)
+
+            if (user != null) {
+                ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(
+                        UserOutputModel(
+                            id = user.id,
+                            username = user.username,
+                            balance = user.balance,
+                        ),
+                    )
+            } else {
+                Problem.UserNotFound.response(HttpStatus.NOT_FOUND)
+            }
+        } catch (e: NumberFormatException) {
+            Problem.UserNotFound.response(HttpStatus.BAD_REQUEST)
+        }
+    }
+
+    @PutMapping(Uris.Users.ADD_BALANCE)
+    fun addBalance(
+        @RequestBody input: UserAddBalanceInputModel,
+        user: AuthUser,
+    ): ResponseEntity<UserOutputModel> {
+        val updatedUser = userService.addBalance(user.user, input.amount)
+
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(
+                UserOutputModel(
+                    id = updatedUser.id,
+                    username = updatedUser.username,
+                    balance = updatedUser.balance,
+                ),
+            )
     }
 
     @GetMapping(Uris.Users.HOME)

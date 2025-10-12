@@ -15,6 +15,7 @@ object Uris {
         const val LOGOUT = "$PREFIX/logout"
         const val GET_BY_ID = "$PREFIX/users/{id}"
         const val HOME = "$PREFIX/me"
+        const val ADD_BALANCE = "$PREFIX/me/balance"
 
         fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
 
@@ -23,5 +24,7 @@ object Uris {
         fun login(): URI = URI(TOKEN)
 
         fun register(): URI = URI(CREATE)
+
+        fun addBalance(): URI = URI(ADD_BALANCE)
     }
 }

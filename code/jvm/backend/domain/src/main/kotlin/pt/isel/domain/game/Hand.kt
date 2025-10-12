@@ -1,7 +1,6 @@
 package pt.isel.domain.game
 
-class Hand (var dices : Array<Dice>, var hold : List<Hold>){
-
+class Hand(var dices: Array<Dice>, var hold: List<Hold>) {
     val rank: Rank
         get() {
             val freq = this.dices.groupingBy { it.value }.eachCount()
@@ -20,7 +19,7 @@ class Hand (var dices : Array<Dice>, var hold : List<Hold>){
             }
         }
 
-    fun rollHand() : Array<Dice> {
+    fun rollHand(): Array<Dice> {
         for (i in hold.indices) {
             if (hold[i] == Hold.ROLL) dices[i] = Dice.roll()
         }

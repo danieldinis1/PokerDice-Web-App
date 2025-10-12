@@ -8,5 +8,5 @@ enum class Rank(val value: Int) {
     THREE_OF_A_KIND(3),
     TWO_PAIR(2),
     ONE_PAIR(1),
-    BUST(0)
+    BUST(0),
 }
