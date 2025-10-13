@@ -50,5 +50,7 @@ sealed class Problem(
 
     data object PlayerAlreadyInLobby : Problem(URI("$PROBLEM_URI_PATH/player-already-in-lobby"))
 
+    data object PlayerNotInLobby : Problem(URI("$PROBLEM_URI_PATH/player-not-in-lobby"))
+
     data object InvalidRequestContent : Problem(URI("$PROBLEM_URI_PATH/invalid-request-content"))
 }

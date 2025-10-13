@@ -15,6 +15,11 @@ interface RepositoryLobby : Repository<Lobby> {
         playerId: Int,
     ): Boolean
 
+    fun leaveLobby(
+        lobbyId: Int,
+        playerId: Int,
+    ): Boolean
+
     fun getLobbyPlayerCount(lobbyId: Int): Int
 
     fun isPlayerInLobby(

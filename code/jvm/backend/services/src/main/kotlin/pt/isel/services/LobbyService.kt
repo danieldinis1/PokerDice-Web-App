@@ -14,6 +14,8 @@ sealed class LobbyError {
     data object LobbyFull : LobbyError()
 
     data object PlayerAlreadyInLobby : LobbyError()
+
+    data object PlayerNotInLobby : LobbyError()
 }
 
 @Named
@@ -74,6 +76,30 @@ class LobbyService(
                 success(Unit)
             } else {
                 failure(LobbyError.PlayerAlreadyInLobby) 
+            }
+        }
+    }
+
+    fun leaveLobby(
+        lobbyId: Int,
+        playerId: Int,
+    ): Either<LobbyError, Unit> {
+        return trxManager.run { trx ->
+            // Verificar se lobby existe
+            trx.repoLobbies.findById(lobbyId)
+                ?: return@run failure(LobbyError.LobbyNotFound)
+
+            // Verificar se player está no lobby
+            if (!trx.repoLobbies.isPlayerInLobby(lobbyId, playerId)) {
+                return@run failure(LobbyError.PlayerNotInLobby)
+            }
+
+            // Remover player do lobby
+            val left = trx.repoLobbies.leaveLobby(lobbyId, playerId)
+            if (left) {
+                success(Unit)
+            } else {
+                failure(LobbyError.PlayerNotInLobby)
             }
         }
     }

@@ -62,14 +62,8 @@ class LobbyController(
                     LobbyError.InvalidMaxPlayers ->
                         Problem.InvalidMaxPlayers.response(HttpStatus.BAD_REQUEST)
 
-                    is LobbyError.LobbyNotFound ->
-                        Problem.LobbyNotFound.response(HttpStatus.NOT_FOUND)
-
-                    is LobbyError.LobbyFull ->
-                        Problem.LobbyFull.response(HttpStatus.CONFLICT)
-
-                    is LobbyError.PlayerAlreadyInLobby ->
-                        Problem.PlayerAlreadyInLobby.response(HttpStatus.CONFLICT)
+                    else ->
+                        ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
                 }
         }
     }
@@ -160,4 +154,37 @@ class LobbyController(
             Problem.LobbyNotFound.response(HttpStatus.BAD_REQUEST)
         }
     }
+
+    @PostMapping(Uris.Lobbies.LEAVE)
+    fun leaveLobby(
+        @PathVariable id: String,
+        user: AuthUser,
+    ): ResponseEntity<*> {
+        return try {
+            val lobbyId = id.toInt()
+            val result = lobbyService.leaveLobby(lobbyId, user.user.id)
+
+            when (result) {
+                is Success ->
+                    ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(mapOf("message" to "Successfully left lobby"))
+
+                is Failure ->
+                    when (result.value) {
+                        is LobbyError.LobbyNotFound ->
+                            Problem.LobbyNotFound.response(HttpStatus.NOT_FOUND)
+
+                        is LobbyError.PlayerNotInLobby ->
+                            Problem.PlayerNotInLobby.response(HttpStatus.CONFLICT)
+
+                        else ->
+                            ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
+                    }
+            }
+        } catch (e: NumberFormatException) {
+            Problem.LobbyNotFound.response(HttpStatus.BAD_REQUEST)
+        }
+    }
 }
+

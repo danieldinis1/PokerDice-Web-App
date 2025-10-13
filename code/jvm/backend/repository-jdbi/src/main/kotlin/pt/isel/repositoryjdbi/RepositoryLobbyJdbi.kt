@@ -85,6 +85,17 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
         return success
     }
 
+    override fun leaveLobby(
+        lobbyId: Int,
+        playerId: Int,
+    ): Boolean {
+        val success = removePlayerFromLobby(lobbyId, playerId)
+        if (success) {
+            decrementPlayerCount(lobbyId)
+        }
+        return success
+    }
+
     override fun getLobbyPlayerCount(lobbyId: Int): Int {
         return handle.createQuery(
             "SELECT COUNT(*) FROM dbo.lobby_players WHERE lobbyId = :lobbyId",
@@ -123,6 +134,17 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
         } catch (e: Exception) {
             false // Em caso de duplicate key ou outro erro
         }
+    }
+
+    private fun removePlayerFromLobby(
+        lobbyId: Int,
+        playerId: Int,
+    ): Boolean {
+        return handle.createUpdate(
+            "DELETE FROM dbo.lobby_players WHERE lobbyId = :lobbyId AND player = :playerId"
+        ).bind("lobbyId", lobbyId)
+            .bind("playerId", playerId)
+            .execute() > 0
     }
 
     override fun startLobby(lobbyId: Int): Boolean {

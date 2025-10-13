@@ -33,6 +33,7 @@ object Uris {
         const val GET_BY_ID = "$PREFIX/lobbies/{id}"
         const val GET_ALL = "$PREFIX/lobbies"
         const val JOIN = "$PREFIX/lobbies/{id}/join"
+        const val LEAVE = "$PREFIX/lobbies/{id}/leave"
 
         fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
 
@@ -41,5 +42,7 @@ object Uris {
         fun getAll(): URI = URI(GET_ALL)
 
         fun join(id: Int): URI = UriTemplate(JOIN).expand(id)
+
+        fun leave(id: Int): URI = UriTemplate(LEAVE).expand(id)
     }
 }
