@@ -49,6 +49,8 @@ class LobbyController(
                             description = result.value.description,
                             numberRounds = result.value.numberRounds,
                             maxPlayers = result.value.maxPlayers,
+                            numberOfPlayers = result.value.numberOfPlayers,
+                            isStarted = result.value.isStarted,
                         ),
                     )
 
@@ -90,6 +92,8 @@ class LobbyController(
                             description = lobby.description,
                             numberRounds = lobby.numberRounds,
                             maxPlayers = lobby.maxPlayers,
+                            numberOfPlayers = lobby.numberOfPlayers,
+                            isStarted = lobby.isStarted,
                         ),
                     )
             } else {
@@ -112,6 +116,8 @@ class LobbyController(
                     description = lobby.description,
                     numberRounds = lobby.numberRounds,
                     maxPlayers = lobby.maxPlayers,
+                    numberOfPlayers = lobby.numberOfPlayers,
+                    isStarted = lobby.isStarted,
                 )
             }
 

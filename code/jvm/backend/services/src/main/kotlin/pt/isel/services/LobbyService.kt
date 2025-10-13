@@ -64,8 +64,8 @@ class LobbyService(
                 return@run failure(LobbyError.PlayerAlreadyInLobby)
             }
 
-            val currentPlayerCount = trx.repoLobbies.getLobbyPlayerCount(lobbyId)
-            if (currentPlayerCount >= lobby.maxPlayers) {
+            // Use numberOfPlayers from the lobby object instead of counting
+            if (lobby.numberOfPlayers >= lobby.maxPlayers) {
                 return@run failure(LobbyError.LobbyFull)
             }
 

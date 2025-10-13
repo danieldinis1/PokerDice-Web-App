@@ -27,4 +27,10 @@ interface RepositoryLobby : Repository<Lobby> {
         playerId: Int,
         isHost: Boolean,
     ): Boolean
+
+    fun startLobby(lobbyId: Int): Boolean
+
+    fun incrementPlayerCount(lobbyId: Int)
+
+    fun decrementPlayerCount(lobbyId: Int)
 }

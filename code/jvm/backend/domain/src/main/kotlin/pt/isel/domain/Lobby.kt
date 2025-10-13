@@ -6,4 +6,6 @@ data class Lobby(
     val description: String,
     val numberRounds: Int,
     val maxPlayers: Int,
+    val numberOfPlayers: Int,
+    val isStarted: Boolean,
 )

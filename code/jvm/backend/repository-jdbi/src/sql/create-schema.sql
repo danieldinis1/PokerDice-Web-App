@@ -19,7 +19,9 @@ create table dbo.LOBBIES(
     hostId integer references dbo.USERS(id) on delete cascade not null,
     description varchar(255) not null,
     number_rounds integer not null,
-    max_players integer not null
+    max_players integer not null,
+    number_of_players integer not null default 0,
+    is_started boolean not null default false
 );
 
 create table dbo.LOBBY_PLAYERS

@@ -23,13 +23,16 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
                 """
                 UPDATE dbo.lobbies 
                 SET hostId = :hostId, description = :description, 
-                    number_rounds = :numberRounds, max_players = :maxPlayers 
+                    number_rounds = :numberRounds, max_players = :maxPlayers,
+                    number_of_players = :numberOfPlayers, is_started = :isStarted
                 WHERE id = :id
                 """,
             ).bind("hostId", entity.hostId)
             .bind("description", entity.description)
             .bind("numberRounds", entity.numberRounds)
             .bind("maxPlayers", entity.maxPlayers)
+            .bind("numberOfPlayers", entity.numberOfPlayers)
+            .bind("isStarted", entity.isStarted)
             .bind("id", entity.id)
             .execute()
     }
@@ -54,8 +57,8 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
         val id =
             handle.createUpdate(
                 """
-            INSERT INTO dbo.lobbies (hostId, description, number_rounds, max_players) 
-            VALUES (:hostId, :description, :numberRounds, :maxPlayers)
+            INSERT INTO dbo.lobbies (hostId, description, number_rounds, max_players, number_of_players, is_started) 
+            VALUES (:hostId, :description, :numberRounds, :maxPlayers, 1, false)
             """,
             ).bind("hostId", hostId)
                 .bind("description", description)
@@ -65,16 +68,21 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
                 .mapTo(Int::class.java)
                 .one()
 
+        // Add the host as a player
         addPlayerToLobby(id, hostId, true)
 
-        return Lobby(id, hostId, description, numberRounds, maxPlayers)
+        return Lobby(id, hostId, description, numberRounds, maxPlayers, 1, false)
     }
 
     override fun joinLobby(
         lobbyId: Int,
         playerId: Int,
     ): Boolean {
-        return addPlayerToLobby(lobbyId, playerId, false)
+        val success = addPlayerToLobby(lobbyId, playerId, false)
+        if (success) {
+            incrementPlayerCount(lobbyId)
+        }
+        return success
     }
 
     override fun getLobbyPlayerCount(lobbyId: Int): Int {
@@ -115,5 +123,26 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
         } catch (e: Exception) {
             false // Em caso de duplicate key ou outro erro
         }
+    }
+
+    override fun startLobby(lobbyId: Int): Boolean {
+        return handle.createUpdate(
+            "UPDATE dbo.lobbies SET is_started = true WHERE id = :lobbyId"
+        ).bind("lobbyId", lobbyId)
+            .execute() > 0
+    }
+
+    override fun incrementPlayerCount(lobbyId: Int) {
+        handle.createUpdate(
+            "UPDATE dbo.lobbies SET number_of_players = number_of_players + 1 WHERE id = :lobbyId"
+        ).bind("lobbyId", lobbyId)
+            .execute()
+    }
+
+    override fun decrementPlayerCount(lobbyId: Int) {
+        handle.createUpdate(
+            "UPDATE dbo.lobbies SET number_of_players = number_of_players - 1 WHERE id = :lobbyId"
+        ).bind("lobbyId", lobbyId)
+            .execute()
     }
 }
