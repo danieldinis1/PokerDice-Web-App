@@ -31,9 +31,12 @@ object Uris {
     object Lobbies {
         const val CREATE = "$PREFIX/lobbies"
         const val GET_BY_ID = "$PREFIX/lobbies/{id}"
+        const val GET_ALL = "$PREFIX/lobbies"
 
         fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
 
         fun create(): URI = URI(CREATE)
+
+        fun getAll(): URI = URI(GET_ALL)
     }
 }

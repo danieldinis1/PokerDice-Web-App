@@ -38,4 +38,10 @@ class LobbyService(
             trx.repoLobbies.findById(id)
         }
     }
+
+    fun getAllLobbies(): List<Lobby> {
+        return trxManager.run { trx ->
+            trx.repoLobbies.findAll()
+        }
+    }
 }

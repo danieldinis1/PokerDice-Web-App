@@ -90,4 +90,23 @@ class LobbyController(
             Problem.LobbyNotFound.response(HttpStatus.BAD_REQUEST)
         }
     }
+
+    @GetMapping(Uris.Lobbies.GET_ALL)
+    fun getAllLobbies(): ResponseEntity<List<LobbyOutputModel>> {
+        val lobbies = lobbyService.getAllLobbies()
+
+        val lobbyOutputs = lobbies.map { lobby ->
+            LobbyOutputModel(
+                id = lobby.id,
+                hostId = lobby.hostId,
+                description = lobby.description,
+                numberRounds = lobby.numberRounds,
+                maxPlayers = lobby.maxPlayers,
+            )
+        }
+
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(lobbyOutputs)
+    }
 }
