@@ -9,4 +9,22 @@ interface RepositoryLobby : Repository<Lobby> {
         numberRounds: Int,
         maxPlayers: Int,
     ): Lobby
+
+    fun joinLobby(
+        lobbyId: Int,
+        playerId: Int,
+    ): Boolean
+
+    fun getLobbyPlayerCount(lobbyId: Int): Int
+
+    fun isPlayerInLobby(
+        lobbyId: Int,
+        playerId: Int,
+    ): Boolean
+
+    fun addPlayerToLobby(
+        lobbyId: Int,
+        playerId: Int,
+        isHost: Boolean,
+    ): Boolean
 }

@@ -46,5 +46,9 @@ sealed class Problem(
 
     data object LobbyNotFound : Problem(URI("$PROBLEM_URI_PATH/lobby-not-found"))
 
+    data object LobbyFull : Problem(URI("$PROBLEM_URI_PATH/lobby-full"))
+
+    data object PlayerAlreadyInLobby : Problem(URI("$PROBLEM_URI_PATH/player-already-in-lobby"))
+
     data object InvalidRequestContent : Problem(URI("$PROBLEM_URI_PATH/invalid-request-content"))
 }

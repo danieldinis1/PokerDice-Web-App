@@ -65,6 +65,55 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
                 .mapTo(Int::class.java)
                 .one()
 
+        addPlayerToLobby(id, hostId, true)
+
         return Lobby(id, hostId, description, numberRounds, maxPlayers)
+    }
+
+    override fun joinLobby(
+        lobbyId: Int,
+        playerId: Int,
+    ): Boolean {
+        return addPlayerToLobby(lobbyId, playerId, false)
+    }
+
+    override fun getLobbyPlayerCount(lobbyId: Int): Int {
+        return handle.createQuery(
+            "SELECT COUNT(*) FROM dbo.lobby_players WHERE lobbyId = :lobbyId",
+        ).bind("lobbyId", lobbyId)
+            .mapTo(Int::class.java)
+            .one()
+    }
+
+    override fun isPlayerInLobby(
+        lobbyId: Int,
+        playerId: Int,
+    ): Boolean {
+        return handle.createQuery(
+            "SELECT COUNT(*) FROM dbo.lobby_players WHERE lobbyId = :lobbyId AND player = :playerId",
+        ).bind("lobbyId", lobbyId)
+            .bind("playerId", playerId)
+            .mapTo(Int::class.java)
+            .one() > 0
+    }
+
+    override fun addPlayerToLobby(
+        lobbyId: Int,
+        playerId: Int,
+        isHost: Boolean,
+    ): Boolean {
+        return try {
+            handle.createUpdate(
+                """
+                INSERT INTO dbo.lobby_players (lobbyId, player, is_host, is_ready) 
+                VALUES (:lobbyId, :playerId, :isHost, false)
+                """,
+            ).bind("lobbyId", lobbyId)
+                .bind("playerId", playerId)
+                .bind("isHost", isHost)
+                .execute() > 0
+        } catch (e: Exception) {
+            false // Em caso de duplicate key ou outro erro
+        }
     }
 }

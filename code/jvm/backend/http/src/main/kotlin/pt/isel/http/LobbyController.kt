@@ -59,6 +59,15 @@ class LobbyController(
 
                     LobbyError.InvalidMaxPlayers ->
                         Problem.InvalidMaxPlayers.response(HttpStatus.BAD_REQUEST)
+
+                    is LobbyError.LobbyNotFound ->
+                        Problem.LobbyNotFound.response(HttpStatus.NOT_FOUND)
+
+                    is LobbyError.LobbyFull ->
+                        Problem.LobbyFull.response(HttpStatus.CONFLICT)
+
+                    is LobbyError.PlayerAlreadyInLobby ->
+                        Problem.PlayerAlreadyInLobby.response(HttpStatus.CONFLICT)
                 }
         }
     }
@@ -95,18 +104,54 @@ class LobbyController(
     fun getAllLobbies(): ResponseEntity<List<LobbyOutputModel>> {
         val lobbies = lobbyService.getAllLobbies()
 
-        val lobbyOutputs = lobbies.map { lobby ->
-            LobbyOutputModel(
-                id = lobby.id,
-                hostId = lobby.hostId,
-                description = lobby.description,
-                numberRounds = lobby.numberRounds,
-                maxPlayers = lobby.maxPlayers,
-            )
-        }
+        val lobbyOutputs =
+            lobbies.map { lobby ->
+                LobbyOutputModel(
+                    id = lobby.id,
+                    hostId = lobby.hostId,
+                    description = lobby.description,
+                    numberRounds = lobby.numberRounds,
+                    maxPlayers = lobby.maxPlayers,
+                )
+            }
 
         return ResponseEntity
             .status(HttpStatus.OK)
             .body(lobbyOutputs)
+    }
+
+    @PostMapping(Uris.Lobbies.JOIN)
+    fun joinLobby(
+        @PathVariable id: String,
+        user: AuthUser,
+    ): ResponseEntity<*> {
+        return try {
+            val lobbyId = id.toInt()
+            val result = lobbyService.joinLobby(lobbyId, user.user.id)
+
+            when (result) {
+                is Success ->
+                    ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(mapOf("message" to "Successfully joined lobby"))
+
+                is Failure ->
+                    when (result.value) {
+                        is LobbyError.LobbyNotFound ->
+                            Problem.LobbyNotFound.response(HttpStatus.NOT_FOUND)
+
+                        is LobbyError.LobbyFull ->
+                            Problem.LobbyFull.response(HttpStatus.CONFLICT)
+
+                        is LobbyError.PlayerAlreadyInLobby ->
+                            Problem.PlayerAlreadyInLobby.response(HttpStatus.CONFLICT)
+
+                        else ->
+                            ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
+                    }
+            }
+        } catch (e: NumberFormatException) {
+            Problem.LobbyNotFound.response(HttpStatus.BAD_REQUEST)
+        }
     }
 }
