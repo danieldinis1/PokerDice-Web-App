@@ -50,14 +50,12 @@ create table dbo.ROUNDS(
     primary key (matchId, round)
 );
 
-create table dbo.LOBBY_INVITES(
+create table dbo.INVITES(
     id serial primary key,
-    inviteValidationInfo varchar(255) unique not null,
-    inviterId integer references dbo.USERS(id) on delete cascade not null,
-    inviteeId integer references dbo.USERS(id) on delete cascade not null,
-    lobbyId integer references dbo.LOBBIES(id) on delete cascade not null,
-    state varchar(20) not null CHECK (state IN ('pending', 'accepted', 'declined', 'expired')),
-    created_at TIMESTAMP NOT NULL
+    code varchar(255) unique not null,
+    creatorId integer references dbo.USERS(id) on delete cascade not null,
+    created_at TIMESTAMP not null,
+    expires_at TIMESTAMP not null
 );
 
 create table dbo.HANDS(

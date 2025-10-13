@@ -33,6 +33,11 @@ interface RepositoryLobby : Repository<Lobby> {
         isHost: Boolean,
     ): Boolean
 
+    fun isPlayerHost(
+        lobbyId: Int,
+        playerId: Int,
+    ): Boolean
+
     fun startLobby(lobbyId: Int): Boolean
 
     fun incrementPlayerCount(lobbyId: Int)

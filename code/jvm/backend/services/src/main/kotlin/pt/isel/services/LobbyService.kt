@@ -75,7 +75,7 @@ class LobbyService(
             if (joined) {
                 success(Unit)
             } else {
-                failure(LobbyError.PlayerAlreadyInLobby) 
+                failure(LobbyError.PlayerAlreadyInLobby)
             }
         }
     }
@@ -86,15 +86,25 @@ class LobbyService(
     ): Either<LobbyError, Unit> {
         return trxManager.run { trx ->
             // Verificar se lobby existe
-            trx.repoLobbies.findById(lobbyId)
-                ?: return@run failure(LobbyError.LobbyNotFound)
+            val lobby =
+                trx.repoLobbies.findById(lobbyId)
+                    ?: return@run failure(LobbyError.LobbyNotFound)
 
             // Verificar se player está no lobby
             if (!trx.repoLobbies.isPlayerInLobby(lobbyId, playerId)) {
                 return@run failure(LobbyError.PlayerNotInLobby)
             }
 
-            // Remover player do lobby
+            // Verificar se o player é o host
+            val isHost = trx.repoLobbies.isPlayerHost(lobbyId, playerId)
+
+            // Se é o host e o lobby não começou, apagar o lobby completamente
+            if (isHost && !lobby.isStarted) {
+                trx.repoLobbies.deleteById(lobbyId)
+                return@run success(Unit)
+            }
+
+            // Caso contrário, apenas remover o player
             val left = trx.repoLobbies.leaveLobby(lobbyId, playerId)
             if (left) {
                 success(Unit)

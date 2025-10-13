@@ -141,29 +141,41 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
         playerId: Int,
     ): Boolean {
         return handle.createUpdate(
-            "DELETE FROM dbo.lobby_players WHERE lobbyId = :lobbyId AND player = :playerId"
+            "DELETE FROM dbo.lobby_players WHERE lobbyId = :lobbyId AND player = :playerId",
         ).bind("lobbyId", lobbyId)
             .bind("playerId", playerId)
             .execute() > 0
     }
 
+    override fun isPlayerHost(
+        lobbyId: Int,
+        playerId: Int,
+    ): Boolean {
+        return handle.createQuery(
+            "SELECT COUNT(*) FROM dbo.lobby_players WHERE lobbyId = :lobbyId AND player = :playerId AND is_host = true",
+        ).bind("lobbyId", lobbyId)
+            .bind("playerId", playerId)
+            .mapTo(Int::class.java)
+            .one() > 0
+    }
+
     override fun startLobby(lobbyId: Int): Boolean {
         return handle.createUpdate(
-            "UPDATE dbo.lobbies SET is_started = true WHERE id = :lobbyId"
+            "UPDATE dbo.lobbies SET is_started = true WHERE id = :lobbyId",
         ).bind("lobbyId", lobbyId)
             .execute() > 0
     }
 
     override fun incrementPlayerCount(lobbyId: Int) {
         handle.createUpdate(
-            "UPDATE dbo.lobbies SET number_of_players = number_of_players + 1 WHERE id = :lobbyId"
+            "UPDATE dbo.lobbies SET number_of_players = number_of_players + 1 WHERE id = :lobbyId",
         ).bind("lobbyId", lobbyId)
             .execute()
     }
 
     override fun decrementPlayerCount(lobbyId: Int) {
         handle.createUpdate(
-            "UPDATE dbo.lobbies SET number_of_players = number_of_players - 1 WHERE id = :lobbyId"
+            "UPDATE dbo.lobbies SET number_of_players = number_of_players - 1 WHERE id = :lobbyId",
         ).bind("lobbyId", lobbyId)
             .execute()
     }
