@@ -16,6 +16,7 @@ class Round(private var activePlayers: List<Player>, val currentRound: Int) {
         return determineRoundWinner(scores)
     }
 
+    // Change to compare if there is a tie and split the pot
     private fun determineRoundWinner(scores: MutableMap<Player, Rank>): Player {
         val winner = scores.maxBy { it.value.value }.key
         println("Player ${winner.player.username} has won the round with ${winner.hand.rank.name} and received $pot")

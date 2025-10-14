@@ -21,19 +21,6 @@ sealed class Problem(
             .header("Content-Type", MEDIA_TYPE)
             .body(this)
 
-    data object EmailAlreadyInUse : Problem(URI("$PROBLEM_URI_PATH/email-already-in-use"))
-
-    data object ParticipantNotFound : Problem(URI("$PROBLEM_URI_PATH/participant-not-found"))
-
-    data object EventNotFound : Problem(URI("$PROBLEM_URI_PATH/event-not-found"))
-
-    data object TimeSlotNotFound : Problem(URI("$PROBLEM_URI_PATH/event-not-found"))
-
-    data object TimeSlotAlreadyAllocated : Problem(URI("$PROBLEM_URI_PATH/timeslot-already-allocated"))
-
-    data object UserIsAlreadyParticipantInTimeSlot :
-        Problem(URI("$PROBLEM_URI_PATH/user-is-already-participant-in-time-slot"))
-
     data object InsecurePassword : Problem(URI("$PROBLEM_URI_PATH/insecure-password"))
 
     data object UserOrPasswordAreInvalid : Problem(URI("$PROBLEM_URI_PATH/user-or-password-are-invalid"))
@@ -53,4 +40,8 @@ sealed class Problem(
     data object PlayerNotInLobby : Problem(URI("$PROBLEM_URI_PATH/player-not-in-lobby"))
 
     data object InvalidRequestContent : Problem(URI("$PROBLEM_URI_PATH/invalid-request-content"))
+
+    data object InvalidMaxRounds : Problem(URI("$PROBLEM_URI_PATH/invalid-max-rounds"))
+
+    data object MatchNotFound : Problem(URI("$PROBLEM_URI_PATH/match-not-found"))
 }

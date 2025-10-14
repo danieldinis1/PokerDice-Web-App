@@ -1,0 +1,66 @@
+package pt.isel.repositoryjdbi
+
+import org.jdbi.v3.core.Handle
+import org.jdbi.v3.core.kotlin.mapTo
+import pt.isel.domain.game.Match
+import pt.isel.repository.RepositoryMatch
+
+class RepositoryMatchJdbi(private val handle: Handle) : RepositoryMatch {
+    override fun createMatch(
+        lobbyId: Int,
+        currentRound: Int,
+        maxRounds: Int,
+    ): Int {
+        val id =
+            handle.createUpdate(
+                """
+            INSERT INTO dbo.matches (lobbyId, current_round, max_rounds) 
+            VALUES (:lobbyId, :currentRound, :maxRounds)
+            """,
+            )
+                .bind("lobbyId", lobbyId)
+                .bind("currentRound", currentRound)
+                .bind("maxRounds", maxRounds)
+                .executeAndReturnGeneratedKeys()
+                .mapTo<Int>()
+                .one()
+        return id
+    }
+
+    override fun findById(id: Int): Match? =
+        handle.createQuery("SELECT * FROM dbo.matches WHERE id = :id")
+            .bind("id", id)
+            .mapTo<Match>()
+            .singleOrNull()
+
+    override fun findAll(): List<Match> =
+        handle.createQuery("SELECT * FROM dbo.matches")
+            .mapTo<Match>()
+            .list()
+
+    override fun save(entity: Match) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.matches
+            SET lobbyId = :lobbyId, current_round = :currentRound, 
+                max_rounds = :maxRounds, winnerId = :winnerId
+            WHERE id = :id
+            """,
+        ).bind("lobbyId", entity.lobbyId)
+            .bind("currentRound", entity.currentRound)
+            .bind("maxRounds", entity.maxRounds)
+            .bind("winnerId", entity.winnerId)
+            .bind("id", entity.id)
+            .execute()
+    }
+
+    override fun deleteById(id: Int) {
+        handle.createUpdate("DELETE FROM dbo.matches WHERE id = :id")
+            .bind("id", id)
+            .execute()
+    }
+
+    override fun clear() {
+        handle.createUpdate("DELETE FROM dbo.matches").execute()
+    }
+}
