@@ -52,5 +52,9 @@ sealed class Problem(
 
     data object PlayerNotInLobby : Problem(URI("$PROBLEM_URI_PATH/player-not-in-lobby"))
 
+    data object InvalidInviteCode : Problem(URI("$PROBLEM_URI_PATH/invalid-invite-code"))
+
+    data object InviteExpired : Problem(URI("$PROBLEM_URI_PATH/invite-expired"))
+
     data object InvalidRequestContent : Problem(URI("$PROBLEM_URI_PATH/invalid-request-content"))
 }

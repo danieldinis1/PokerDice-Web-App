@@ -16,6 +16,7 @@ import pt.isel.http.AuthenticatedUserArgumentResolver
 import pt.isel.http.AuthenticationInterceptor
 import pt.isel.repositoryjdbi.TransactionManagerJdbi
 import pt.isel.repositoryjdbi.configureWithAppRequirements
+import pt.isel.services.InviteService
 import pt.isel.services.UserAuthService
 import java.time.Clock
 import java.time.Duration
@@ -68,7 +69,11 @@ class AppPokerDice {
         )
 
     @Bean
-    fun userAuthService() = UserAuthService(passwordEncoder(), tokenEncoder(), usersDomainConfig(), trxManagerJdbi(jdbi()), clock())
+    fun inviteService() = InviteService(trxManagerJdbi(jdbi()))
+
+    @Bean
+    fun userAuthService() =
+        UserAuthService(passwordEncoder(), tokenEncoder(), usersDomainConfig(), trxManagerJdbi(jdbi()), clock(), inviteService())
 }
 
 fun main(args: Array<String>) {
