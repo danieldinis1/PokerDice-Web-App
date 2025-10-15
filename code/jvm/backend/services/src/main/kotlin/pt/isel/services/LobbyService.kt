@@ -69,7 +69,7 @@ class LobbyService(
             if (trx.repoLobbies.isPlayerInLobby(lobbyId, playerId)) {
                 return@run failure(LobbyError.PlayerAlreadyInLobby)
             }
-            if (lobby.numberOfPlayers + 1 == lobby.maxPlayers) {
+            if (verifyStartCondition(lobby)) {
                 trx.repoLobbies.joinLobby(lobbyId, playerId)
                 trx.repoMatches.createMatch(lobbyId, 1, lobby.numberRounds)
                 return@run success(Unit)
@@ -86,6 +86,10 @@ class LobbyService(
                 failure(LobbyError.PlayerAlreadyInLobby)
             }
         }
+    }
+
+    private fun verifyStartCondition(lobby: Lobby): Boolean {
+        return lobby.numberOfPlayers + 1 == lobby.maxPlayers
     }
 
     fun leaveLobby(
