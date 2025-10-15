@@ -46,7 +46,7 @@ create table dbo.ROUNDS(
     round integer not null,
     winner integer references dbo.USERS(id) on delete cascade,
     bet integer not null default 0,
-    is_finished boolean not null default false, /* Não sei */
+    is_finished boolean not null default false, 
     primary key (matchId, round)
 );
 
