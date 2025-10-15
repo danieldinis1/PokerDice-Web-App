@@ -93,13 +93,13 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
     }
 
      override fun getWinnerId(matchId: Int, roundNumber: Int): Int {
-        val playerHands = handle.createQuery("SELECT player_id, hand_value, hand_type FROM dbo.hands WHERE matchId = :matchId AND round_number = :roundNumber")
+        val playerHands = handle.createQuery("SELECT playerid, hand_rank, handtype FROM dbo.hands WHERE matchId = :matchId AND round_number = :roundNumber")
             .bind("matchId", matchId)
             .bind("roundNumber", roundNumber)
             .map { rs, _ ->
-                val playerId = rs.getInt("player_id")
-                val handValue = rs.getInt("hand_value")
-                val dice = rs.getString("hand_type")
+                val playerId = rs.getInt("playerid")
+                val handValue = rs.getInt("hand_rank")
+                val dice = rs.getString("handtype")
                 Triple(playerId, handValue, dice)
             }
             .list()
