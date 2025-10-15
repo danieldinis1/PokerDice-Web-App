@@ -29,6 +29,7 @@ interface RepositoryRound : Repository<Round> {
         roundNumber: Int,
         winnerId: Int,
     )
+    fun getWinnerId(matchId:Int,roundNumber: Int):Int
 
     fun getPlayersInMatch(matchId: Int): List<String>
 

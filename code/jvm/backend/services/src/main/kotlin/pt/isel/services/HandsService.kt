@@ -129,10 +129,8 @@ class HandsService(private val trxManager: TransactionManager) {
                             bet = 0,
                             totalTurns = playersInMatch.size,
                         )
-
-                        // Marcar round atual como terminada
-                        // TODO: Determinar vencedor da round baseado nos ranks das hands
-                        trx.repoRounds.markAsFinished(matchId, roundNumber, 1) // placeholder para winnerId
+                        val winnerId = trx.repoRounds.getWinnerId(matchId,roundNumber)
+                        trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId) // placeholder para winnerId
                         trx.repoMatches.incrementCurrentRound(matchId)
                     }
                 } else {
