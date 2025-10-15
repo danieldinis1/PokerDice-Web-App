@@ -34,8 +34,6 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
-    systemProperty("DB_USER", "postgres")
-    systemProperty("DB_PASSWORD", "password")
 }
 kotlin {
     jvmToolchain(21)
