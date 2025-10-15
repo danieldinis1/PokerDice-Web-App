@@ -28,7 +28,7 @@ class MatchController(private val matchService: MatchService) {
         val result: Either<MatchError, Match> =
             matchService.createMatch(
                 lobbyId = input.lobbyId,
-                currentRound = input.currentRound,
+                currentRound = 1,
                 maxRounds = input.maxRounds,
             )
         return when (result) {

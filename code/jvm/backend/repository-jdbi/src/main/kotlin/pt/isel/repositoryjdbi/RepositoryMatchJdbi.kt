@@ -30,12 +30,12 @@ class RepositoryMatchJdbi(private val handle: Handle) : RepositoryMatch {
     override fun findById(id: Int): Match? =
         handle.createQuery("SELECT * FROM dbo.matches WHERE id = :id")
             .bind("id", id)
-            .mapTo<Match>()
+            .mapTo(Match::class.java)
             .singleOrNull()
 
     override fun findAll(): List<Match> =
         handle.createQuery("SELECT * FROM dbo.matches")
-            .mapTo<Match>()
+            .mapTo(Match::class.java)
             .list()
 
     override fun save(entity: Match) {

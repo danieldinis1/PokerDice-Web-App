@@ -1,6 +1,7 @@
 package pt.isel
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -35,9 +36,16 @@ class GameTests {
     fun `create a Match and join 1 player`() {
         val user1 = User(1, "user1", PasswordValidationInformation("12345"), 1)
         val user2 = User(2, "user2", PasswordValidationInformation("12345"), 1)
-        val match = Match(mutableListOf(Player(user1, 1, true)), 1)
+        val match = Match(id = 1, lobbyId = 1, maxRounds = 3)
+        // Add first player as host
+        match.players.add(Player(user1, 1, true))
+        // Join second player
         match.join(user2, 1)
-        assertEquals(mutableListOf(Player(user1, 1, true), Player(user2, 1, false)), match.players)
+        assertEquals(2, match.players.size)
+        assertEquals("user1", match.players[0].player.username)
+        assertEquals("user2", match.players[1].player.username)
+        assertTrue(match.players[0].isHost)
+        assertFalse(match.players[1].isHost)
     }
 
     @Test
