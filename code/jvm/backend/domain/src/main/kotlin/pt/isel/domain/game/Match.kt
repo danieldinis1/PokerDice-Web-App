@@ -2,23 +2,26 @@ package pt.isel.domain.game
 
 import pt.isel.domain.User
 
-class Match(var players: MutableList<Player>, private val noRounds: Int) {
+class Match(val lobbyId:Int, var currentRound: Int = 1 , val maxRounds: Int) {
+    var players: MutableList<Player>    = mutableListOf<Player>()
     val id = 0
-    val lobby = 0
-    private var currentRound = Round(players, 1)
-    private var winner: Player? = null
+    var winnerId: Int? = null
 
     fun startMatch() {
         if (players.size < 2) {
             throw IllegalArgumentException("Not enough players to start the match")
         } else {
-            currentRound = Round(players, 1)
-            playRounds(noRounds)
+            val firstRound = Round(players, 1)
+            playRounds(firstRound, maxRounds)
         }
     }
 
-    private fun playRounds(maxRounds: Int) {
+    private fun playRounds(
+        firstRound: Round,
+        maxRounds: Int,
+    ) {
         var roundNumber = 1
+        var currentRound = firstRound
         while (players.size > 1 && roundNumber <= maxRounds) {
             payAnte()
             val roundWinner = currentRound.play()
@@ -27,12 +30,12 @@ class Match(var players: MutableList<Player>, private val noRounds: Int) {
             changePlayingOrder()
             currentRound = Round(players, roundNumber)
         }
-        winner = getMatchWinner()
-        println("Player ${winner?.player?.username} has won the match")
+        winnerId = getMatchWinner()
+        println("Player $winnerId has won the match")
     }
 
-    private fun getMatchWinner(): Player {
-        return players.maxBy { it.player.balance }
+    private fun getMatchWinner(): Int {
+        return players.maxBy { it.player.balance }.id
     }
 
     private fun changePlayingOrder() {

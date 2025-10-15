@@ -1,0 +1,11 @@
+package pt.isel.repository
+
+import pt.isel.domain.game.Match
+
+interface RepositoryMatch : Repository<Match> {
+    fun createMatch(
+        lobbyId: Int,
+        currentRound: Int,
+        maxRounds: Int,
+    ): Int
+}

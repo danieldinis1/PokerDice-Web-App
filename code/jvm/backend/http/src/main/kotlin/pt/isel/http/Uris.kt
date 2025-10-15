@@ -46,6 +46,13 @@ object Uris {
         fun leave(id: Int): URI = UriTemplate(LEAVE).expand(id)
     }
 
+    object Matches {
+        const val CREATE = "$PREFIX/matches"
+        const val GET_BY_ID = "$PREFIX/matches/{id}"
+
+        fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
+
+        fun create(): URI = URI(CREATE)
     object Invites {
         const val CREATE = "$PREFIX/invites"
         const val GET_MY_INVITES = "$PREFIX/me/invites"
