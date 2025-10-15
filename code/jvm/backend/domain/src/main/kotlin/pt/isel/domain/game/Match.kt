@@ -10,13 +10,13 @@ class Match(val id: Int, val lobbyId: Int, var currentRound: Int = 1, val maxRou
         if (players.size < 2) {
             throw IllegalArgumentException("Not enough players to start the match")
         } else {
-            val firstRound = Round(players, 1)
+            val firstRound = GameRound(players, 1)
             playRounds(firstRound, maxRounds)
         }
     }
 
     private fun playRounds(
-        firstRound: Round,
+        firstRound: GameRound,
         maxRounds: Int,
     ) {
         var roundNumber = 1
@@ -27,7 +27,7 @@ class Match(val id: Int, val lobbyId: Int, var currentRound: Int = 1, val maxRou
             println("Player ${roundWinner.player.username} has won the round")
             roundNumber++
             changePlayingOrder()
-            currentRound = Round(players, roundNumber)
+            currentRound = GameRound(players, roundNumber)
         }
         winnerId = getMatchWinner()
         println("Player $winnerId has won the match")

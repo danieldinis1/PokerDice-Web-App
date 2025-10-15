@@ -9,12 +9,12 @@ import java.sql.ResultSet
 class UserMapper : RowMapper<User> {
     override fun map(
         rs: ResultSet,
-        ctx: StatementContext,
+        ctx: StatementContext?,
     ): User =
         User(
             id = rs.getInt("id"),
-            passwordValidationInfo = PasswordValidationInformation(rs.getString("password")),
             username = rs.getString("username"),
+            passwordValidationInfo = PasswordValidationInformation(rs.getString("password")),
             balance = rs.getInt("balance"),
         )
 }

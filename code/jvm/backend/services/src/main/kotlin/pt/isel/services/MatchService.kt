@@ -31,10 +31,30 @@ class MatchService(private val trxManager: TransactionManager) {
             val lobby = trx.repoLobbies.findById(lobbyId)
             if (lobby == null) {
                 failure(MatchError.LobbyNotFound)
+            } else {
+                val matchId = trx.repoMatches.createMatch(lobbyId, currentRound, maxRounds)
+
+                val lobbyPlayers = trx.repoLobbies.getPlayersInLobby(lobbyId)
+                if (lobbyPlayers.isEmpty()) {
+                    failure(MatchError.LobbyNotFound)
+                } else {
+                    lobbyPlayers.forEach { player ->
+                        trx.repoMatches.addPlayerToMatch(matchId, player.id)
+                    }
+
+                    val randomPlayer = lobbyPlayers.random()
+
+                    trx.repoRounds.createRound(
+                        matchId = matchId,
+                        roundNumber = 1,
+                        playerTurn = randomPlayer.username,
+                        bet = 0,
+                    )
+
+                    val match = trx.repoMatches.findById(matchId)!!
+                    success(match)
+                }
             }
-            val matchId = trx.repoMatches.createMatch(lobbyId, currentRound, maxRounds)
-            val match = trx.repoMatches.findById(matchId)!!
-            success(match)
         }
     }
 

@@ -1,6 +1,18 @@
 package pt.isel.domain.game
 
-class Round(private var activePlayers: List<Player>, val currentRound: Int) {
+// Database entity for rounds
+data class Round(
+    val id: Int,
+    val matchId: Int,
+    val roundNumber: Int,
+    val winner: Int? = null,
+    val bet: Int = 0,
+    val isFinished: Boolean = false,
+    val playerTurn: String,
+)
+
+// Game logic class for playing rounds
+class GameRound(private var activePlayers: List<Player>, val currentRound: Int) {
     private var pot = activePlayers.sumOf { it.bet }
     var winner: Player? = null
 

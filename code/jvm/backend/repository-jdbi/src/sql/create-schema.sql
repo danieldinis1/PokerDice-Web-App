@@ -42,13 +42,21 @@ create table dbo.MATCHES(
     winnerId integer references dbo.USERS(id) on delete cascade
 );
 
-create table dbo.ROUNDS(
+create table dbo.MATCH_PLAYERS(
     matchId integer references dbo.MATCHES(id) on delete cascade not null,
-    round integer not null,
+    playerId integer references dbo.USERS(id) on delete cascade not null,
+    primary key (matchId, playerId)
+);
+
+create table dbo.ROUNDS(
+    id serial primary key,
+    matchId integer references dbo.MATCHES(id) on delete cascade not null,
+    round_number integer not null,
     winner integer references dbo.USERS(id) on delete cascade,
     bet integer not null default 0,
-    is_finished boolean not null default false, 
-    primary key (matchId, round)
+    is_finished boolean not null default false,
+    player_turn varchar(255) not null,
+    unique (matchId, round_number)
 );
 
 create table dbo.INVITES(
@@ -62,10 +70,10 @@ create table dbo.INVITES(
 create table dbo.HANDS(
     id serial primary key,
     matchId integer not null,
-    round integer not null,
+    round_number integer not null,
     playerId integer references dbo.USERS(id) on delete cascade not null,
     handType varchar(255) not null,
     hand_rank integer not null default 0,
     rolls_remaining integer not null default 3,
-    foreign key (matchId, round) references dbo.ROUNDS(matchId, round) on delete cascade
+    foreign key (matchId, round_number) references dbo.ROUNDS(matchId, round_number) on delete cascade
 );

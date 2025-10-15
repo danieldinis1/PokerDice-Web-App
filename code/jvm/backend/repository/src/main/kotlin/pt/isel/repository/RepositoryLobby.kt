@@ -1,6 +1,7 @@
 package pt.isel.repository
 
 import pt.isel.domain.Lobby
+import pt.isel.domain.User
 
 interface RepositoryLobby : Repository<Lobby> {
     fun createLobby(
@@ -43,4 +44,6 @@ interface RepositoryLobby : Repository<Lobby> {
     fun incrementPlayerCount(lobbyId: Int)
 
     fun decrementPlayerCount(lobbyId: Int)
+
+    fun getPlayersInLobby(lobbyId: Int): List<User>
 }

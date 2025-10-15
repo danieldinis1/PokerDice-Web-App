@@ -10,6 +10,7 @@ class TransactionJdbi(
     override val repoLobbies = RepositoryLobbyJdbi(handle)
     override val repoMatches = RepositoryMatchJdbi(handle)
     override val repoInvites = RepositoryInviteJdbi(handle)
+    override val repoRounds = RepositoryRoundJdbi(handle)
 
     override fun rollback() {
         handle.rollback()

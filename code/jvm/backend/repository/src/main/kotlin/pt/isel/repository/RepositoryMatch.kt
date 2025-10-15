@@ -8,4 +8,9 @@ interface RepositoryMatch : Repository<Match> {
         currentRound: Int,
         maxRounds: Int,
     ): Int
+
+    fun addPlayerToMatch(
+        matchId: Int,
+        playerId: Int,
+    )
 }

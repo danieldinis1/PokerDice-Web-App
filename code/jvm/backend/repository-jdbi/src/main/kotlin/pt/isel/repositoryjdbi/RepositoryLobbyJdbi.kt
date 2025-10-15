@@ -3,6 +3,7 @@ package pt.isel.repositoryjdbi
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
 import pt.isel.domain.Lobby
+import pt.isel.domain.User
 import pt.isel.repository.RepositoryLobby
 
 class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
@@ -179,4 +180,15 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
         ).bind("lobbyId", lobbyId)
             .execute()
     }
+
+    override fun getPlayersInLobby(lobbyId: Int): List<User> =
+        handle.createQuery(
+            """
+            SELECT u.* FROM dbo.users u 
+            JOIN dbo.lobby_players lp ON u.id = lp.player 
+            WHERE lp.lobbyId = :lobbyId
+            """,
+        ).bind("lobbyId", lobbyId)
+            .mapTo(User::class.java)
+            .list()
 }

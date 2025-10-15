@@ -85,12 +85,10 @@ class LobbyService(
         playerId: Int,
     ): Either<LobbyError, Unit> {
         return trxManager.run { trx ->
-            // Verificar se lobby existe
             val lobby =
                 trx.repoLobbies.findById(lobbyId)
                     ?: return@run failure(LobbyError.LobbyNotFound)
 
-            // Verificar se player está no lobby
             if (!trx.repoLobbies.isPlayerInLobby(lobbyId, playerId)) {
                 return@run failure(LobbyError.PlayerNotInLobby)
             }

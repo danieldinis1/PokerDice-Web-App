@@ -63,4 +63,15 @@ class RepositoryMatchJdbi(private val handle: Handle) : RepositoryMatch {
     override fun clear() {
         handle.createUpdate("DELETE FROM dbo.matches").execute()
     }
+
+    override fun addPlayerToMatch(
+        matchId: Int,
+        playerId: Int,
+    ) {
+        handle.createUpdate(
+            "INSERT INTO dbo.match_players (matchId, playerId) VALUES (:matchId, :playerId)",
+        ).bind("matchId", matchId)
+            .bind("playerId", playerId)
+            .execute()
+    }
 }

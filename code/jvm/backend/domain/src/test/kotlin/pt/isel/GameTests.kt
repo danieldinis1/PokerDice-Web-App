@@ -8,12 +8,12 @@ import org.junit.jupiter.api.Test
 import pt.isel.domain.PasswordValidationInformation
 import pt.isel.domain.User
 import pt.isel.domain.game.Dice
+import pt.isel.domain.game.GameRound
 import pt.isel.domain.game.Hand
 import pt.isel.domain.game.Hold
 import pt.isel.domain.game.Match
 import pt.isel.domain.game.Player
 import pt.isel.domain.game.Rank
-import pt.isel.domain.game.Round
 
 class GameTests {
     @Test
@@ -91,7 +91,7 @@ class GameTests {
     fun `Round play determines winner and rewards pot`() {
         val p1 = Player(User(1, "A", PasswordValidationInformation("12345"), 1), 1, false)
         val p2 = Player(User(2, "B", PasswordValidationInformation("12345"), 1), 1, false)
-        val round = Round(listOf(p1, p2), 0)
+        val round = GameRound(listOf(p1, p2), 0)
         val winner = round.play()
         assertTrue(listOf(p1, p2).contains(winner))
         assertTrue(winner.player.balance >= 1)

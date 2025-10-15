@@ -50,12 +50,8 @@ class UserAuthService(
             validationInfo = passwordEncoder.encode(password),
         )
 
-    // TODO it could be better
     fun isSafePassword(password: String) = password.length > 4
 
-    /**
-     * Create a new participant
-     */
     fun createUser(
         name: String,
         password: String,
@@ -65,7 +61,6 @@ class UserAuthService(
             return failure(UserError.InsecurePassword)
         }
 
-        // Validate and consume invite code
         if (inviteCode == null) {
             return failure(UserError.InvalidInviteCode)
         }
@@ -80,7 +75,6 @@ class UserAuthService(
                 }
             }
             is Success -> {
-                // Continue with user creation
             }
         }
 
