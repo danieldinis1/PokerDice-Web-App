@@ -18,6 +18,10 @@ import java.util.Base64.getUrlEncoder
 
 sealed class UserError {
     data object InsecurePassword : UserError()
+
+    data object InvalidInviteCode : UserError()
+
+    data object InviteExpired : UserError()
 }
 
 sealed class TokenCreationError {
@@ -30,7 +34,8 @@ class UserAuthService(
     private val tokenEncoder: TokenEncoder,
     private val config: UsersDomainConfig,
     private val trxManager: TransactionManager,
-    private val clock: Clock,
+    private val clock: Clock = Clock.systemDefaultZone(),
+    private val inviteService: InviteService,
 ) {
     fun validatePassword(
         password: String,
@@ -54,9 +59,29 @@ class UserAuthService(
     fun createUser(
         name: String,
         password: String,
+        inviteCode: String?,
     ): Either<UserError, User> {
         if (!isSafePassword(password)) {
             return failure(UserError.InsecurePassword)
+        }
+
+        // Validate and consume invite code
+        if (inviteCode == null) {
+            return failure(UserError.InvalidInviteCode)
+        }
+
+        val inviteResult = inviteService.validateAndConsumeInvite(inviteCode)
+        when (inviteResult) {
+            is Failure -> {
+                return when (inviteResult.value) {
+                    is InviteError.InviteNotFound -> failure(UserError.InvalidInviteCode)
+                    is InviteError.InviteExpired -> failure(UserError.InviteExpired)
+                    else -> failure(UserError.InvalidInviteCode)
+                }
+            }
+            is Success -> {
+                // Continue with user creation
+            }
         }
 
         val passwordValidationInfo = createPasswordValidationInformation(password)

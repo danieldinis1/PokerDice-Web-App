@@ -34,7 +34,7 @@ class UserController(
     ): ResponseEntity<*> {
         val result: Either<UserError, User> =
             userService
-                .createUser(userInput.name, userInput.password)
+                .createUser(userInput.name, userInput.password, userInput.inviteCode)
 
         return when (result) {
             is Success ->
@@ -49,6 +49,14 @@ class UserController(
                 when (result.value) {
                     is UserError.InsecurePassword ->
                         Problem.InsecurePassword.response(
+                            HttpStatus.BAD_REQUEST,
+                        )
+                    is UserError.InvalidInviteCode ->
+                        Problem.InvalidInviteCode.response(
+                            HttpStatus.BAD_REQUEST,
+                        )
+                    is UserError.InviteExpired ->
+                        Problem.InviteExpired.response(
                             HttpStatus.BAD_REQUEST,
                         )
                 }
