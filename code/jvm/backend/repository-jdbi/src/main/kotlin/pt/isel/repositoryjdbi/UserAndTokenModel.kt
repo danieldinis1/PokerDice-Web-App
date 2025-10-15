@@ -11,6 +11,7 @@ data class UserAndTokenModel(
     val username: String,
     val passwordValidation: PasswordValidationInformation,
     val balance: Int,
+    val totalBetsPlaced: Int,
     val tokenValidation: TokenValidationInformation,
     val createdAt: Long,
     val lastUsedAt: Long,
@@ -18,7 +19,7 @@ data class UserAndTokenModel(
     val userAndToken: Pair<User, Token>
         get() =
             Pair(
-                User(userId, username, passwordValidation, balance),
+                User(userId, username, passwordValidation, balance, totalBetsPlaced),
                 Token(
                     userId,
                     tokenValidation,

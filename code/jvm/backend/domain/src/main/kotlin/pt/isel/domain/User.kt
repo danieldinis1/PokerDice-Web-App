@@ -5,4 +5,5 @@ data class User(
     val username: String,
     val passwordValidationInfo: PasswordValidationInformation,
     var balance: Int,
+    var totalBetsPlaced: Int = 0,
 )

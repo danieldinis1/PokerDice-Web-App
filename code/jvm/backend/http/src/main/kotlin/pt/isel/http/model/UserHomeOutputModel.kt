@@ -4,4 +4,5 @@ data class UserHomeOutputModel(
     val id: Int,
     val username: String,
     val balance: Int,
+    val totalBetsPlaced: Int,
 )

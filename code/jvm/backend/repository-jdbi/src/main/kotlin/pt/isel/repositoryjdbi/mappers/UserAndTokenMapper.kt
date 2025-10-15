@@ -17,6 +17,7 @@ class UserAndTokenMapper : RowMapper<UserAndTokenModel> {
             username = rs.getString("username"),
             passwordValidation = PasswordValidationInformation(rs.getString("password")),
             balance = rs.getInt("balance"),
+            totalBetsPlaced = rs.getInt("totalBets_placed"),
             tokenValidation = TokenValidationInformation(rs.getString("token_validation")),
             createdAt = rs.getTimestamp("created_at").time / 1000,
             lastUsedAt = rs.getTimestamp("last_used_at").time / 1000,
