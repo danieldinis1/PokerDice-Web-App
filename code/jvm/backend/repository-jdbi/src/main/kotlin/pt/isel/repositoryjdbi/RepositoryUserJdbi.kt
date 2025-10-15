@@ -28,11 +28,12 @@ class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
             .createUpdate(
                 """
             UPDATE dbo.users 
-            SET username = :username, balance = :balance 
+            SET username = :username, balance = :balance, totalBets_placed = :totalBetsPlaced 
             WHERE id = :id
             """,
             ).bind("username", entity.username)
             .bind("balance", entity.balance)
+            .bind("totalBetsPlaced", entity.totalBetsPlaced)
             .bind("id", entity.id)
             .execute()
     }
@@ -64,14 +65,14 @@ class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
                 .bind("password", passwordValidation.validationInfo)
                 .executeAndReturnGeneratedKeys().mapTo(Int::class.java)
                 .one()
-        return User(id, name, passwordValidation, 0)
+        return User(id, name, passwordValidation, 0, 0)
     }
 
     override fun getTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Pair<User, Token>? =
         handle
             .createQuery(
                 """
-                select users.id, users.username, users.password, users.balance, tokens.token_validation, tokens.created_at, tokens.last_used_at
+                select users.id, users.username, users.password, users.balance, users.totalBets_placed, tokens.token_validation, tokens.created_at, tokens.last_used_at
                 from dbo.Users as users 
                 inner join dbo.Tokens as tokens 
                 on users.id = tokens.user_id
@@ -123,6 +124,22 @@ class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
             """,
             ).bind("validation_information", tokenValidationInfo.validationInfo)
             .execute()
+
+    override fun deductBalanceAndIncrementBets(
+        userId: Int,
+        amount: Int,
+    ) {
+        handle
+            .createUpdate(
+                """
+                UPDATE dbo.users 
+                SET balance = balance - :amount, totalBets_placed = totalBets_placed + :amount
+                WHERE id = :userId
+                """,
+            ).bind("userId", userId)
+            .bind("amount", amount)
+            .execute()
+    }
 
     companion object {
         private val logger = LoggerFactory.getLogger(RepositoryUserJdbi::class.java)

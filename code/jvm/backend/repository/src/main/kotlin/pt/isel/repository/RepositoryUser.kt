@@ -30,4 +30,9 @@ interface RepositoryUser : Repository<User> {
     ): Int
 
     fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Int
+
+    fun deductBalanceAndIncrementBets(
+        userId: Int,
+        amount: Int,
+    )
 }

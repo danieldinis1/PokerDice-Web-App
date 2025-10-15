@@ -23,6 +23,7 @@ sealed class LobbyError {
 @Named
 class LobbyService(
     private val trxManager: TransactionManager,
+    private val matchService: MatchService
 ) {
     fun createLobby(
         hostId: Int,
@@ -71,7 +72,7 @@ class LobbyService(
             }
             if (verifyStartCondition(lobby)) {
                 trx.repoLobbies.joinLobby(lobbyId, playerId)
-                trx.repoMatches.createMatch(lobbyId, 1, lobby.numberRounds)
+                matchService.createMatch(lobbyId, 1, lobby.numberRounds)
                 return@run success(Unit)
             }
 

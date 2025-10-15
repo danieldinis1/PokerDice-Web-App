@@ -40,6 +40,8 @@ class MatchService(private val trxManager: TransactionManager) {
                 } else {
                     lobbyPlayers.forEach { player ->
                         trx.repoMatches.addPlayerToMatch(matchId, player.id)
+                        // Deduct 1 balance and increment totalBets_placed for each player at the start of the first round
+                        trx.repoUsers.deductBalanceAndIncrementBets(player.id, 1)
                     }
 
                     val randomPlayer = lobbyPlayers.random()
@@ -48,7 +50,7 @@ class MatchService(private val trxManager: TransactionManager) {
                         matchId = matchId,
                         roundNumber = 1,
                         playerTurn = randomPlayer.username,
-                        bet = 0,
+                        bet = 1,
                         totalTurns = lobbyPlayers.size,
                     )
 

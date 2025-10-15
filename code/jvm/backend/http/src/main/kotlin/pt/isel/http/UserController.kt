@@ -103,6 +103,7 @@ class UserController(
                             id = user.id,
                             username = user.username,
                             balance = user.balance,
+                            totalBetsPlaced = user.totalBetsPlaced,
                         ),
                     )
             } else {
@@ -127,6 +128,7 @@ class UserController(
                     id = updatedUser.id,
                     username = updatedUser.username,
                     balance = updatedUser.balance,
+                    totalBetsPlaced = updatedUser.totalBetsPlaced,
                 ),
             )
     }
@@ -140,6 +142,7 @@ class UserController(
                     id = userAuthenticatedUser.user.id,
                     username = userAuthenticatedUser.user.username,
                     balance = userAuthenticatedUser.user.balance,
+                    totalBetsPlaced = userAuthenticatedUser.user.totalBetsPlaced,
                 ),
             )
 }

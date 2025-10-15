@@ -122,11 +122,20 @@ class HandsService(private val trxManager: TransactionManager) {
                         val playersInMatch = trx.repoRounds.getPlayersInMatch(matchId)
                         val randomPlayer = playersInMatch.random()
 
+                        // Deduct 1 balance and increment totalBets_placed for each player before creating the new round
+                        val playersInMatchFull = trx.repoRounds.getPlayersInMatch(matchId)
+                        playersInMatchFull.forEach { playerUsername ->
+                            val playerUser = trx.repoUsers.getUserByUsername(playerUsername)
+                            if (playerUser != null) {
+                                trx.repoUsers.deductBalanceAndIncrementBets(playerUser.id, 1)
+                            }
+                        }
+
                         trx.repoRounds.createRound(
                             matchId = matchId,
                             roundNumber = roundNumber + 1,
                             playerTurn = randomPlayer,
-                            bet = 0,
+                            bet = 1,
                             totalTurns = playersInMatch.size,
                         )
 
@@ -238,11 +247,19 @@ class HandsService(private val trxManager: TransactionManager) {
                     // Criar próxima round
                     val randomPlayer = playersInMatch.random()
 
+                    // Deduct 1 balance and increment totalBets_placed for each player before creating the new round
+                    playersInMatch.forEach { playerUsername ->
+                        val playerUser = trx.repoUsers.getUserByUsername(playerUsername)
+                        if (playerUser != null) {
+                            trx.repoUsers.deductBalanceAndIncrementBets(playerUser.id, 1)
+                        }
+                    }
+
                     trx.repoRounds.createRound(
                         matchId = matchId,
                         roundNumber = roundNumber + 1,
                         playerTurn = randomPlayer,
-                        bet = 0,
+                        bet = 1,
                         totalTurns = playersInMatch.size,
                     )
 

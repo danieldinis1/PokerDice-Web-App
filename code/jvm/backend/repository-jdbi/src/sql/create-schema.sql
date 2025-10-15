@@ -4,7 +4,8 @@ create table dbo.USERS(
     id serial primary key,
     username varchar(255) unique not null,
     password varchar(255) not null,
-    balance integer not null default 0
+    balance integer not null default 0,
+    totalBets_placed integer not null default 0
 );
 
 create table dbo.TOKENS(
