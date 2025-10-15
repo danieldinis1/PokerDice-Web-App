@@ -16,6 +16,8 @@ sealed class LobbyError {
     data object PlayerAlreadyInLobby : LobbyError()
 
     data object PlayerNotInLobby : LobbyError()
+
+    data object LobbyGameInProgress : LobbyError()
 }
 
 @Named
@@ -61,12 +63,18 @@ class LobbyService(
             val lobby =
                 trx.repoLobbies.findById(lobbyId)
                     ?: return@run failure(LobbyError.LobbyNotFound)
-
+            if(lobby.isStarted) {
+                return@run failure(LobbyError.LobbyGameInProgress)
+            }
             if (trx.repoLobbies.isPlayerInLobby(lobbyId, playerId)) {
                 return@run failure(LobbyError.PlayerAlreadyInLobby)
             }
+            if (lobby.numberOfPlayers + 1 == lobby.maxPlayers) {
+                trx.repoLobbies.joinLobby(lobbyId, playerId)
+                trx.repoMatches.createMatch(lobbyId, 1, lobby.numberRounds)
+                return@run success(Unit)
+            }
 
-            // Use numberOfPlayers from the lobby object instead of counting
             if (lobby.numberOfPlayers >= lobby.maxPlayers) {
                 return@run failure(LobbyError.LobbyFull)
             }
