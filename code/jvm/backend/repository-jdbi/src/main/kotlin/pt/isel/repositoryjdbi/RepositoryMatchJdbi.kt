@@ -74,4 +74,15 @@ class RepositoryMatchJdbi(private val handle: Handle) : RepositoryMatch {
             .bind("playerId", playerId)
             .execute()
     }
+
+    override fun incrementCurrentRound(matchId: Int) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.matches 
+            SET current_round = current_round + 1
+            WHERE id = :matchId
+            """,
+        ).bind("matchId", matchId)
+            .execute()
+    }
 }

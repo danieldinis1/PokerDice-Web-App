@@ -52,6 +52,8 @@ create table dbo.ROUNDS(
     id serial primary key,
     matchId integer references dbo.MATCHES(id) on delete cascade not null,
     round_number integer not null,
+    total_turns integer not null,
+    turns_played integer not null default 0,
     winner integer references dbo.USERS(id) on delete cascade,
     bet integer not null default 0,
     is_finished boolean not null default false,

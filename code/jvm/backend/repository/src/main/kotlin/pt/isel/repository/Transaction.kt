@@ -6,6 +6,7 @@ interface Transaction {
     val repoMatches: RepositoryMatch
     val repoInvites: RepositoryInvite
     val repoRounds: RepositoryRound
+    val repoGameHands: RepositoryGameHand
 
     fun rollback()
 }

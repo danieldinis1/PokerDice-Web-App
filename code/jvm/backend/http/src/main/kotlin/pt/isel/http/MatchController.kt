@@ -14,16 +14,20 @@ import pt.isel.http.model.MatchOutputModel
 import pt.isel.http.model.Problem
 import pt.isel.services.Either
 import pt.isel.services.Failure
+import pt.isel.services.HandsError
+import pt.isel.services.HandsService
 import pt.isel.services.MatchError
 import pt.isel.services.MatchService
 import pt.isel.services.Success
 
 @RestController
-class MatchController(private val matchService: MatchService) {
+class MatchController(
+    private val matchService: MatchService,
+    private val handsService: HandsService,
+) {
     @PostMapping(Uris.Matches.CREATE)
     fun createMatch(
         @RequestBody input: CreateMatchInputModel,
-        user: AuthUser,
     ): ResponseEntity<*> {
         val result: Either<MatchError, Match> =
             matchService.createMatch(
@@ -80,6 +84,151 @@ class MatchController(private val matchService: MatchService) {
             }
         } catch (e: NumberFormatException) {
             Problem.MatchNotFound.response(HttpStatus.BAD_REQUEST)
+        }
+    }
+
+    @PostMapping("/api/matches/{matchId}/rounds/{roundNumber}/roll")
+    fun rollDice(
+        @PathVariable matchId: String,
+        @PathVariable roundNumber: String,
+        user: AuthUser,
+    ): ResponseEntity<*> {
+        return try {
+            val matchIdInt = matchId.toInt()
+            val roundNumberInt = roundNumber.toInt()
+
+            val result: Either<HandsError, *> =
+                handsService.rollDiceForPlayer(matchIdInt, roundNumberInt, user.user.id)
+
+            when (result) {
+                is Success ->
+                    ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(result.value)
+
+                is Failure ->
+                    when (result.value) {
+                        HandsError.MatchNotFound ->
+                            Problem.MatchNotFound.response(HttpStatus.NOT_FOUND)
+                        HandsError.RoundNotFound ->
+                            Problem.RoundNotFound.response(HttpStatus.NOT_FOUND)
+                        HandsError.PlayerNotFound ->
+                            Problem.PlayerNotFound.response(HttpStatus.NOT_FOUND)
+                        HandsError.NotPlayerTurn ->
+                            Problem.NotPlayerTurn.response(HttpStatus.FORBIDDEN)
+                        HandsError.HandNotFound ->
+                            Problem.HandNotFound.response(HttpStatus.NOT_FOUND)
+                        HandsError.NoRollsRemaining ->
+                            Problem.NoRollsRemaining.response(HttpStatus.BAD_REQUEST)
+                        HandsError.PlayerNotInMatch ->
+                            Problem.PlayerNotInMatch.response(HttpStatus.FORBIDDEN)
+                    }
+            }
+        } catch (e: NumberFormatException) {
+            Problem.InvalidMatchOrRoundNumber.response(HttpStatus.BAD_REQUEST)
+        }
+    }
+
+    @GetMapping("/api/matches/{matchId}/rounds/{roundNumber}/hands")
+    fun getHandsInRound(
+        @PathVariable matchId: String,
+        @PathVariable roundNumber: String,
+    ): ResponseEntity<*> {
+        return try {
+            val matchIdInt = matchId.toInt()
+            val roundNumberInt = roundNumber.toInt()
+
+            val result = handsService.getAllHandsInRound(matchIdInt, roundNumberInt)
+
+            when (result) {
+                is Success ->
+                    ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(result.value)
+
+                is Failure ->
+                    when (result.value) {
+                        HandsError.MatchNotFound ->
+                            Problem.MatchNotFound.response(HttpStatus.NOT_FOUND)
+                        HandsError.RoundNotFound ->
+                            Problem.RoundNotFound.response(HttpStatus.NOT_FOUND)
+                        else ->
+                            ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
+                    }
+            }
+        } catch (e: NumberFormatException) {
+            Problem.InvalidMatchOrRoundNumber.response(HttpStatus.BAD_REQUEST)
+        }
+    }
+
+    @PostMapping("/api/matches/{matchId}/rounds/{roundNumber}/skip")
+    fun skipTurn(
+        @PathVariable matchId: String,
+        @PathVariable roundNumber: String,
+        user: AuthUser,
+    ): ResponseEntity<*> {
+        return try {
+            val matchIdInt = matchId.toInt()
+            val roundNumberInt = roundNumber.toInt()
+
+            val result = handsService.skipTurn(matchIdInt, roundNumberInt, user.user.id)
+
+            when (result) {
+                is Success ->
+                    ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(mapOf("message" to result.value))
+
+                is Failure ->
+                    when (result.value) {
+                        HandsError.MatchNotFound ->
+                            Problem.MatchNotFound.response(HttpStatus.NOT_FOUND)
+                        HandsError.RoundNotFound ->
+                            Problem.RoundNotFound.response(HttpStatus.NOT_FOUND)
+                        HandsError.PlayerNotFound ->
+                            Problem.PlayerNotFound.response(HttpStatus.NOT_FOUND)
+                        HandsError.NotPlayerTurn ->
+                            Problem.NotPlayerTurn.response(HttpStatus.FORBIDDEN)
+                        HandsError.PlayerNotInMatch ->
+                            Problem.PlayerNotInMatch.response(HttpStatus.FORBIDDEN)
+                        else ->
+                            ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
+                    }
+            }
+        } catch (e: NumberFormatException) {
+            Problem.InvalidMatchOrRoundNumber.response(HttpStatus.BAD_REQUEST)
+        }
+    }
+
+    @GetMapping("/api/matches/{matchId}/rounds/{roundNumber}/turn")
+    fun getCurrentTurn(
+        @PathVariable matchId: String,
+        @PathVariable roundNumber: String,
+    ): ResponseEntity<*> {
+        return try {
+            val matchIdInt = matchId.toInt()
+            val roundNumberInt = roundNumber.toInt()
+
+            val result = handsService.getCurrentTurnInfo(matchIdInt, roundNumberInt)
+
+            when (result) {
+                is Success ->
+                    ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(result.value)
+
+                is Failure ->
+                    when (result.value) {
+                        HandsError.MatchNotFound ->
+                            Problem.MatchNotFound.response(HttpStatus.NOT_FOUND)
+                        HandsError.RoundNotFound ->
+                            Problem.RoundNotFound.response(HttpStatus.NOT_FOUND)
+                        else ->
+                            ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
+                    }
+            }
+        } catch (e: NumberFormatException) {
+            Problem.InvalidMatchOrRoundNumber.response(HttpStatus.BAD_REQUEST)
         }
     }
 }

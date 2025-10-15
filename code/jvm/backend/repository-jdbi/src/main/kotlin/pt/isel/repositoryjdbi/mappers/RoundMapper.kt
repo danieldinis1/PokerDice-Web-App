@@ -14,6 +14,8 @@ class RoundMapper : RowMapper<Round> {
             id = rs.getInt("id"),
             matchId = rs.getInt("matchId"),
             roundNumber = rs.getInt("round_number"),
+            totalTurns = rs.getInt("total_turns"),
+            turnsPlayed = rs.getInt("turns_played"),
             winner = rs.getObject("winner") as Int?,
             bet = rs.getInt("bet"),
             isFinished = rs.getBoolean("is_finished"),

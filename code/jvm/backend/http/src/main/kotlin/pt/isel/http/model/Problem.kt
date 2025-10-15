@@ -48,4 +48,18 @@ sealed class Problem(
     data object InvalidMaxRounds : Problem(URI("$PROBLEM_URI_PATH/invalid-max-rounds"))
 
     data object MatchNotFound : Problem(URI("$PROBLEM_URI_PATH/match-not-found"))
+
+    data object RoundNotFound : Problem(URI("$PROBLEM_URI_PATH/round-not-found"))
+
+    data object PlayerNotFound : Problem(URI("$PROBLEM_URI_PATH/player-not-found"))
+
+    data object NotPlayerTurn : Problem(URI("$PROBLEM_URI_PATH/not-player-turn"))
+
+    data object HandNotFound : Problem(URI("$PROBLEM_URI_PATH/hand-not-found"))
+
+    data object NoRollsRemaining : Problem(URI("$PROBLEM_URI_PATH/no-rolls-remaining"))
+
+    data object InvalidMatchOrRoundNumber : Problem(URI("$PROBLEM_URI_PATH/invalid-match-or-round-number"))
+
+    data object PlayerNotInMatch : Problem(URI("$PROBLEM_URI_PATH/player-not-in-match"))
 }

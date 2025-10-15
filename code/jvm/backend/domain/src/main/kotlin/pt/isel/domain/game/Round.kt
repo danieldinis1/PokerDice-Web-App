@@ -5,6 +5,8 @@ data class Round(
     val id: Int,
     val matchId: Int,
     val roundNumber: Int,
+    val totalTurns: Int,
+    val turnsPlayed: Int = 0,
     val winner: Int? = null,
     val bet: Int = 0,
     val isFinished: Boolean = false,

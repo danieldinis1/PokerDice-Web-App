@@ -63,7 +63,7 @@ class LobbyService(
             val lobby =
                 trx.repoLobbies.findById(lobbyId)
                     ?: return@run failure(LobbyError.LobbyNotFound)
-            if(lobby.isStarted) {
+            if (lobby.isStarted) {
                 return@run failure(LobbyError.LobbyGameInProgress)
             }
             if (trx.repoLobbies.isPlayerInLobby(lobbyId, playerId)) {

@@ -8,6 +8,7 @@ interface RepositoryRound : Repository<Round> {
         roundNumber: Int,
         playerTurn: String,
         bet: Int = 0,
+        totalTurns: Int,
     ): Int
 
     fun findByMatchId(matchId: Int): List<Round>
@@ -27,5 +28,17 @@ interface RepositoryRound : Repository<Round> {
         matchId: Int,
         roundNumber: Int,
         winnerId: Int,
+    )
+
+    fun getPlayersInMatch(matchId: Int): List<String>
+
+    fun getNextPlayerInTurn(
+        matchId: Int,
+        currentPlayer: String,
+    ): String?
+
+    fun incrementTurnsPlayed(
+        matchId: Int,
+        roundNumber: Int,
     )
 }

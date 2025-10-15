@@ -49,6 +49,7 @@ class MatchService(private val trxManager: TransactionManager) {
                         roundNumber = 1,
                         playerTurn = randomPlayer.username,
                         bet = 0,
+                        totalTurns = lobbyPlayers.size,
                     )
 
                     val match = trx.repoMatches.findById(matchId)!!

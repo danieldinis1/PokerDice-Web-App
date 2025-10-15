@@ -13,4 +13,6 @@ interface RepositoryMatch : Repository<Match> {
         matchId: Int,
         playerId: Int,
     )
+
+    fun incrementCurrentRound(matchId: Int)
 }

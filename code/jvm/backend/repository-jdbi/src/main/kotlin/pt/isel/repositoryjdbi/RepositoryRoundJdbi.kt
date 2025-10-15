@@ -10,18 +10,20 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
         roundNumber: Int,
         playerTurn: String,
         bet: Int,
+        totalTurns: Int,
     ): Int {
         val id =
             handle.createUpdate(
                 """
-            INSERT INTO dbo.rounds (matchId, round_number, player_turn, bet) 
-            VALUES (:matchId, :roundNumber, :playerTurn, :bet)
+            INSERT INTO dbo.rounds (matchId, round_number, player_turn, bet, total_turns, turns_played) 
+            VALUES (:matchId, :roundNumber, :playerTurn, :bet, :totalTurns, 0)
             """,
             )
                 .bind("matchId", matchId)
                 .bind("roundNumber", roundNumber)
                 .bind("playerTurn", playerTurn)
                 .bind("bet", bet)
+                .bind("totalTurns", totalTurns)
                 .executeAndReturnGeneratedKeys()
                 .mapTo(Int::class.java)
                 .one()
@@ -115,5 +117,50 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
 
     override fun clear() {
         handle.createUpdate("DELETE FROM dbo.rounds").execute()
+    }
+
+    override fun getPlayersInMatch(matchId: Int): List<String> {
+        return handle.createQuery(
+            """
+            SELECT u.username 
+            FROM dbo.MATCH_PLAYERS mp
+            JOIN dbo.USERS u ON mp.playerId = u.id
+            WHERE mp.matchId = :matchId
+            ORDER BY mp.playerId
+            """,
+        )
+            .bind("matchId", matchId)
+            .mapTo(String::class.java)
+            .list()
+    }
+
+    override fun getNextPlayerInTurn(
+        matchId: Int,
+        currentPlayer: String,
+    ): String? {
+        val players = getPlayersInMatch(matchId)
+        if (players.isEmpty()) return null
+
+        val currentIndex = players.indexOf(currentPlayer)
+        if (currentIndex == -1) return players.firstOrNull()
+
+        val nextIndex = (currentIndex + 1) % players.size
+        return players[nextIndex]
+    }
+
+    override fun incrementTurnsPlayed(
+        matchId: Int,
+        roundNumber: Int,
+    ) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.rounds 
+            SET turns_played = turns_played + 1
+            WHERE matchId = :matchId AND round_number = :roundNumber
+            """,
+        )
+            .bind("matchId", matchId)
+            .bind("roundNumber", roundNumber)
+            .execute()
     }
 }
