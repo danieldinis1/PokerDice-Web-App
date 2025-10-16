@@ -142,13 +142,23 @@ class HandsService(private val trxManager: TransactionManager) {
                     // Finish current round first
                     val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
                     val playersBeforeCheck = trx.repoRounds.getPlayersInMatch(matchId)
+                    val totalPot = playersBeforeCheck.size * round.bet
+                    
+                    // Award winnings to winner's balance
                     trx.repoUsers.awardWinnings(winnerId, playersBeforeCheck.size, round.bet)
+                    
+                    // Track coins won in this match
+                    trx.repoRounds.incrementPlayerCoinsWon(matchId, winnerId, totalPot)
+                    
                     trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
                     
                     // Check if this was the last round
                     if (roundNumber >= match.maxRounds) {
-                        // Match acabou - set winner and end
-                        trx.repoMatches.setWinner(matchId, winnerId)
+                        // Match acabou - determinar vencedor pelos coins ganhos NESTE match
+                        val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
+                        if (finalWinnerId != null) {
+                            trx.repoMatches.setWinner(matchId, finalWinnerId)
+                        }
                         return@run success(updatedHand)
                     }
                     
@@ -161,9 +171,16 @@ class HandsService(private val trxManager: TransactionManager) {
                     // If less than 2 players remain, end the match
                     if (playersWithBalance.size < 2) {
                         if (playersWithBalance.size == 1) {
+                            // Last player standing wins by default
                             val lastPlayer = trx.repoUsers.getUserByUsername(playersWithBalance[0])
                             if (lastPlayer != null) {
                                 trx.repoMatches.setWinner(matchId, lastPlayer.id)
+                            }
+                        } else {
+                            // No players left with balance - winner is who won most coins
+                            val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
+                            if (finalWinnerId != null) {
+                                trx.repoMatches.setWinner(matchId, finalWinnerId)
                             }
                         }
                         return@run success(updatedHand)
@@ -287,13 +304,22 @@ class HandsService(private val trxManager: TransactionManager) {
                 
                 // Finish current round first
                 val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
+                val totalPot = playersInMatch.size * round.bet
+                
                 trx.repoUsers.awardWinnings(winnerId, playersInMatch.size, round.bet)
+                
+                // Track coins won in this match
+                trx.repoRounds.incrementPlayerCoinsWon(matchId, winnerId, totalPot)
+                
                 trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
                 
                 // Check if this was the last round
                 if (roundNumber >= match.maxRounds) {
-                    // Match acabou
-                    trx.repoMatches.setWinner(matchId, winnerId)
+                    // Match acabou - determinar vencedor pelos coins ganhos
+                    val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
+                    if (finalWinnerId != null) {
+                        trx.repoMatches.setWinner(matchId, finalWinnerId)
+                    }
                     return@run success("Match completed! All rounds finished.")
                 }
                 
@@ -309,6 +335,12 @@ class HandsService(private val trxManager: TransactionManager) {
                         val lastPlayer = trx.repoUsers.getUserByUsername(playersWithBalance[0])
                         if (lastPlayer != null) {
                             trx.repoMatches.setWinner(matchId, lastPlayer.id)
+                        }
+                    } else {
+                        // No players left with balance - winner is who won most coins
+                        val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
+                        if (finalWinnerId != null) {
+                            trx.repoMatches.setWinner(matchId, finalWinnerId)
                         }
                     }
                     return@run success("Match ended! Not enough players with sufficient balance.")

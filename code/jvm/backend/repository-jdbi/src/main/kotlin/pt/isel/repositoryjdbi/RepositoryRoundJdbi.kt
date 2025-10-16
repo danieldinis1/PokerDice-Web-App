@@ -232,4 +232,37 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
             .bind("roundNumber", roundNumber)
             .execute()
     }
+
+    override fun incrementPlayerCoinsWon(
+        matchId: Int,
+        playerId: Int,
+        amount: Int,
+    ) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.MATCH_PLAYERS 
+            SET coins_won = coins_won + :amount
+            WHERE matchId = :matchId AND playerId = :playerId
+            """,
+        )
+            .bind("amount", amount)
+            .bind("matchId", matchId)
+            .bind("playerId", playerId)
+            .execute()
+    }
+
+    override fun getPlayerWithMostCoinsWon(matchId: Int): Int? {
+        return handle.createQuery(
+            """
+            SELECT playerId 
+            FROM dbo.MATCH_PLAYERS 
+            WHERE matchId = :matchId 
+            ORDER BY coins_won DESC 
+            LIMIT 1
+            """,
+        )
+            .bind("matchId", matchId)
+            .mapTo(Int::class.java)
+            .singleOrNull()
+    }
 }

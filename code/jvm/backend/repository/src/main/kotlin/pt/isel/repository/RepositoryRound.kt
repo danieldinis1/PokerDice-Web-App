@@ -57,4 +57,12 @@ interface RepositoryRound : Repository<Round> {
         roundNumber: Int,
         totalTurns: Int,
     )
+
+    fun incrementPlayerCoinsWon(
+        matchId: Int,
+        playerId: Int,
+        amount: Int,
+    )
+
+    fun getPlayerWithMostCoinsWon(matchId: Int): Int?
 }
