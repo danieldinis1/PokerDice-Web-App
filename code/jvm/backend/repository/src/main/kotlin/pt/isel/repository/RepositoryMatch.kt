@@ -20,4 +20,6 @@ interface RepositoryMatch : Repository<Match> {
         matchId: Int,
         winnerId: Int,
     )
+
+    fun countMatchesByPlayerId(playerId: Int): Int
 }

@@ -100,4 +100,17 @@ class RepositoryMatchJdbi(private val handle: Handle) : RepositoryMatch {
             .bind("winnerId", winnerId)
             .execute()
     }
+
+    override fun countMatchesByPlayerId(playerId: Int): Int {
+        return handle.createQuery(
+            """
+            SELECT COUNT(DISTINCT matchId) 
+            FROM dbo.MATCH_PLAYERS 
+            WHERE playerId = :playerId
+            """,
+        )
+            .bind("playerId", playerId)
+            .mapTo<Int>()
+            .one()
+    }
 }

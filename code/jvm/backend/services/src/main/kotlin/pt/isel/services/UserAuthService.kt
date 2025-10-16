@@ -193,4 +193,10 @@ class UserAuthService(
             user
         }
     }
+
+    fun getMatchesPlayedCount(userId: Int): Int {
+        return trxManager.run { trx ->
+            trx.repoMatches.countMatchesByPlayerId(userId)
+        }
+    }
 }

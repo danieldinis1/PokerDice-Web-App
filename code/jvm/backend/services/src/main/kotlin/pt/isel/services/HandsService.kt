@@ -138,20 +138,20 @@ class HandsService(private val trxManager: TransactionManager) {
 
                 if (updatedRound.turnsPlayed >= updatedRound.totalTurns) {
                     val match = trx.repoMatches.findById(matchId)!!
-                    
+
                     // Finish current round first
                     val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
                     val playersBeforeCheck = trx.repoRounds.getPlayersInMatch(matchId)
                     val totalPot = playersBeforeCheck.size * round.bet
-                    
+
                     // Award winnings to winner's balance
                     trx.repoUsers.awardWinnings(winnerId, playersBeforeCheck.size, round.bet)
-                    
+
                     // Track coins won in this match
                     trx.repoRounds.incrementPlayerCoinsWon(matchId, winnerId, totalPot)
-                    
+
                     trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
-                    
+
                     // Check if this was the last round
                     if (roundNumber >= match.maxRounds) {
                         // Match acabou - determinar vencedor pelos coins ganhos NESTE match
@@ -161,7 +161,7 @@ class HandsService(private val trxManager: TransactionManager) {
                         }
                         return@run success(updatedHand)
                     }
-                    
+
                     // Ainda há rounds para jogar
                     trx.repoMatches.incrementCurrentRound(matchId)
 
@@ -301,18 +301,18 @@ class HandsService(private val trxManager: TransactionManager) {
             if (updatedRound.turnsPlayed >= updatedRound.totalTurns) {
                 // Todos os jogadores jogaram, avançar para próxima round
                 val match = trx.repoMatches.findById(matchId)!!
-                
+
                 // Finish current round first
                 val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
                 val totalPot = playersInMatch.size * round.bet
-                
+
                 trx.repoUsers.awardWinnings(winnerId, playersInMatch.size, round.bet)
-                
+
                 // Track coins won in this match
                 trx.repoRounds.incrementPlayerCoinsWon(matchId, winnerId, totalPot)
-                
+
                 trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
-                
+
                 // Check if this was the last round
                 if (roundNumber >= match.maxRounds) {
                     // Match acabou - determinar vencedor pelos coins ganhos
@@ -322,7 +322,7 @@ class HandsService(private val trxManager: TransactionManager) {
                     }
                     return@run success("Match completed! All rounds finished.")
                 }
-                
+
                 // Ainda há rounds para jogar
                 trx.repoMatches.incrementCurrentRound(matchId)
 
