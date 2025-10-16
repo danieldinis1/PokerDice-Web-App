@@ -49,6 +49,10 @@ object Uris {
     object Matches {
         const val CREATE = "$PREFIX/matches"
         const val GET_BY_ID = "$PREFIX/matches/{id}"
+        const val ROLL_DICE = "$PREFIX/matches/{matchId}/rounds/{roundNumber}/roll"
+        const val GET_HANDS = "$PREFIX/matches/{matchId}/rounds/{roundNumber}/hands"
+        const val SKIP_TURN = "$PREFIX/matches/{matchId}/rounds/{roundNumber}/skip"
+        const val GET_TURN = "$PREFIX/matches/{matchId}/rounds/{roundNumber}/turn"
 
         fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
 
