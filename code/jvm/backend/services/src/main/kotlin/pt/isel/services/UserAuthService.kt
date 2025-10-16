@@ -22,6 +22,7 @@ sealed class UserError {
     data object InvalidInviteCode : UserError()
 
     data object InviteExpired : UserError()
+    
 }
 
 sealed class TokenCreationError {
@@ -186,6 +187,7 @@ class UserAuthService(
         user: User,
         amount: Int,
     ): User {
+        require(amount > 0) { "Amount to add must be positive" }
         return trxManager.run { trx ->
             user.balance += amount
             trx.repoUsers.save(user)

@@ -133,7 +133,7 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
                 .bind("isHost", isHost)
                 .execute() > 0
         } catch (e: Exception) {
-            false // Em caso de duplicate key ou outro erro
+            false
         }
     }
 
