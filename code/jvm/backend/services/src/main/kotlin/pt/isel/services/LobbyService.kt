@@ -23,7 +23,7 @@ sealed class LobbyError {
 @Named
 class LobbyService(
     private val trxManager: TransactionManager,
-    private val matchService: MatchService
+    private val matchService: MatchService,
 ) {
     fun createLobby(
         hostId: Int,

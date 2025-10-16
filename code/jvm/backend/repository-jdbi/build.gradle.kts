@@ -34,7 +34,28 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=dbuser&password=password")
+    dependsOn("dbTestsWait")
+    finalizedBy("dbTestsDown")
 }
+
 kotlin {
     jvmToolchain(21)
+}
+
+val composeFileDir: Directory by parent!!.extra
+println("composeFileDir - $composeFileDir")
+val dockerComposePath = composeFileDir.file("docker-compose.yml").toString()
+
+tasks.register<Exec>("dbTestsUp") {
+    commandLine("docker", "compose", "-f", dockerComposePath, "up", "-d", "--build", "--force-recreate", "db-tests")
+}
+
+tasks.register<Exec>("dbTestsWait") {
+    commandLine("docker", "exec", "db-tests", "/app/bin/wait-for-postgres.sh", "localhost")
+    dependsOn("dbTestsUp")
+}
+
+tasks.register<Exec>("dbTestsDown") {
+    commandLine("docker", "compose", "-f", dockerComposePath, "down", "db-tests")
 }

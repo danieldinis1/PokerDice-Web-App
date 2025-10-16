@@ -1,0 +1,106 @@
+@startuml
+
+
+'=======================
+' Entities
+'=======================
+
+class USERS {
+  + id : serial <<PK>>
+  + username : varchar(255) <<UNIQUE>>
+  + password : varchar(255)
+  + balance : integer
+  + totalBets_placed : integer
+}
+
+class TOKENS {
+  + user_id : integer <<FK>>
+  + token_validation : varchar(255) <<UNIQUE>>
+  + created_at : timestamp
+  + last_used_at : timestamp
+}
+
+class LOBBIES {
+  + id : serial <<PK>>
+  + hostId : integer <<FK>>
+  + description : varchar(255)
+  + number_rounds : integer
+  + max_players : integer
+  + number_of_players : integer
+  + is_started : boolean
+}
+
+class LOBBY_PLAYERS {
+  + lobbyId : integer <<FK>>
+  + player : integer <<FK>>
+  + is_host : boolean
+  + is_ready : boolean
+  + <<PK>> (lobbyId, player)
+}
+
+class MATCHES {
+  + id : serial <<PK>>
+  + lobbyId : integer <<FK>>
+  + current_round : integer
+  + max_rounds : integer
+  + winnerId : integer <<FK>>
+}
+
+class MATCH_PLAYERS {
+  + matchId : integer <<FK>>
+  + playerId : integer <<FK>>
+  + <<PK>> (matchId, playerId)
+}
+
+class ROUNDS {
+  + id : serial <<PK>>
+  + matchId : integer <<FK>>
+  + round_number : integer
+  + total_turns : integer
+  + turns_played : integer
+  + winner : integer <<FK>>
+  + bet : integer
+  + is_finished : boolean
+  + player_turn : varchar(255)
+}
+
+class INVITES {
+  + id : serial <<PK>>
+  + code : varchar(255) <<UNIQUE>>
+  + creatorId : integer <<FK>>
+  + created_at : timestamp
+  + expires_at : timestamp
+}
+
+class HANDS {
+  + id : serial <<PK>>
+  + matchId : integer
+  + round_number : integer
+  + playerId : integer <<FK>>
+  + handType : varchar(255)
+  + hand_rank : integer
+  + rolls_remaining : integer
+}
+
+'=======================
+' Relationships
+'=======================
+
+USERS "1" -- "N" TOKENS : owns >
+USERS "1" -- "N" LOBBIES : hosts >
+USERS "1" -- "N" LOBBY_PLAYERS : participates >
+LOBBIES "1" -- "N" LOBBY_PLAYERS : includes >
+
+LOBBIES "1" -- "N" MATCHES : creates >
+MATCHES "1" -- "N" MATCH_PLAYERS : contains >
+USERS "1" -- "N" MATCH_PLAYERS : plays >
+
+MATCHES "1" -- "N" ROUNDS : consists of >
+USERS "1" -- "N" ROUNDS : may win >
+
+ROUNDS "1" -- "N" HANDS : has >
+USERS "1" -- "N" HANDS : owns >
+
+USERS "1" -- "N" INVITES : creates >
+
+@enduml
