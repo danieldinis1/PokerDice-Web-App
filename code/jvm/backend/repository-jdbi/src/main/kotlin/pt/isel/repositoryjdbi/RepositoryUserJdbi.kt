@@ -115,6 +115,23 @@ class RepositoryUserJdbi(private val handle: Handle) : RepositoryUser {
             .bind("validation_information", token.tokenValidation.validationInfo)
             .execute()
 
+    override fun awardWinnings(
+        userId: Int,
+        noPlayers: Int,
+        bet: Int,
+    ) {
+        handle.createUpdate(
+            """
+            update dbo.users
+            set balance = balance + :noPlayers
+            where id = :userId
+            """.trimIndent(),
+        )
+            .bind("noPlayers", noPlayers * bet)
+            .bind("userId", userId)
+            .execute()
+    }
+
     override fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Int =
         handle
             .createUpdate(

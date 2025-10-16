@@ -29,6 +29,12 @@ interface RepositoryUser : Repository<User> {
         now: Instant,
     ): Int
 
+    fun awardWinnings(
+        userId: Int,
+        noPlayers: Int,
+        bet: Int,
+    )
+
     fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Int
 
     fun deductBalanceAndIncrementBets(
