@@ -31,4 +31,10 @@ interface RepositoryGameHand {
         handRank: Int,
         rollsRemaining: Int,
     ): Boolean
+
+    fun deletePlayerHandInRound(
+        matchId: Int,
+        roundNumber: Int,
+        playerId: Int,
+    ): Boolean
 }

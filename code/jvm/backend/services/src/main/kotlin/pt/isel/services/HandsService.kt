@@ -24,6 +24,40 @@ sealed class HandsError {
 
 @Named
 class HandsService(private val trxManager: TransactionManager) {
+    /**
+     * Verifica e remove jogadores sem saldo suficiente no início de cada round
+     * Remove o jogador de MATCH_PLAYERS, deleta as hands e atualiza total_turns
+     * Retorna a lista de jogadores que permanecem no match
+     */
+    private fun removePlayersWithInsufficientBalance(
+        trx: pt.isel.repository.Transaction,
+        matchId: Int,
+    ): List<String> {
+        val playersInMatch = trx.repoRounds.getPlayersInMatch(matchId)
+        val removedPlayers = mutableListOf<String>()
+
+        // Get the lobby associated with this match
+        val match = trx.repoMatches.findById(matchId)
+        val lobbyId = match?.lobbyId
+
+        playersInMatch.forEach { playerUsername ->
+            val player = trx.repoUsers.getUserByUsername(playerUsername)
+            if (player == null || player.balance <= 0) {
+                // Remove player from match and lobby
+                if (player != null) {
+                    trx.repoRounds.removePlayerFromMatch(matchId, player.id)
+                    // Remove player from lobby
+                    if (lobbyId != null) {
+                        trx.repoLobbies.leaveLobby(lobbyId, player.id)
+                    }
+                    removedPlayers.add(playerUsername)
+                }
+            }
+        }
+
+        return trx.repoRounds.getPlayersInMatch(matchId)
+    }
+
     fun rollDiceForPlayer(
         matchId: Int,
         roundNumber: Int,
@@ -105,29 +139,43 @@ class HandsService(private val trxManager: TransactionManager) {
                 if (updatedRound.turnsPlayed >= updatedRound.totalTurns) {
                     val match = trx.repoMatches.findById(matchId)!!
                     if (roundNumber < match.maxRounds) {
-                        // Criar próxima round
-                        val playersInMatch = trx.repoRounds.getPlayersInMatch(matchId)
-                        val randomPlayer = playersInMatch.random()
+                        // Finish current round first
+                        val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
+                        val playersBeforeCheck = trx.repoRounds.getPlayersInMatch(matchId)
+                        trx.repoUsers.awardWinnings(winnerId, playersBeforeCheck.size, round.bet)
+                        trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
+                        trx.repoMatches.incrementCurrentRound(matchId)
 
-                        val playersInMatchFull = trx.repoRounds.getPlayersInMatch(matchId)
-                        playersInMatchFull.forEach { playerUsername ->
+                        // Check and remove players without sufficient balance before creating next round
+                        val playersWithBalance = removePlayersWithInsufficientBalance(trx, matchId)
+
+                        // If less than 2 players remain, end the match
+                        if (playersWithBalance.size < 2) {
+                            if (playersWithBalance.size == 1) {
+                                val lastPlayer = trx.repoUsers.getUserByUsername(playersWithBalance[0])
+                                if (lastPlayer != null) {
+                                    trx.repoMatches.setWinner(matchId, lastPlayer.id)
+                                }
+                            }
+                            return@run success(updatedHand)
+                        }
+
+                        // Deduct balance from remaining players with sufficient balance
+                        playersWithBalance.forEach { playerUsername ->
                             val playerUser = trx.repoUsers.getUserByUsername(playerUsername)
                             if (playerUser != null) {
                                 trx.repoUsers.deductBalanceAndIncrementBets(playerUser.id, 1)
                             }
                         }
 
+                        val randomPlayer = playersWithBalance.random()
                         trx.repoRounds.createRound(
                             matchId = matchId,
                             roundNumber = roundNumber + 1,
                             playerTurn = randomPlayer,
                             bet = 1,
-                            totalTurns = playersInMatch.size,
+                            totalTurns = playersWithBalance.size,
                         )
-                        val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
-                        trx.repoUsers.awardWinnings(winnerId, playersInMatch.size, round.bet)
-                        trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
-                        trx.repoMatches.incrementCurrentRound(matchId)
                     }
                 } else {
                     // Ainda há jogadores para jogar, avançar para o próximo
@@ -229,30 +277,43 @@ class HandsService(private val trxManager: TransactionManager) {
                 // Todos os jogadores jogaram, avançar para próxima round
                 val match = trx.repoMatches.findById(matchId)!!
                 if (roundNumber < match.maxRounds) {
-                    // Criar próxima round
-                    val randomPlayer = playersInMatch.random()
+                    // Finish current round first
+                    val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
+                    trx.repoUsers.awardWinnings(winnerId, playersInMatch.size, round.bet)
+                    trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
+                    trx.repoMatches.incrementCurrentRound(matchId)
 
-                    // Deduct 1 balance and increment totalBets_placed for each player before creating the new round
-                    playersInMatch.forEach { playerUsername ->
+                    // Check and remove players without sufficient balance before creating next round
+                    val playersWithBalance = removePlayersWithInsufficientBalance(trx, matchId)
+
+                    // If less than 2 players remain, end the match
+                    if (playersWithBalance.size < 2) {
+                        if (playersWithBalance.size == 1) {
+                            val lastPlayer = trx.repoUsers.getUserByUsername(playersWithBalance[0])
+                            if (lastPlayer != null) {
+                                trx.repoMatches.setWinner(matchId, lastPlayer.id)
+                            }
+                        }
+                        return@run success("Match ended! Not enough players with sufficient balance.")
+                    }
+
+                    // Deduct balance from remaining players with sufficient balance
+                    playersWithBalance.forEach { playerUsername ->
                         val playerUser = trx.repoUsers.getUserByUsername(playerUsername)
                         if (playerUser != null) {
                             trx.repoUsers.deductBalanceAndIncrementBets(playerUser.id, 1)
                         }
                     }
 
+                    val randomPlayer = playersWithBalance.random()
                     trx.repoRounds.createRound(
                         matchId = matchId,
                         roundNumber = roundNumber + 1,
                         playerTurn = randomPlayer,
                         bet = 1,
-                        totalTurns = playersInMatch.size,
+                        totalTurns = playersWithBalance.size,
                     )
 
-                    // Marcar round atual como terminada
-                    val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
-                    trx.repoUsers.awardWinnings(winnerId, playersInMatch.size, round.bet)
-                    trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
-                    trx.repoMatches.incrementCurrentRound(matchId)
                     success("Round completed! New round ${roundNumber + 1} created. Next player: $randomPlayer")
                 } else {
                     // Match acabou

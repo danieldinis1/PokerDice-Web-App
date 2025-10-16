@@ -85,4 +85,19 @@ class RepositoryMatchJdbi(private val handle: Handle) : RepositoryMatch {
         ).bind("matchId", matchId)
             .execute()
     }
+
+    override fun setWinner(
+        matchId: Int,
+        winnerId: Int,
+    ) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.matches 
+            SET winnerId = :winnerId
+            WHERE id = :matchId
+            """,
+        ).bind("matchId", matchId)
+            .bind("winnerId", winnerId)
+            .execute()
+    }
 }

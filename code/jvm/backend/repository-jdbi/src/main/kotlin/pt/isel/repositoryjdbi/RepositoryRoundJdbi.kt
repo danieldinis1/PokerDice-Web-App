@@ -197,4 +197,39 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
             .bind("roundNumber", roundNumber)
             .execute()
     }
+
+    override fun removePlayerFromMatch(
+        matchId: Int,
+        playerId: Int,
+    ): Boolean {
+        val rowsDeleted =
+            handle.createUpdate(
+                """
+                DELETE FROM dbo.MATCH_PLAYERS 
+                WHERE matchId = :matchId AND playerId = :playerId
+                """,
+            )
+                .bind("matchId", matchId)
+                .bind("playerId", playerId)
+                .execute()
+        return rowsDeleted > 0
+    }
+
+    override fun updateTotalTurns(
+        matchId: Int,
+        roundNumber: Int,
+        totalTurns: Int,
+    ) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.rounds 
+            SET total_turns = :totalTurns
+            WHERE matchId = :matchId AND round_number = :roundNumber
+            """,
+        )
+            .bind("totalTurns", totalTurns)
+            .bind("matchId", matchId)
+            .bind("roundNumber", roundNumber)
+            .execute()
+    }
 }

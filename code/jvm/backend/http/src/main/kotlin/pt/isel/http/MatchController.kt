@@ -55,8 +55,10 @@ class MatchController(
                         Problem.InvalidMaxRounds.response(HttpStatus.BAD_REQUEST)
                     MatchError.MatchNotFound ->
                         Problem.MatchNotFound.response(HttpStatus.NOT_FOUND)
-                    else ->
-                        ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
+                    MatchError.InsufficientPlayers ->
+                        Problem.InsufficientPlayers.response(HttpStatus.BAD_REQUEST)
+                    MatchError.LobbyNotFound ->
+                        Problem.LobbyNotFound.response(HttpStatus.NOT_FOUND)
                 }
         }
     }
