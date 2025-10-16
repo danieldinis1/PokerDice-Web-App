@@ -4,7 +4,6 @@ import jakarta.inject.Named
 import pt.isel.domain.game.Dice
 import pt.isel.domain.game.GameHand
 import pt.isel.domain.game.Hand
-import pt.isel.domain.game.Hold
 import pt.isel.repository.TransactionManager
 
 sealed class HandsError {
@@ -63,6 +62,7 @@ class HandsService(private val trxManager: TransactionManager) {
         matchId: Int,
         roundNumber: Int,
         playerId: Int,
+        dicesToRoll: List<Int>,
     ): Either<HandsError, GameHand> {
         return trxManager.run { trx ->
             // Verificar se o match existe
@@ -91,7 +91,7 @@ class HandsService(private val trxManager: TransactionManager) {
             if (gameHand == null) {
                 // Primeira vez - criar uma nova hand usando o domain (TODO() - IMPROVE)
                 val initialDices = Array(5) { Dice.roll() }
-                val hand = Hand(initialDices, List(5) { Hold.ROLL })
+                val hand = Hand(initialDices)
                 val dicesJson = initialDices.joinToString(",") { it.symbol }
                 val handRank = hand.rank.value
 
@@ -114,9 +114,9 @@ class HandsService(private val trxManager: TransactionManager) {
                 val currentDiceSymbols = gameHand.handType.split(",")
                 val currentDices = currentDiceSymbols.mapNotNull { symbol: String -> Dice.fromSymbol(symbol) }.toTypedArray()
 
-                val hand = Hand(currentDices, List(5) { Hold.ROLL })
+                val hand = Hand(currentDices)
 
-                val newDices = hand.rollHand()
+                val newDices = hand.rollHand(dicesToRoll)
                 val dicesJson = newDices.joinToString(",") { it.symbol }
                 val handRank = hand.rank.value
 
