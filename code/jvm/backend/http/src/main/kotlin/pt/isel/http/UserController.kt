@@ -132,7 +132,7 @@ class UserController(
     @GetMapping(Uris.Users.HOME)
     fun userHome(userAuthenticatedUser: AuthUser): ResponseEntity<UserHomeOutputModel> {
         val matchesPlayed = userService.getMatchesPlayedCount(userAuthenticatedUser.user.id)
-        
+
         return ResponseEntity
             .status(HttpStatus.OK)
             .body(
