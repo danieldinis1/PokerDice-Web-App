@@ -46,6 +46,7 @@ create table dbo.MATCHES(
 create table dbo.MATCH_PLAYERS(
     matchId integer references dbo.MATCHES(id) on delete cascade not null,
     playerId integer references dbo.USERS(id) on delete cascade not null,
+    coins_won integer not null default 0,
     primary key (matchId, playerId)
 );
 
