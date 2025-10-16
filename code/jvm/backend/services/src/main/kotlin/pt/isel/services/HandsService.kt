@@ -25,7 +25,6 @@ sealed class HandsError {
 
 @Named
 class HandsService(private val trxManager: TransactionManager) {
-   
     fun rollDiceForPlayer(
         matchId: Int,
         roundNumber: Int,

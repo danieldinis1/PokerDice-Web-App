@@ -22,7 +22,6 @@ sealed class UserError {
     data object InvalidInviteCode : UserError()
 
     data object InviteExpired : UserError()
-    
 }
 
 sealed class TokenCreationError {
