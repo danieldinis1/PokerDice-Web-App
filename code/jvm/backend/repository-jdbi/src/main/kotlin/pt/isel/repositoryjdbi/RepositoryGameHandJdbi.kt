@@ -86,4 +86,18 @@ class RepositoryGameHandJdbi(private val handle: Handle) : RepositoryGameHand {
             .bind("rollsRemaining", rollsRemaining)
             .execute() > 0
     }
+
+    override fun deletePlayerHandInRound(
+        matchId: Int,
+        roundNumber: Int,
+        playerId: Int,
+    ): Boolean {
+        return handle.createUpdate(
+            "DELETE FROM dbo.HANDS WHERE matchId = :matchId AND round_number = :roundNumber AND playerId = :playerId",
+        )
+            .bind("matchId", matchId)
+            .bind("roundNumber", roundNumber)
+            .bind("playerId", playerId)
+            .execute() > 0
+    }
 }

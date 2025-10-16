@@ -46,4 +46,15 @@ interface RepositoryRound : Repository<Round> {
         matchId: Int,
         roundNumber: Int,
     )
+
+    fun removePlayerFromMatch(
+        matchId: Int,
+        playerId: Int,
+    ): Boolean
+
+    fun updateTotalTurns(
+        matchId: Int,
+        roundNumber: Int,
+        totalTurns: Int,
+    )
 }
