@@ -62,4 +62,6 @@ sealed class Problem(
     data object InvalidMatchOrRoundNumber : Problem(URI("$PROBLEM_URI_PATH/invalid-match-or-round-number"))
 
     data object PlayerNotInMatch : Problem(URI("$PROBLEM_URI_PATH/player-not-in-match"))
+
+    data object InsufficientBalance : Problem(URI("$PROBLEM_URI_PATH/insufficient-balance"))
 }

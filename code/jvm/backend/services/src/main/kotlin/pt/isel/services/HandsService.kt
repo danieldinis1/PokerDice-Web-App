@@ -25,10 +25,7 @@ sealed class HandsError {
 
 @Named
 class HandsService(private val trxManager: TransactionManager) {
-    /**
-     * Rola os dados para o jogador na sua vez
-     * Gera uma nova hand com 5 dados aleatórios
-     */
+   
     fun rollDiceForPlayer(
         matchId: Int,
         roundNumber: Int,
@@ -59,7 +56,7 @@ class HandsService(private val trxManager: TransactionManager) {
             var gameHand = trx.repoGameHands.findByPlayerInRound(matchId, roundNumber, playerId)
 
             if (gameHand == null) {
-                // Primeira vez jogando - criar uma nova hand usando o domain
+                // Primeira vez - criar uma nova hand usando o domain (TODO() - IMPROVE)
                 val initialDices = Array(5) { Dice.roll() }
                 val hand = Hand(initialDices, List(5) { Hold.ROLL })
                 val dicesJson = initialDices.joinToString(",") { it.symbol }
@@ -77,24 +74,19 @@ class HandsService(private val trxManager: TransactionManager) {
 
                 gameHand = trx.repoGameHands.findById(handId)!!
             } else {
-                // Verificar se ainda tem rolagens restantes
                 if (gameHand.rollsRemaining <= 0) {
                     return@run failure(HandsError.NoRollsRemaining)
                 }
 
-                // Converter a hand atual do JSON para Array<Dice>
                 val currentDiceSymbols = gameHand.handType.split(",")
                 val currentDices = currentDiceSymbols.mapNotNull { symbol: String -> Dice.fromSymbol(symbol) }.toTypedArray()
 
-                // Criar uma Hand do domain com todos os dados marcados para rolar
                 val hand = Hand(currentDices, List(5) { Hold.ROLL })
 
-                // Usar o método rollHand() do domain para rolar os dados
                 val newDices = hand.rollHand()
                 val dicesJson = newDices.joinToString(",") { it.symbol }
                 val handRank = hand.rank.value
 
-                // Atualizar a hand
                 trx.repoGameHands.updateHand(
                     id = gameHand.id,
                     handType = dicesJson,
@@ -105,24 +97,19 @@ class HandsService(private val trxManager: TransactionManager) {
                 gameHand = trx.repoGameHands.findById(gameHand.id)!!
             }
 
-            // Verificar se precisa avançar para o próximo jogador automaticamente
             val updatedHand = trx.repoGameHands.findById(gameHand.id)!!
             if (updatedHand.rollsRemaining <= 0) {
-                // Sem mais rolagens, incrementar turns_played
                 trx.repoRounds.incrementTurnsPlayed(matchId, roundNumber)
 
-                // Buscar round atualizada para verificar se completou
                 val updatedRound = trx.repoRounds.findByMatchIdAndRoundNumber(matchId, roundNumber)!!
 
                 if (updatedRound.turnsPlayed >= updatedRound.totalTurns) {
-                    // Todos os jogadores jogaram, avançar para próxima round
                     val match = trx.repoMatches.findById(matchId)!!
                     if (roundNumber < match.maxRounds) {
                         // Criar próxima round
                         val playersInMatch = trx.repoRounds.getPlayersInMatch(matchId)
                         val randomPlayer = playersInMatch.random()
 
-                        // Deduct 1 balance and increment totalBets_placed for each player before creating the new round
                         val playersInMatchFull = trx.repoRounds.getPlayersInMatch(matchId)
                         playersInMatchFull.forEach { playerUsername ->
                             val playerUser = trx.repoUsers.getUserByUsername(playerUsername)
@@ -200,7 +187,7 @@ class HandsService(private val trxManager: TransactionManager) {
     }
 
     /**
-     * Jogador decide pular a vez - parar de jogar e passar a vez
+     * Jogador decide skipar a vez - parar de jogar e passar a vez
      */
     fun skipTurn(
         matchId: Int,

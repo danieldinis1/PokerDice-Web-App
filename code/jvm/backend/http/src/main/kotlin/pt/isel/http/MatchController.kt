@@ -87,7 +87,7 @@ class MatchController(
         }
     }
 
-    @PostMapping("/api/matches/{matchId}/rounds/{roundNumber}/roll")
+    @PostMapping(Uris.Matches.ROLL_DICE)
     fun rollDice(
         @PathVariable matchId: String,
         @PathVariable roundNumber: String,
@@ -129,7 +129,7 @@ class MatchController(
         }
     }
 
-    @GetMapping("/api/matches/{matchId}/rounds/{roundNumber}/hands")
+    @GetMapping(Uris.Matches.GET_HANDS)
     fun getHandsInRound(
         @PathVariable matchId: String,
         @PathVariable roundNumber: String,
@@ -161,7 +161,7 @@ class MatchController(
         }
     }
 
-    @PostMapping("/api/matches/{matchId}/rounds/{roundNumber}/skip")
+    @PostMapping(Uris.Matches.SKIP_TURN)
     fun skipTurn(
         @PathVariable matchId: String,
         @PathVariable roundNumber: String,
@@ -200,7 +200,7 @@ class MatchController(
         }
     }
 
-    @GetMapping("/api/matches/{matchId}/rounds/{roundNumber}/turn")
+    @GetMapping(Uris.Matches.GET_TURN)
     fun getCurrentTurn(
         @PathVariable matchId: String,
         @PathVariable roundNumber: String,
