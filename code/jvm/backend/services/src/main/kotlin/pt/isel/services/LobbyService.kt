@@ -18,6 +18,8 @@ sealed class LobbyError {
     data object PlayerNotInLobby : LobbyError()
 
     data object LobbyGameInProgress : LobbyError()
+
+    data object InsufficientBalance : LobbyError()
 }
 
 @Named
@@ -39,6 +41,10 @@ class LobbyService(
         }
 
         return trxManager.run { trx ->
+            val user = trx.repoUsers.findById(hostId)
+            if (user == null || user.balance <= 0) {
+                return@run failure(LobbyError.InsufficientBalance)
+            }
             val lobby = trx.repoLobbies.createLobby(hostId, description, numberRounds, maxPlayers)
             success(lobby)
         }
@@ -61,6 +67,11 @@ class LobbyService(
         playerId: Int,
     ): Either<LobbyError, Unit> {
         return trxManager.run { trx ->
+            val user = trx.repoUsers.findById(playerId)
+            if (user == null || user.balance <= 0) {
+                return@run failure(LobbyError.InsufficientBalance)
+            }
+
             val lobby =
                 trx.repoLobbies.findById(lobbyId)
                     ?: return@run failure(LobbyError.LobbyNotFound)
