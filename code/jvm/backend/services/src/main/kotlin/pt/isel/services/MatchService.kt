@@ -41,7 +41,7 @@ class MatchService(private val trxManager: TransactionManager) {
                     failure(MatchError.InsufficientPlayers)
                 } else {
                     val matchId = trx.repoMatches.createMatch(lobbyId, currentRound, maxRounds)
-                    
+
                     lobbyPlayers.forEach { player ->
                         trx.repoMatches.addPlayerToMatch(matchId, player.id)
                         // Deduct 1 balance and increment totalBets_placed for each player at the start of the first round
