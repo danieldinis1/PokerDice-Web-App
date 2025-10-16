@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController
 import pt.isel.domain.AuthUser
 import pt.isel.domain.game.Match
 import pt.isel.http.model.CreateMatchInputModel
+import pt.isel.http.model.HoldInputModel
 import pt.isel.http.model.MatchOutputModel
 import pt.isel.http.model.Problem
 import pt.isel.services.Either
@@ -91,6 +92,7 @@ class MatchController(
     fun rollDice(
         @PathVariable matchId: String,
         @PathVariable roundNumber: String,
+        @RequestBody dicesToRoll: HoldInputModel,
         user: AuthUser,
     ): ResponseEntity<*> {
         return try {
@@ -98,7 +100,7 @@ class MatchController(
             val roundNumberInt = roundNumber.toInt()
 
             val result: Either<HandsError, *> =
-                handsService.rollDiceForPlayer(matchIdInt, roundNumberInt, user.user.id)
+                handsService.rollDiceForPlayer(matchIdInt, roundNumberInt, user.user.id, dicesToRoll.values)
 
             when (result) {
                 is Success ->

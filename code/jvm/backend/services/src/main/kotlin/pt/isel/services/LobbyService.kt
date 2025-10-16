@@ -71,7 +71,7 @@ class LobbyService(
             if (user == null || user.balance <= 0) {
                 return@run failure(LobbyError.InsufficientBalance)
             }
-            
+
             val lobby =
                 trx.repoLobbies.findById(lobbyId)
                     ?: return@run failure(LobbyError.LobbyNotFound)

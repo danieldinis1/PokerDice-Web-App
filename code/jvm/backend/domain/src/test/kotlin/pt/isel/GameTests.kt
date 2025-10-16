@@ -10,7 +10,6 @@ import pt.isel.domain.User
 import pt.isel.domain.game.Dice
 import pt.isel.domain.game.GameRound
 import pt.isel.domain.game.Hand
-import pt.isel.domain.game.Hold
 import pt.isel.domain.game.Match
 import pt.isel.domain.game.Player
 import pt.isel.domain.game.Rank
@@ -50,7 +49,7 @@ class GameTests {
 
     @Test
     fun `rank detects five of a kind`() {
-        val hand = Hand(Array(5) { Dice.ACE }, List(5) { Hold.ROLL })
+        val hand = Hand(Array(5) { Dice.ACE })
         assertEquals(Rank.FIVE_OF_A_KIND, hand.rank)
     }
 
@@ -73,7 +72,7 @@ class GameTests {
 
     @Test
     fun `isStraight detects valid straight`() {
-        val hand = Hand(arrayOf(Dice.NINE, Dice.TEN, Dice.JACK, Dice.QUEEN, Dice.KING), List(5) { Hold.ROLL })
+        val hand = Hand(arrayOf(Dice.NINE, Dice.TEN, Dice.JACK, Dice.QUEEN, Dice.KING))
         assertTrue(hand.rank == Rank.STRAIGHT)
     }
 
