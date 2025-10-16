@@ -138,10 +138,8 @@ class HandsService(private val trxManager: TransactionManager) {
                             bet = 1,
                             totalTurns = playersInMatch.size,
                         )
-
-                        // Marcar round atual como terminada
-                        // TODO: Determinar vencedor da round baseado nos ranks das hands
-                        trx.repoRounds.markAsFinished(matchId, roundNumber, 1) // placeholder para winnerId
+                        val winnerId = trx.repoRounds.getWinnerId(matchId,roundNumber)
+                        trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId) // placeholder para winnerId
                         trx.repoMatches.incrementCurrentRound(matchId)
                     }
                 } else {
@@ -264,13 +262,14 @@ class HandsService(private val trxManager: TransactionManager) {
                     )
 
                     // Marcar round atual como terminada
-                    // TODO: Determinar vencedor da round baseado nos ranks das hands
-                    trx.repoRounds.markAsFinished(matchId, roundNumber, 1) // placeholder para winnerId
+                    val winnerId = trx.repoRounds.getWinnerId(matchId,roundNumber)
+                    trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
                     trx.repoMatches.incrementCurrentRound(matchId)
                     success("Round completed! New round ${roundNumber + 1} created. Next player: $randomPlayer")
                 } else {
                     // Match acabou
-                    trx.repoRounds.markAsFinished(matchId, roundNumber, 1)
+                    val winnerId = trx.repoRounds.getWinnerId(matchId,roundNumber)
+                    trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
                     trx.repoMatches.incrementCurrentRound(matchId)
                     success("Match completed! All rounds finished.")
                 }
