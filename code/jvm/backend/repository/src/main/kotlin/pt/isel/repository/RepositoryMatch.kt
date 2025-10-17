@@ -15,4 +15,11 @@ interface RepositoryMatch : Repository<Match> {
     )
 
     fun incrementCurrentRound(matchId: Int)
+
+    fun setWinner(
+        matchId: Int,
+        winnerId: Int,
+    )
+
+    fun countMatchesByPlayerId(playerId: Int): Int
 }

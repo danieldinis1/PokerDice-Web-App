@@ -1,8 +1,6 @@
 package pt.isel.http.model
 
 data class UserOutputModel(
-    val id: Int,
     val username: String,
     val balance: Int,
-    val totalBetsPlaced: Int,
 )

@@ -197,4 +197,72 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
             .bind("roundNumber", roundNumber)
             .execute()
     }
+
+    override fun removePlayerFromMatch(
+        matchId: Int,
+        playerId: Int,
+    ): Boolean {
+        val rowsDeleted =
+            handle.createUpdate(
+                """
+                DELETE FROM dbo.MATCH_PLAYERS 
+                WHERE matchId = :matchId AND playerId = :playerId
+                """,
+            )
+                .bind("matchId", matchId)
+                .bind("playerId", playerId)
+                .execute()
+        return rowsDeleted > 0
+    }
+
+    override fun updateTotalTurns(
+        matchId: Int,
+        roundNumber: Int,
+        totalTurns: Int,
+    ) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.rounds 
+            SET total_turns = :totalTurns
+            WHERE matchId = :matchId AND round_number = :roundNumber
+            """,
+        )
+            .bind("totalTurns", totalTurns)
+            .bind("matchId", matchId)
+            .bind("roundNumber", roundNumber)
+            .execute()
+    }
+
+    override fun incrementPlayerCoinsWon(
+        matchId: Int,
+        playerId: Int,
+        amount: Int,
+    ) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.MATCH_PLAYERS 
+            SET coins_won = coins_won + :amount
+            WHERE matchId = :matchId AND playerId = :playerId
+            """,
+        )
+            .bind("amount", amount)
+            .bind("matchId", matchId)
+            .bind("playerId", playerId)
+            .execute()
+    }
+
+    override fun getPlayerWithMostCoinsWon(matchId: Int): Int? {
+        return handle.createQuery(
+            """
+            SELECT playerId 
+            FROM dbo.MATCH_PLAYERS 
+            WHERE matchId = :matchId 
+            ORDER BY coins_won DESC 
+            LIMIT 1
+            """,
+        )
+            .bind("matchId", matchId)
+            .mapTo(Int::class.java)
+            .singleOrNull()
+    }
 }
