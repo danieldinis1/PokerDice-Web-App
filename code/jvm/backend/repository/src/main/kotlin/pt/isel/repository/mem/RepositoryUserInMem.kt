@@ -6,91 +6,108 @@ import pt.isel.domain.TokenValidationInformation
 import pt.isel.domain.User
 import pt.isel.repository.RepositoryUser
 import java.time.Instant
-import java.util.concurrent.atomic.AtomicInteger
+import kotlin.collections.firstOrNull
+import kotlin.collections.remove
+import kotlin.compareTo
+
 
 class RepositoryUserInMem : RepositoryUser {
-    private val usersById = mutableMapOf<Int, User>()
+    // ALTERADO: Usa Map (ID -> User) para acesso eficiente
+    private val users = mutableMapOf<Int, User>()
+    private val tokens = mutableListOf<Token>()
     private val usersByUsername = mutableMapOf<String, User>()
-    private val tokens = mutableMapOf<String, Pair<User, Token>>()
-    private val idSeq = AtomicInteger(1)
 
     override fun createUser(
         name: String,
-        passwordValidation: PasswordValidationInformation
+        passwordValidation: PasswordValidationInformation,
     ): User {
-        val id = idSeq.getAndIncrement()
-        val user = User(
-            id = id,
-            username = name,
-            passwordValidationInfo = passwordValidation,
-            balance = 10,
-            totalBetsPlaced = 0
-        )
-        usersById[id] = user
+        // Assume-se que o ID é gerado em outro lugar, ou que a lógica é baseada no uso de Map
+        val id = users.size + 1 // Simulação básica de auto-incremento
+        val user = User(id, name, passwordValidation, 0, 0)
+        users[id] = user
         usersByUsername[name] = user
         return user
     }
 
-    override fun getUserByUsername(username: String): User? =
-        usersByUsername[username]
-
-    override fun getTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Pair<User, Token>? =
-        tokens.values.find { it.second.tokenValidation == tokenValidationInfo }
-
-    override fun createToken(token: Token, maxTokens: Int) {
-        val user = usersById[token.userId] ?: return
-        val userTokens = tokens.values.filter { it.first.id == user.id }
-        if (userTokens.size >= maxTokens) {
-            val toRemove = userTokens.size - maxTokens + 1
-            tokens.entries.removeIf { it.value.first.id == user.id && toRemove > 0 }
-        }
-        tokens[token.tokenValidation.toString()] = user to token
-    }
-
-    override fun updateTokenLastUsed(token: Token, now: Instant): Int {
-        val entry = tokens[token.tokenValidation.toString()] ?: return 0
-        tokens[token.tokenValidation.toString()] = entry.first to token.copy(lastUsedAt = now)
+    override fun updateTokenLastUsed(
+        token: Token,
+        now: Instant,
+    ):Int {
+        tokens.removeIf { it.tokenValidation == token.tokenValidation }
+        tokens.add(token)
         return 1
     }
 
+    override fun getUserByUsername(username: String): User? =
+        usersByUsername[username] ?: users.values.firstOrNull { it.username == username }?.also {
+            usersByUsername[username] = it
+        }
+
+    override fun getTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Pair<User, Token>? =
+        tokens.firstOrNull { it.tokenValidation == tokenValidationInfo }?.let {
+            val user = findById(it.userId)
+            requireNotNull(user)
+            user to it
+        }
+
+    override fun createToken(
+        token: Token,
+        maxTokens: Int,
+    ) {
+        val userTokens = tokens.filter { it.userId == token.userId }
+        if (userTokens.size >= maxTokens) {
+            val oldest = userTokens.minByOrNull { it.lastUsedAt }
+            if (oldest != null) {
+                tokens.remove(oldest)
+            }
+        }
+        tokens.add(token)
+    }
+
+
+    override fun awardWinnings(userId: Int, noPlayers: Int, bet: Int) {
+        val user = users[userId] ?: return // CORRIGIDO: Usa Map Lookup
+        val winnings = (bet * noPlayers)
+        val updated = user.copy(balance = user.balance + winnings)
+        users[userId] = updated // CORRIGIDO: Usa Map Update
+        usersByUsername[user.username] = updated
+    }
+
     override fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInformation): Int {
-        val key = tokens.entries.find { it.value.second.tokenValidation == tokenValidationInfo }?.key
-        return if (key != null) {
-            tokens.remove(key)
-            1
-        } else 0
+        val count = tokens.count { it.tokenValidation == tokenValidationInfo }
+        tokens.removeAll { it.tokenValidation == tokenValidationInfo }
+        return count
     }
 
     override fun deductBalanceAndIncrementBets(userId: Int, amount: Int) {
-        val user = usersById[userId] ?: return
+        val user = users[userId] ?: return // CORRIGIDO: Usa Map Lookup
         val updated = user.copy(
             balance = user.balance - amount,
             totalBetsPlaced = user.totalBetsPlaced + 1
         )
-        usersById[userId] = updated
+        users[userId] = updated // CORRIGIDO: Usa Map Update
         usersByUsername[user.username] = updated
     }
 
-    override fun findById(id: Int): User? = usersById[id]
+    override fun findById(id: Int): User? = users[id] // CORRIGIDO: Usa Map Lookup
 
-    override fun findAll(): List<User> = usersById.values.toList()
+    override fun findAll(): List<User> = users.values.toList() // CORRIGIDO: Retorna valores do Map
 
     override fun save(entity: User) {
-        usersById[entity.id] = entity
+        users[entity.id] = entity // CORRIGIDO: Salva no Map
         usersByUsername[entity.username] = entity
     }
 
     override fun deleteById(id: Int) {
-        val user = usersById.remove(id)
+        val user = users.remove(id)
         if (user != null) {
             usersByUsername.remove(user.username)
-            tokens.entries.removeIf { it.value.first.id == id }
         }
     }
 
     override fun clear() {
-        usersById.clear()
-        usersByUsername.clear()
+        users.clear()
         tokens.clear()
+        usersByUsername.clear()
     }
 }

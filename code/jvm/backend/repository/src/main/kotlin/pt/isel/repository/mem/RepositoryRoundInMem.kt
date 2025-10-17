@@ -3,8 +3,6 @@ package pt.isel.repository.mem
 import pt.isel.domain.game.Round
 import pt.isel.repository.RepositoryRound
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.collections.get
-import kotlin.text.set
 
 class RepositoryRoundInMem : RepositoryRound {
 
@@ -101,6 +99,11 @@ class RepositoryRoundInMem : RepositoryRound {
         matchRounds.computeIfAbsent(entity.matchId) { mutableListOf() }
             .removeIf { it.roundNumber == entity.roundNumber }
         matchRounds[entity.matchId]?.add(entity)
+    }
+
+    override fun getWinnerId(matchId: Int, roundNumber: Int): Int {
+        val round = findByMatchIdAndRoundNumber(matchId, roundNumber)
+        return round?.winner ?: -1
     }
 
     override fun deleteById(id: Int) {
