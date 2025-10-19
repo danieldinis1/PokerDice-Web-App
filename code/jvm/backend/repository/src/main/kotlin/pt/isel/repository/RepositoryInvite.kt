@@ -6,6 +6,7 @@ interface RepositoryInvite : Repository<Invite> {
     fun createInvite(
         code: String,
         creatorId: Int,
+        createdAt: java.time.Instant,
         expiresAt: java.time.Instant,
     ): Invite
 

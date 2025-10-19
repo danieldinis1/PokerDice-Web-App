@@ -4,10 +4,15 @@ plugins {
     id("io.spring.dependency-management") version "1.1.6" apply false
 }
 
-rootProject.name = 'Backend'
+rootProject.name = "backend"
 include("repository-jdbi")
+
 include("domain")
+
 include("services")
+
 include("http")
+
 include("repository")
+
 include("app")

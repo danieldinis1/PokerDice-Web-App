@@ -42,20 +42,27 @@ class MatchService(private val trxManager: TransactionManager) {
                 } else {
                     val matchId = trx.repoMatches.createMatch(lobbyId, currentRound, maxRounds)
 
-                    lobbyPlayers.forEach { player ->
-                        trx.repoMatches.addPlayerToMatch(matchId, player.id)
-                        // Deduct 1 balance and increment totalBets_placed for each player at the start of the first round
-                        trx.repoUsers.deductBalanceAndIncrementBets(player.id, 1)
+                    val actualPlayers =
+                        lobbyPlayers.mapNotNull { player ->
+                            trx.repoUsers.findById(player.id)
+                        }
+
+                    val playerUsernames = actualPlayers.map { it.username }
+                    (trx.repoRounds as? pt.isel.repository.mem.RepositoryRoundInMem)?.initializeMatchPlayers(matchId, playerUsernames)
+
+                    actualPlayers.forEach { user ->
+                        trx.repoMatches.addPlayerToMatch(matchId, user.id)
+                        trx.repoUsers.deductBalanceAndIncrementBets(user.id, 1)
                     }
 
-                    val randomPlayer = lobbyPlayers.random()
+                    val randomPlayer = actualPlayers.random()
 
                     trx.repoRounds.createRound(
                         matchId = matchId,
                         roundNumber = 1,
                         playerTurn = randomPlayer.username,
                         bet = 1,
-                        totalTurns = lobbyPlayers.size,
+                        totalTurns = actualPlayers.size,
                     )
 
                     val match = trx.repoMatches.findById(matchId)!!
