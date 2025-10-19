@@ -186,10 +186,17 @@ class UserAuthService(
         user: User,
         amount: Int,
     ): User {
+        require(amount > 0) { "Amount to add must be positive" }
         return trxManager.run { trx ->
             user.balance += amount
             trx.repoUsers.save(user)
             user
+        }
+    }
+
+    fun getMatchesPlayedCount(userId: Int): Int {
+        return trxManager.run { trx ->
+            trx.repoMatches.countMatchesByPlayerId(userId)
         }
     }
 }

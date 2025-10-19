@@ -1,6 +1,7 @@
 package pt.isel.repositoryjdbi
 
 import org.jdbi.v3.core.Handle
+import pt.isel.domain.game.Dice.Companion.fromSymbol
 import pt.isel.domain.game.Round
 import pt.isel.repository.RepositoryRound
 
@@ -91,6 +92,39 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
             .execute()
     }
 
+    override fun getWinnerId(
+        matchId: Int,
+        roundNumber: Int,
+    ): Int {
+        val playerHands =
+            handle.createQuery(
+                "SELECT playerid, hand_rank, handtype FROM dbo.hands WHERE matchId = :matchId AND round_number = :roundNumber",
+            )
+                .bind("matchId", matchId)
+                .bind("roundNumber", roundNumber)
+                .map { rs, _ ->
+                    val playerId = rs.getInt("playerid")
+                    val handValue = rs.getInt("hand_rank")
+                    val dice = rs.getString("handtype")
+                    Triple(playerId, handValue, dice)
+                }
+                .list()
+        if (playerHands.isEmpty()) {
+            return 0
+        }
+        val maxValue = playerHands.maxOf { it.second }
+        val winners =
+            playerHands
+                .filter { it.second == maxValue }
+                .map { it.first to it.third }
+        var result: List<Pair<Int, Int>> = winners.map { it.first to 0 }
+        if (winners.size > 1) {
+            val temp = winners.map { it.first to it.second.split(",").map { fromSymbol(it) } }
+            result = temp.map { it.first to it.second.sumOf { it?.value ?: 0 } }
+        }
+        return result.maxBy { it.second }.first
+    }
+
     override fun save(entity: Round) {
         handle.createUpdate(
             """
@@ -162,5 +196,75 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
             .bind("matchId", matchId)
             .bind("roundNumber", roundNumber)
             .execute()
+    }
+
+    override fun removePlayerFromMatch(
+        matchId: Int,
+        playerId: Int,
+    ): Boolean {
+        val rowsDeleted =
+            handle.createUpdate(
+                """
+                DELETE FROM dbo.MATCH_PLAYERS 
+                WHERE matchId = :matchId AND playerId = :playerId
+                """,
+            )
+                .bind("matchId", matchId)
+                .bind("playerId", playerId)
+                .execute()
+        return rowsDeleted > 0
+    }
+
+    override fun updateTotalTurns(
+        matchId: Int,
+        roundNumber: Int,
+        totalTurns: Int,
+    ) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.rounds 
+            SET total_turns = :totalTurns
+            WHERE matchId = :matchId AND round_number = :roundNumber
+            """,
+        )
+            .bind("totalTurns", totalTurns)
+            .bind("matchId", matchId)
+            .bind("roundNumber", roundNumber)
+            .execute()
+    }
+
+    override fun incrementPlayerCoinsWon(
+        matchId: Int,
+        playerId: Int,
+        amount: Int,
+    ) {
+        handle.createUpdate(
+            """
+            UPDATE dbo.MATCH_PLAYERS 
+            SET coins_won = coins_won + :amount
+            WHERE matchId = :matchId AND playerId = :playerId
+            """,
+        )
+            .bind("amount", amount)
+            .bind("matchId", matchId)
+            .bind("playerId", playerId)
+            .execute()
+    }
+
+    override fun getPlayerWithMostCoinsWon(matchId: Int): Int? {
+        val winner = handle.createQuery(
+            """
+            SELECT playerId 
+            FROM dbo.MATCH_PLAYERS 
+            WHERE matchId = :matchId 
+            ORDER BY coins_won DESC 
+            LIMIT 1
+            """,
+        )
+            .bind("matchId", matchId)
+            .mapTo(Int::class.java)
+            .list()
+        if(winner.size > 1) return 0
+        else return winner.firstOrNull()
     }
 }

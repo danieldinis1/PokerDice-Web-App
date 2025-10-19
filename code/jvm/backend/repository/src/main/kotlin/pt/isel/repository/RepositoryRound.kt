@@ -30,6 +30,11 @@ interface RepositoryRound : Repository<Round> {
         winnerId: Int,
     )
 
+    fun getWinnerId(
+        matchId: Int,
+        roundNumber: Int,
+    ): Int
+
     fun getPlayersInMatch(matchId: Int): List<String>
 
     fun getNextPlayerInTurn(
@@ -41,4 +46,23 @@ interface RepositoryRound : Repository<Round> {
         matchId: Int,
         roundNumber: Int,
     )
+
+    fun removePlayerFromMatch(
+        matchId: Int,
+        playerId: Int,
+    ): Boolean
+
+    fun updateTotalTurns(
+        matchId: Int,
+        roundNumber: Int,
+        totalTurns: Int,
+    )
+
+    fun incrementPlayerCoinsWon(
+        matchId: Int,
+        playerId: Int,
+        amount: Int,
+    )
+
+    fun getPlayerWithMostCoinsWon(matchId: Int): Int?
 }

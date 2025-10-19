@@ -35,6 +35,8 @@ sealed class Problem(
 
     data object LobbyFull : Problem(URI("$PROBLEM_URI_PATH/lobby-full"))
 
+    data object LobbyGameInProgress : Problem(URI("$PROBLEM_URI_PATH/lobby-game-in-progress"))
+
     data object PlayerAlreadyInLobby : Problem(URI("$PROBLEM_URI_PATH/player-already-in-lobby"))
 
     data object PlayerNotInLobby : Problem(URI("$PROBLEM_URI_PATH/player-not-in-lobby"))
@@ -62,4 +64,8 @@ sealed class Problem(
     data object InvalidMatchOrRoundNumber : Problem(URI("$PROBLEM_URI_PATH/invalid-match-or-round-number"))
 
     data object PlayerNotInMatch : Problem(URI("$PROBLEM_URI_PATH/player-not-in-match"))
+
+    data object InsufficientBalance : Problem(URI("$PROBLEM_URI_PATH/insufficient-balance"))
+
+    data object InsufficientPlayers : Problem(URI("$PROBLEM_URI_PATH/insufficient-players"))
 }

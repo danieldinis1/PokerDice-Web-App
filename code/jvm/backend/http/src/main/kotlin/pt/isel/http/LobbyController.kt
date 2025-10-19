@@ -145,7 +145,8 @@ class LobbyController(
 
                         is LobbyError.PlayerAlreadyInLobby ->
                             Problem.PlayerAlreadyInLobby.response(HttpStatus.CONFLICT)
-
+                        is LobbyError.LobbyGameInProgress ->
+                            Problem.LobbyGameInProgress.response(HttpStatus.CONFLICT)
                         else ->
                             ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
                     }

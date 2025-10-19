@@ -100,10 +100,8 @@ class UserController(
                     .status(HttpStatus.OK)
                     .body(
                         UserOutputModel(
-                            id = user.id,
                             username = user.username,
                             balance = user.balance,
-                            totalBetsPlaced = user.totalBetsPlaced,
                         ),
                     )
             } else {
@@ -125,24 +123,24 @@ class UserController(
             .status(HttpStatus.OK)
             .body(
                 UserOutputModel(
-                    id = updatedUser.id,
                     username = updatedUser.username,
                     balance = updatedUser.balance,
-                    totalBetsPlaced = updatedUser.totalBetsPlaced,
                 ),
             )
     }
 
     @GetMapping(Uris.Users.HOME)
-    fun userHome(userAuthenticatedUser: AuthUser): ResponseEntity<UserHomeOutputModel> =
-        ResponseEntity
+    fun userHome(userAuthenticatedUser: AuthUser): ResponseEntity<UserHomeOutputModel> {
+        val matchesPlayed = userService.getMatchesPlayedCount(userAuthenticatedUser.user.id)
+
+        return ResponseEntity
             .status(HttpStatus.OK)
             .body(
                 UserHomeOutputModel(
-                    id = userAuthenticatedUser.user.id,
                     username = userAuthenticatedUser.user.username,
-                    balance = userAuthenticatedUser.user.balance,
                     totalBetsPlaced = userAuthenticatedUser.user.totalBetsPlaced,
+                    matchesPlayed = matchesPlayed,
                 ),
             )
+    }
 }

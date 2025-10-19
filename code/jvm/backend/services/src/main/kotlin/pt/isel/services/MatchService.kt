@@ -12,6 +12,8 @@ sealed class MatchError {
     data object MatchNotFound : MatchError()
 
     data object LobbyNotFound : MatchError()
+
+    data object InsufficientPlayers : MatchError()
 }
 
 @Named
@@ -32,12 +34,14 @@ class MatchService(private val trxManager: TransactionManager) {
             if (lobby == null) {
                 failure(MatchError.LobbyNotFound)
             } else {
-                val matchId = trx.repoMatches.createMatch(lobbyId, currentRound, maxRounds)
-
                 val lobbyPlayers = trx.repoLobbies.getPlayersInLobby(lobbyId)
                 if (lobbyPlayers.isEmpty()) {
                     failure(MatchError.LobbyNotFound)
+                } else if (lobbyPlayers.size < 2) {
+                    failure(MatchError.InsufficientPlayers)
                 } else {
+                    val matchId = trx.repoMatches.createMatch(lobbyId, currentRound, maxRounds)
+
                     lobbyPlayers.forEach { player ->
                         trx.repoMatches.addPlayerToMatch(matchId, player.id)
                         // Deduct 1 balance and increment totalBets_placed for each player at the start of the first round
