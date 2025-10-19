@@ -34,7 +34,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
-    environment("DB_URL", "jdbc:postgresql://localhost:5432/db")
+    environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=dbuser&password=password")
     environment("POSTGRES_USER", "dbuser")
     environment("POSTGRES_PASSWORD", "password")
     dependsOn("dbTestsWait")
