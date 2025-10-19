@@ -252,7 +252,7 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
     }
 
     override fun getPlayerWithMostCoinsWon(matchId: Int): Int? {
-        return handle.createQuery(
+        val winner = handle.createQuery(
             """
             SELECT playerId 
             FROM dbo.MATCH_PLAYERS 
@@ -263,6 +263,8 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
         )
             .bind("matchId", matchId)
             .mapTo(Int::class.java)
-            .singleOrNull()
+            .list()
+        if(winner.size > 1) return 0
+        else return winner.firstOrNull()
     }
 }
