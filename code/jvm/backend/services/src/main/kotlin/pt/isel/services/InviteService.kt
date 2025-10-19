@@ -23,10 +23,11 @@ class InviteService(
         return trxManager.run { trx ->
             val code = generateInviteCode()
 
+            val createdAt = Instant.now()
             val expiresAt = Instant.now().plus(7, ChronoUnit.DAYS)
 
             try {
-                val invite = trx.repoInvites.createInvite(code, creatorId, expiresAt)
+                val invite = trx.repoInvites.createInvite(code, creatorId, createdAt, expiresAt)
                 success(invite)
             } catch (e: Exception) {
                 failure(InviteError.InviteCodeAlreadyExists)

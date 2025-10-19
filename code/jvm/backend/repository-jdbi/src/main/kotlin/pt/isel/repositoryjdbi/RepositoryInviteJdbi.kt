@@ -46,9 +46,9 @@ class RepositoryInviteJdbi(private val handle: Handle) : RepositoryInvite {
     override fun createInvite(
         code: String,
         creatorId: Int,
+        createdAt: Instant,
         expiresAt: Instant,
     ): Invite {
-        val now = Instant.now()
         val id =
             handle.createUpdate(
                 """
@@ -57,13 +57,13 @@ class RepositoryInviteJdbi(private val handle: Handle) : RepositoryInvite {
             """,
             ).bind("code", code)
                 .bind("creatorId", creatorId)
-                .bind("createdAt", now)
+                .bind("createdAt", createdAt)
                 .bind("expiresAt", expiresAt)
                 .executeAndReturnGeneratedKeys()
                 .mapTo(Int::class.java)
                 .one()
 
-        return Invite(id, code, creatorId, now, expiresAt)
+        return Invite(id, code, creatorId, createdAt, expiresAt)
     }
 
     override fun findByCode(code: String): Invite? =

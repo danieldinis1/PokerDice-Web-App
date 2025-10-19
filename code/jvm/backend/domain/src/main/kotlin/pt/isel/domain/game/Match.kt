@@ -2,8 +2,13 @@ package pt.isel.domain.game
 
 import pt.isel.domain.User
 
-class Match(val id: Int, val lobbyId: Int, var currentRound: Int = 1, val maxRounds: Int) {
-    var players: MutableList<Player> = mutableListOf<Player>()
+data class Match(
+    val id: Int,
+    val lobbyId: Int,
+    var currentRound: Int = 1,
+    val maxRounds: Int,
+    var players: MutableList<Player> = mutableListOf(),
+) {
     var winnerId: Int? = null
 
     fun startMatch() {
