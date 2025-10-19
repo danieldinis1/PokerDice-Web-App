@@ -9,9 +9,8 @@ class TransactionManagerInMem(
     private val repoMatches: RepositoryMatchInMem,
     private val repoInvites: RepositoryInviteInMem,
     private val repoRounds: RepositoryRoundInMem,
-    private val repoGameHands: RepositoryGameHandInMem
+    private val repoGameHands: RepositoryGameHandInMem,
 ) : TransactionManager {
-
     override fun <R> run(block: Transaction.() -> R): R =
         block(TransactionInMem(repoUsers, repoLobbies, repoMatches, repoInvites, repoRounds, repoGameHands))
 }

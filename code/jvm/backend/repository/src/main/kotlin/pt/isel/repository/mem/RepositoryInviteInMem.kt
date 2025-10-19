@@ -14,10 +14,11 @@ class RepositoryInviteInMem : RepositoryInvite {
         code: String,
         creatorId: Int,
         createdAt: Instant,
-        expiresAt: Instant
+        expiresAt: Instant,
     ): Invite {
-        if (invitesByCode.containsKey(code))
+        if (invitesByCode.containsKey(code)) {
             throw IllegalArgumentException("Invite code already exists")
+        }
         val id = idGenerator.getAndIncrement()
         val invite = Invite(id, code, creatorId, createdAt, expiresAt)
         invitesById[id] = invite
@@ -25,8 +26,7 @@ class RepositoryInviteInMem : RepositoryInvite {
         return invite
     }
 
-    override fun findByCode(code: String): Invite? =
-        invitesByCode[code]
+    override fun findByCode(code: String): Invite? = invitesByCode[code]
 
     override fun deleteByCode(code: String): Boolean {
         val invite = invitesByCode.remove(code) ?: return false
@@ -34,8 +34,7 @@ class RepositoryInviteInMem : RepositoryInvite {
         return true
     }
 
-    override fun findByCreatorId(creatorId: Int): List<Invite> =
-        invitesById.values.filter { it.creatorId == creatorId }
+    override fun findByCreatorId(creatorId: Int): List<Invite> = invitesById.values.filter { it.creatorId == creatorId }
 
     override fun deleteExpired(): Int {
         val now = Instant.now()
@@ -47,11 +46,9 @@ class RepositoryInviteInMem : RepositoryInvite {
         return expired.size
     }
 
-    override fun findById(id: Int): Invite? =
-        invitesById[id]
+    override fun findById(id: Int): Invite? = invitesById[id]
 
-    override fun findAll(): List<Invite> =
-        invitesById.values.toList()
+    override fun findAll(): List<Invite> = invitesById.values.toList()
 
     override fun save(entity: Invite) {
         invitesById[entity.id] = entity

@@ -7,8 +7,13 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import pt.isel.domain.Sha256TokenEncoder
 import pt.isel.domain.UsersDomainConfig
-import pt.isel.repository.TransactionManager
-import pt.isel.repository.mem.*
+import pt.isel.repository.mem.RepositoryGameHandInMem
+import pt.isel.repository.mem.RepositoryInviteInMem
+import pt.isel.repository.mem.RepositoryLobbyInMem
+import pt.isel.repository.mem.RepositoryMatchInMem
+import pt.isel.repository.mem.RepositoryRoundInMem
+import pt.isel.repository.mem.RepositoryUserInMem
+import pt.isel.repository.mem.TransactionManagerInMem
 import java.time.Clock
 import java.time.Duration
 
@@ -28,7 +33,7 @@ class TestConfig {
     fun repoUsers() = RepositoryUserInMem()
 
     @Bean
-    fun repoLobbies() = RepositoryLobbyInMem()
+    fun repoLobbies(repoUsers: RepositoryUserInMem) = RepositoryLobbyInMem(repoUsers)
 
     @Bean
     fun repoMatches(repoUsers: RepositoryUserInMem) = RepositoryMatchInMem(repoUsers)
@@ -49,21 +54,20 @@ class TestConfig {
         repoMatches: RepositoryMatchInMem,
         repoInvites: RepositoryInviteInMem,
         repoRounds: RepositoryRoundInMem,
-        repoGameHands: RepositoryGameHandInMem
+        repoGameHands: RepositoryGameHandInMem,
     ) = TransactionManagerInMem(
         repoUsers,
         repoLobbies,
         repoMatches,
         repoInvites,
         repoRounds,
-        repoGameHands
+        repoGameHands,
     )
 
-    // CORRIGIDO: lobbyService precisa do MatchService, que já deve ser um bean
     @Bean
     fun lobbyService(
         trxManager: TransactionManagerInMem,
-        matchService: MatchService
+        matchService: MatchService,
     ) = LobbyService(trxManager, matchService)
 
     @Bean
@@ -72,14 +76,14 @@ class TestConfig {
     @Bean
     fun userAuthService(
         passwordEncoder: PasswordEncoder,
-        trxManager: TransactionManagerInMem
+        trxManager: TransactionManagerInMem,
     ) = UserAuthService(
         passwordEncoder = passwordEncoder,
         tokenEncoder = tokenEncoder(),
         config = usersDomainConfig(),
         trxManager = trxManager,
         clock = clock(),
-        inviteService = InviteService(trxManager)
+        inviteService = InviteService(trxManager),
     )
 
     @Bean

@@ -1,0 +1,762 @@
+openapi: 3.0.3
+info:
+  title: Game API
+  description: API for managing users, lobbies, matches, and invites in a dice game application
+  version: 1.0.0
+servers:
+  - url: /api
+    description: Main API server
+
+tags:
+  - name: Users
+    description: User management and authentication
+  - name: Lobbies
+    description: Game lobby operations
+  - name: Matches
+    description: Match and gameplay operations
+  - name: Invites
+    description: Invite code management
+
+paths:
+  /users:
+    post:
+      tags:
+        - Users
+      summary: Create a new user
+      description: Register a new user with username, password, and invite code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '201':
+          description: User created successfully
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URI of the created user
+        '400':
+          description: Bad request - Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /users/token:
+    post:
+      tags:
+        - Users
+      summary: Create authentication token
+      description: Login and receive an authentication token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateTokenInputModel'
+      responses:
+        '200':
+          description: Token created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserCreateTokenOutputModel'
+        '400':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /logout:
+    post:
+      tags:
+        - Users
+      summary: Logout user
+      description: Revoke the current authentication token
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successfully logged out
+
+  /users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Get user by ID
+      description: Retrieve user information by user ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOutputModel'
+        '400':
+          description: Invalid user ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /me:
+    get:
+      tags:
+        - Users
+      summary: Get current user home information
+      description: Retrieve authenticated user's statistics
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User home information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserHomeOutputModel'
+
+  /me/balance:
+    put:
+      tags:
+        - Users
+      summary: Add balance to user account
+      description: Add funds to the authenticated user's balance
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAddBalanceInputModel'
+      responses:
+        '200':
+          description: Balance updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOutputModel'
+
+  /lobbies:
+    post:
+      tags:
+        - Lobbies
+      summary: Create a new lobby
+      description: Create a new game lobby
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLobbyInputModel'
+      responses:
+        '201':
+          description: Lobby created successfully
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URI of the created lobby
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyOutputModel'
+        '400':
+          description: Invalid input parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    get:
+      tags:
+        - Lobbies
+      summary: Get all lobbies
+      description: Retrieve a list of all available lobbies
+      responses:
+        '200':
+          description: List of lobbies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LobbyOutputModel'
+
+  /lobbies/{id}:
+    get:
+      tags:
+        - Lobbies
+      summary: Get lobby by ID
+      description: Retrieve detailed information about a specific lobby
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Lobby found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyOutputModel'
+        '400':
+          description: Invalid lobby ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Lobby not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /lobbies/{id}/join:
+    post:
+      tags:
+        - Lobbies
+      summary: Join a lobby
+      description: Join an existing lobby as a player
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully joined lobby
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Successfully joined lobby
+        '400':
+          description: Invalid lobby ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Lobby not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict - Lobby full, player already in lobby, or game in progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /lobbies/{id}/leave:
+    post:
+      tags:
+        - Lobbies
+      summary: Leave a lobby
+      description: Leave a lobby the player is currently in
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully left lobby
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Successfully left lobby
+        '400':
+          description: Invalid lobby ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Lobby not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Player not in lobby
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /matches:
+    post:
+      tags:
+        - Matches
+      summary: Create a new match
+      description: Create a new match from a lobby
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMatchInputModel'
+      responses:
+        '201':
+          description: Match created successfully
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URI of the created match
+        '400':
+          description: Invalid input parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Lobby not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /matches/{id}:
+    get:
+      tags:
+        - Matches
+      summary: Get match by ID
+      description: Retrieve detailed information about a specific match
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Match found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchOutputModel'
+        '400':
+          description: Invalid match ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Match not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /matches/{matchId}/rounds/{roundNumber}/roll:
+    post:
+      tags:
+        - Matches
+      summary: Roll dice
+      description: Roll dice for the current player's turn
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: roundNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldInputModel'
+      responses:
+        '200':
+          description: Dice rolled successfully
+        '400':
+          description: Invalid parameters or no rolls remaining
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not player's turn or player not in match
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Match, round, player, or hand not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /matches/{matchId}/rounds/{roundNumber}/hands:
+    get:
+      tags:
+        - Matches
+      summary: Get all hands in a round
+      description: Retrieve all player hands for a specific round
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: roundNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Hands retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '400':
+          description: Invalid match ID or round number format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Match or round not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /matches/{matchId}/rounds/{roundNumber}/skip:
+    post:
+      tags:
+        - Matches
+      summary: Skip turn
+      description: Skip the current player's turn
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: roundNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Turn skipped successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '400':
+          description: Invalid match ID or round number format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not player's turn or player not in match
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Match, round, or player not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /matches/{matchId}/rounds/{roundNumber}/turn:
+    get:
+      tags:
+        - Matches
+      summary: Get current turn information
+      description: Retrieve information about whose turn it is
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: roundNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Turn information retrieved successfully
+        '400':
+          description: Invalid match ID or round number format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Match or round not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /invites:
+    post:
+      tags:
+        - Invites
+      summary: Create an invite
+      description: Generate a new invite code
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Invite created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateInviteOutputModel'
+        '500':
+          description: Internal server error
+
+  /me/invites:
+    get:
+      tags:
+        - Invites
+      summary: Get my invites
+      description: Retrieve all invites created by the authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of invites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InviteOutputModel'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: token
+
+  schemas:
+    UserInput:
+      type: object
+      required:
+        - name
+        - password
+        - inviteCode
+      properties:
+        name:
+          type: string
+          description: Username
+        password:
+          type: string
+          format: password
+          description: User password
+        inviteCode:
+          type: string
+          description: Valid invite code for registration
+
+    UserCreateTokenInputModel:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+
+    UserCreateTokenOutputModel:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Authentication token
+
+    UserOutputModel:
+      type: object
+      properties:
+        username:
+          type: string
+        balance:
+          type: integer
+
+
+    UserHomeOutputModel:
+      type: object
+      properties:
+        username:
+          type: string
+        totalBetsPlaced:
+          type: integer
+        matchesPlayed:
+          type: integer
+
+    UserAddBalanceInputModel:
+      type: object
+      required:
+        - amount
+      properties:
+        amount:
+          type: integer
+          description: Amount to add to balance
+
+    CreateLobbyInputModel:
+      type: object
+      required:
+        - description
+        - numberRounds
+        - maxPlayers
+      properties:
+        description:
+          type: string
+          description: Lobby description
+        numberRounds:
+          type: integer
+          description: Number of rounds for the match
+        maxPlayers:
+          type: integer
+          description: Maximum number of players allowed
+
+    LobbyOutputModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        hostId:
+          type: integer
+        description:
+          type: string
+        numberRounds:
+          type: integer
+        maxPlayers:
+          type: integer
+        numberOfPlayers:
+          type: integer
+        isStarted:
+          type: boolean
+
+    CreateMatchInputModel:
+      type: object
+      required:
+        - lobbyId
+        - maxRounds
+      properties:
+        lobbyId:
+          type: integer
+        maxRounds:
+          type: integer
+
+    MatchOutputModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        lobbyId:
+          type: integer
+        currentRound:
+          type: integer
+        maxRounds:
+          type: integer
+        winnerId:
+          type: integer
+          nullable: true
+
+    HoldInputModel:
+      type: object
+      required:
+        - values
+      properties:
+        values:
+          type: array
+          items:
+            type: integer
+
+    InviteOutputModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        creatorId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+
+    CreateInviteOutputModel:
+      type: object
+      properties:
+        invite:
+          $ref: '#/components/schemas/InviteOutputModel'
+
+    Problem:
+      type: object
+      properties:
+        typeUri:
+          type: string
+          description: URI reference identifying the problem type

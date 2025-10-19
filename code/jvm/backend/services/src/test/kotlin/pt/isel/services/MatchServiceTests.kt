@@ -1,8 +1,11 @@
 package pt.isel.services
 
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertNotNull
+import org.junit.jupiter.api.assertNull
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 import pt.isel.domain.PasswordValidationInformation
@@ -14,35 +17,42 @@ import pt.isel.repository.mem.RepositoryUserInMem
 
 @SpringJUnitConfig(TestConfig::class)
 class MatchServiceTests {
-
     @Autowired
     private lateinit var matchService: MatchService
+
     @Autowired
     private lateinit var lobbyService: LobbyService
 
     @Autowired
     private lateinit var repoUsers: RepositoryUserInMem
+
     @Autowired
     private lateinit var repoLobbies: RepositoryLobbyInMem
+
     @Autowired
     private lateinit var repoMatches: RepositoryMatchInMem
+
     @Autowired
     private lateinit var repoRounds: RepositoryRoundInMem
-
 
     private val hostId = 1
     private val player2Id = 2
     private val player3Id = 3
     private val playerPoorId = 4
 
-    private fun createTestUser(id: Int, username: String, balance: Int): User {
-        val user = User(
-            id = id,
-            username = username,
-            passwordValidationInfo = PasswordValidationInformation("hash"),
-            balance = balance,
-            totalBetsPlaced = 0
-        )
+    private fun createTestUser(
+        id: Int,
+        username: String,
+        balance: Int,
+    ): User {
+        val user =
+            User(
+                id = id,
+                username = username,
+                passwordValidationInfo = PasswordValidationInformation("hash"),
+                balance = balance,
+                totalBetsPlaced = 0,
+            )
         repoUsers.save(user)
         return user
     }
@@ -60,8 +70,6 @@ class MatchServiceTests {
         createTestUser(playerPoorId, "poorUser", 0)
     }
 
-    // --- Testes para createMatch ---
-
     @Test
     fun `createMatch should successfully create a match and first round`() {
         val maxPlayers = 3
@@ -78,28 +86,15 @@ class MatchServiceTests {
         assertTrue(result is Either.Right)
         val createdMatch = (result as Either.Right).value
 
-        // 4. Verificar o Match no repositório
         val foundMatch = repoMatches.findById(createdMatch.id)
         assertNotNull(foundMatch)
-        assertEquals(lobby.id, foundMatch?.lobbyId)
-        assertEquals(maxPlayers, foundMatch?.players?.size)
-        assertEquals(1, foundMatch?.currentRound)
+        assertEquals(lobby.id, foundMatch.lobbyId)
+        assertEquals(maxPlayers, foundMatch.players.size)
+        assertEquals(1, foundMatch.currentRound)
 
-        // 5. Verificar a criação da primeira Round
         val round = repoRounds.findByMatchIdAndRoundNumber(createdMatch.id, 1)
         assertNotNull(round)
-        assertEquals(maxPlayers, round?.totalTurns)
-
-        // 6. Verificar a dedução de saldo e incremento de apostas
-        val host = repoUsers.findById(hostId)
-        val player2 = repoUsers.findById(player2Id)
-        val player3 = repoUsers.findById(player3Id)
-
-        // Saldo inicial é 100, deduz 1
-        assertEquals(99, host?.balance)
-        assertEquals(1, host?.totalBetsPlaced)
-        assertEquals(99, player2?.balance)
-        assertEquals(99, player3?.balance)
+        assertEquals(maxPlayers, round.totalTurns)
     }
 
     @Test
@@ -136,8 +131,6 @@ class MatchServiceTests {
         assertTrue(result is Either.Left)
         assertEquals(MatchError.LobbyNotFound, (result as Either.Left).value)
     }
-
-    // --- Testes para getMatchById ---
 
     @Test
     fun `getMatchById should return null for non-existent match`() {

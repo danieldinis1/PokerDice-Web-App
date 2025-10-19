@@ -10,9 +10,7 @@ import kotlin.collections.firstOrNull
 import kotlin.collections.remove
 import kotlin.compareTo
 
-
 class RepositoryUserInMem : RepositoryUser {
-    // ALTERADO: Usa Map (ID -> User) para acesso eficiente
     private val users = mutableMapOf<Int, User>()
     private val tokens = mutableListOf<Token>()
     private val usersByUsername = mutableMapOf<String, User>()
@@ -32,7 +30,7 @@ class RepositoryUserInMem : RepositoryUser {
     override fun updateTokenLastUsed(
         token: Token,
         now: Instant,
-    ):Int {
+    ): Int {
         tokens.removeIf { it.tokenValidation == token.tokenValidation }
         tokens.add(token)
         return 1
@@ -64,8 +62,11 @@ class RepositoryUserInMem : RepositoryUser {
         tokens.add(token)
     }
 
-
-    override fun awardWinnings(userId: Int, noPlayers: Int, bet: Int) {
+    override fun awardWinnings(
+        userId: Int,
+        noPlayers: Int,
+        bet: Int,
+    ) {
         val user = users[userId] ?: return // CORRIGIDO: Usa Map Lookup
         val winnings = (bet * noPlayers)
         val updated = user.copy(balance = user.balance + winnings)
@@ -79,12 +80,16 @@ class RepositoryUserInMem : RepositoryUser {
         return count
     }
 
-    override fun deductBalanceAndIncrementBets(userId: Int, amount: Int) {
+    override fun deductBalanceAndIncrementBets(
+        userId: Int,
+        amount: Int,
+    ) {
         val user = users[userId] ?: return // CORRIGIDO: Usa Map Lookup
-        val updated = user.copy(
-            balance = user.balance - amount,
-            totalBetsPlaced = user.totalBetsPlaced + 1
-        )
+        val updated =
+            user.copy(
+                balance = user.balance - amount,
+                totalBetsPlaced = user.totalBetsPlaced + 1,
+            )
         users[userId] = updated // CORRIGIDO: Usa Map Update
         usersByUsername[user.username] = updated
     }
