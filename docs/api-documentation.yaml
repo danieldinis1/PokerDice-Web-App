@@ -4,7 +4,7 @@ info:
   description: API for managing users, lobbies, matches, and invites in a dice game application
   version: 1.0.0
 servers:
-  - url: /api
+  - url: http://localhost:8080/api
     description: Main API server
 
 tags:
