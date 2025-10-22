@@ -6,7 +6,7 @@ import java.net.URI
 
 private const val MEDIA_TYPE = "application/problem+json"
 private const val PROBLEM_URI_PATH =
-    "https://github.com/isel-leic-daw/s2526i-51d-52d-public/tree/main/docs/problems"
+    "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems"
 
 sealed class Problem(
     typeUri: URI,
