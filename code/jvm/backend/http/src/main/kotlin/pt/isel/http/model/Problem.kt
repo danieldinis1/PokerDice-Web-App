@@ -68,4 +68,6 @@ sealed class Problem(
     data object InsufficientBalance : Problem(URI("$PROBLEM_URI_PATH/insufficient-balance"))
 
     data object InsufficientPlayers : Problem(URI("$PROBLEM_URI_PATH/insufficient-players"))
+
+    data object RoundAlreadyFinished : Problem(URI("$PROBLEM_URI_PATH/round-already-finished"))
 }
