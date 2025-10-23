@@ -77,6 +77,11 @@ class HandsService(private val trxManager: TransactionManager) {
                 trx.repoRounds.findByMatchIdAndRoundNumber(matchId, roundNumber)
                     ?: return@run failure(HandsError.RoundNotFound)
 
+            // Verificar se a round já terminou
+            if (round.isFinished) {
+                return@run failure(HandsError.RoundAlreadyFinished)
+            }
+
             // Verificar se o jogador existe
             val player =
                 trx.repoUsers.findById(playerId)
