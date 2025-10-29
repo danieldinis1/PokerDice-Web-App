@@ -1,172 +1,179 @@
 {
   "problems": [
     {
-      "type": "insecure-password",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/insecure-password",
       "title": "Insecure Password",
       "status": 400,
       "detail": "The provided password does not meet the minimum security requirements. Password must be at least 5 characters long.",
       "endpoint": "/api/users"
     },
     {
-      "type": "user-or-password-are-invalid",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/user-or-password-are-invalid",
       "title": "User or Password Are Invalid",
       "status": 400,
       "detail": "The provided username or password is incorrect. Please check your credentials and try again.",
       "endpoint": "/api/users/token"
     },
     {
-      "type": "user-not-found",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/user-not-found",
       "title": "User Not Found",
       "status": 404,
       "detail": "The requested user does not exist in the system.",
       "endpoint": "/api/users/{id}"
     },
     {
-      "type": "invalid-number-of-rounds",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/invalid-number-of-rounds",
       "title": "Invalid Number of Rounds",
       "status": 400,
       "detail": "The number of rounds must be a positive integer between 1 and a reasonable maximum (e.g., 10).",
       "endpoint": "/api/lobbies"
     },
     {
-      "type": "invalid-max-players",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/invalid-max-players",
       "title": "Invalid Max Players",
       "status": 400,
       "detail": "The maximum number of players must be between 2 and a reasonable limit (e.g., 8).",
       "endpoint": "/api/lobbies"
     },
     {
-      "type": "lobby-not-found",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/lobby-not-found",
       "title": "Lobby Not Found",
       "status": 404,
       "detail": "The requested lobby does not exist or has been deleted.",
       "endpoint": "/api/lobbies/{id}"
     },
     {
-      "type": "lobby-full",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/lobby-full",
       "title": "Lobby Full",
       "status": 409,
       "detail": "The lobby has reached its maximum capacity and cannot accept more players.",
       "endpoint": "/api/lobbies/{id}/join"
     },
     {
-      "type": "lobby-game-in-progress",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/lobby-game-in-progress",
       "title": "Lobby Game In Progress",
       "status": 409,
       "detail": "The game in this lobby has already started. You cannot join or leave while a game is in progress.",
       "endpoint": "/api/lobbies/{id}/join"
     },
     {
-      "type": "player-already-in-lobby",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/player-already-in-lobby",
       "title": "Player Already In Lobby",
       "status": 409,
       "detail": "You are already a member of this lobby.",
       "endpoint": "/api/lobbies/{id}/join"
     },
     {
-      "type": "player-not-in-lobby",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/player-not-in-lobby",
       "title": "Player Not In Lobby",
       "status": 409,
       "detail": "You are not a member of this lobby and therefore cannot leave it.",
       "endpoint": "/api/lobbies/{id}/leave"
     },
     {
-      "type": "invalid-invite-code",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/invalid-invite-code",
       "title": "Invalid Invite Code",
       "status": 400,
       "detail": "The provided invite code is invalid or does not exist.",
       "endpoint": "/api/users"
     },
     {
-      "type": "invite-expired",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/invite-expired",
       "title": "Invite Expired",
       "status": 400,
       "detail": "The invite code has expired and can no longer be used to create an account.",
       "endpoint": "/api/users"
     },
     {
-      "type": "invalid-request-content",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/invalid-request-content",
       "title": "Invalid Request Content",
       "status": 400,
       "detail": "The request body contains invalid or malformed data. Please check the request format and try again.",
       "endpoint": null
     },
     {
-      "type": "invalid-max-rounds",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/invalid-max-rounds",
       "title": "Invalid Max Rounds",
       "status": 400,
       "detail": "The maximum number of rounds must be a positive integer within an acceptable range.",
       "endpoint": "/api/matches"
     },
     {
-      "type": "match-not-found",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/match-not-found",
       "title": "Match Not Found",
       "status": 404,
       "detail": "The requested match does not exist or has been deleted.",
       "endpoint": "/api/matches/{id}"
     },
     {
-      "type": "round-not-found",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/round-not-found",
       "title": "Round Not Found",
       "status": 404,
       "detail": "The specified round does not exist in this match.",
       "endpoint": "/api/matches/{matchId}/rounds/{roundNumber}"
     },
     {
-      "type": "player-not-found",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/player-not-found",
       "title": "Player Not Found",
       "status": 404,
       "detail": "The specified player does not exist in the system.",
       "endpoint": "/api/matches/{matchId}/rounds/{roundNumber}/roll"
     },
     {
-      "type": "not-player-turn",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/not-player-turn",
       "title": "Not Player Turn",
       "status": 403,
       "detail": "It is not your turn to play. Please wait for your turn.",
       "endpoint": "/api/matches/{matchId}/rounds/{roundNumber}/roll"
     },
     {
-      "type": "hand-not-found",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/hand-not-found",
       "title": "Hand Not Found",
       "status": 404,
       "detail": "The player's hand for this round does not exist or has not been created yet.",
       "endpoint": "/api/matches/{matchId}/rounds/{roundNumber}/roll"
     },
     {
-      "type": "no-rolls-remaining",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/no-rolls-remaining",
       "title": "No Rolls Remaining",
       "status": 400,
       "detail": "You have used all available rolls for this turn. You cannot roll the dice again.",
       "endpoint": "/api/matches/{matchId}/rounds/{roundNumber}/roll"
     },
     {
-      "type": "invalid-match-or-round-number",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/invalid-match-or-round-number",
       "title": "Invalid Match or Round Number",
       "status": 400,
       "detail": "The provided match ID or round number is not a valid integer.",
       "endpoint": "/api/matches/{matchId}/rounds/{roundNumber}"
     },
     {
-      "type": "player-not-in-match",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/player-not-in-match",
       "title": "Player Not In Match",
       "status": 403,
       "detail": "You are not a participant in this match and therefore cannot perform this action.",
       "endpoint": "/api/matches/{matchId}/rounds/{roundNumber}/roll"
     },
     {
-      "type": "insufficient-balance",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/insufficient-balance",
       "title": "Insufficient Balance",
       "status": 400,
       "detail": "You do not have enough coins in your balance to join this lobby or continue playing.",
       "endpoint": "/api/lobbies/{id}/join"
     },
     {
-      "type": "insufficient-players",
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/insufficient-players",
       "title": "Insufficient Players",
       "status": 400,
       "detail": "The lobby does not have enough players to start a match. At least 2 players are required.",
       "endpoint": "/api/matches"
+    },
+    {
+      "type": "https://github.com/isel-leic-daw/2025-daw-leic51d-2025-leic51d-07/tree/main/docs/problems/round-already-finished",
+      "title": "Round Already Finished",
+      "status": 400,
+      "detail": "This round has already been completed. No further actions can be taken on a finished round.",
+      "endpoint": "/api/matches/{matchId}/rounds/{roundNumber}/skip"
     }
   ]
 }

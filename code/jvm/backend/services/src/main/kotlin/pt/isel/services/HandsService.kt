@@ -20,6 +20,8 @@ sealed class HandsError {
     data object NoRollsRemaining : HandsError()
 
     data object PlayerNotInMatch : HandsError()
+
+    data object RoundAlreadyFinished : HandsError()
 }
 
 @Named
@@ -74,6 +76,11 @@ class HandsService(private val trxManager: TransactionManager) {
             val round =
                 trx.repoRounds.findByMatchIdAndRoundNumber(matchId, roundNumber)
                     ?: return@run failure(HandsError.RoundNotFound)
+
+            // Verificar se a round já terminou
+            if (round.isFinished) {
+                return@run failure(HandsError.RoundAlreadyFinished)
+            }
 
             // Verificar se o jogador existe
             val player =
@@ -275,6 +282,11 @@ class HandsService(private val trxManager: TransactionManager) {
             val round =
                 trx.repoRounds.findByMatchIdAndRoundNumber(matchId, roundNumber)
                     ?: return@run failure(HandsError.RoundNotFound)
+
+            // Verificar se a round já terminou
+            if (round.isFinished) {
+                return@run failure(HandsError.RoundAlreadyFinished)
+            }
 
             // Verificar se o jogador existe
             val player =

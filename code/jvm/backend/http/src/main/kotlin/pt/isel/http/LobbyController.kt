@@ -62,6 +62,9 @@ class LobbyController(
                     LobbyError.InvalidMaxPlayers ->
                         Problem.InvalidMaxPlayers.response(HttpStatus.BAD_REQUEST)
 
+                    LobbyError.InsufficientBalance ->
+                        Problem.InsufficientBalance.response(HttpStatus.BAD_REQUEST)
+
                     else ->
                         ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
                 }
@@ -147,6 +150,8 @@ class LobbyController(
                             Problem.PlayerAlreadyInLobby.response(HttpStatus.CONFLICT)
                         is LobbyError.LobbyGameInProgress ->
                             Problem.LobbyGameInProgress.response(HttpStatus.CONFLICT)
+                        is LobbyError.InsufficientBalance ->
+                            Problem.InsufficientBalance.response(HttpStatus.BAD_REQUEST)
                         else ->
                             ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
                     }

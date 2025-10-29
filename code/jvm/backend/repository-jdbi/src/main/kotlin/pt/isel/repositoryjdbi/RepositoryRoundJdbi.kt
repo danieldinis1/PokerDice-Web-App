@@ -252,19 +252,38 @@ class RepositoryRoundJdbi(private val handle: Handle) : RepositoryRound {
     }
 
     override fun getPlayerWithMostCoinsWon(matchId: Int): Int? {
-        val winner = handle.createQuery(
-            """
-            SELECT playerId 
+        val topPlayers =
+            handle.createQuery(
+                """
+            SELECT playerId, coins_won
             FROM dbo.MATCH_PLAYERS 
             WHERE matchId = :matchId 
             ORDER BY coins_won DESC 
-            LIMIT 1
+            LIMIT 2 
             """,
-        )
-            .bind("matchId", matchId)
-            .mapTo(Int::class.java)
-            .list()
-        if(winner.size > 1) return 0
-        else return winner.firstOrNull()
+            )
+                .bind("matchId", matchId)
+                .map { rs, _ ->
+                    Pair(rs.getInt("playerId"), rs.getInt("coins_won"))
+                }
+                .list()
+
+        // Se não houver jogadores, retorna null
+        if (topPlayers.isEmpty()) {
+            return null
+        }
+
+        // Se houver apenas 1 jogador, ele é o vencedor
+        if (topPlayers.size == 1) {
+            return topPlayers[0].first
+        }
+
+        // Se os 2 primeiros têm o mesmo coins_won = empate (retorna null)
+        if (topPlayers[0].second == topPlayers[1].second) {
+            return null // Empate - winnerId será NULL na tabela
+        }
+
+        // Caso contrário, retorna o primeiro (vencedor único)
+        return topPlayers[0].first
     }
 }

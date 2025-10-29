@@ -126,6 +126,8 @@ class MatchController(
                             Problem.NoRollsRemaining.response(HttpStatus.BAD_REQUEST)
                         HandsError.PlayerNotInMatch ->
                             Problem.PlayerNotInMatch.response(HttpStatus.FORBIDDEN)
+                        HandsError.RoundAlreadyFinished ->
+                            Problem.RoundAlreadyFinished.response(HttpStatus.BAD_REQUEST)
                     }
             }
         } catch (e: NumberFormatException) {
@@ -195,6 +197,8 @@ class MatchController(
                             Problem.NotPlayerTurn.response(HttpStatus.FORBIDDEN)
                         HandsError.PlayerNotInMatch ->
                             Problem.PlayerNotInMatch.response(HttpStatus.FORBIDDEN)
+                        HandsError.RoundAlreadyFinished ->
+                            Problem.RoundAlreadyFinished.response(HttpStatus.BAD_REQUEST)
                         else ->
                             ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
                     }
