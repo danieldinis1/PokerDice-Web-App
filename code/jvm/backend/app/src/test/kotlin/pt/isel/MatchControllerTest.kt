@@ -33,7 +33,6 @@ import kotlin.test.assertTrue
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
 )
 class MatchControllerTest {
-
     @LocalServerPort
     private var port: Int = 0
 
@@ -90,27 +89,40 @@ class MatchControllerTest {
             .baseUrl("http://localhost:$port/api")
             .build()
 
-    private fun loginAndGetToken(client: WebTestClient, username: String, password: String): String {
-        return client.post()
+    private fun loginAndGetToken(
+        client: WebTestClient,
+        username: String,
+        password: String,
+    ): String =
+        client
+            .post()
             .uri("/users/token")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(UserCreateTokenInputModel(username, password))
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody(UserCreateTokenOutputModel::class.java)
-            .returnResult().responseBody!!.token
-    }
+            .returnResult()
+            .responseBody!!
+            .token
 
-    private fun createUserWithBalance(username: String, password: String, balance: Int): User {
+    private fun createUserWithBalance(
+        username: String,
+        password: String,
+        balance: Int,
+    ): User {
         val invite = inviteService.createInvite(baseUser.id) as Success
         val client = webClient()
 
-        client.post()
+        client
+            .post()
             .uri("/users")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(UserInput(username, password, invite.value.code))
             .exchange()
-            .expectStatus().isCreated
+            .expectStatus()
+            .isCreated
 
         return trxManager.run { trx ->
             val user = trx.repoUsers.getUserByUsername(username)!!
@@ -121,24 +133,21 @@ class MatchControllerTest {
     }
 
     private fun createLobbyWithPlayers(): Int {
-
         trxManager.run { trx ->
             baseUser.balance += 1000
             trx.repoUsers.save(baseUser)
         }
 
-
         val player2 = createUserWithBalance("lobby-player2", "password123", 1000)
 
-
-        val lobbyResult = lobbyService.createLobby(
-            hostId = baseUser.id,
-            description = "Test lobby",
-            numberRounds = 3,
-            maxPlayers = 2
-        )
+        val lobbyResult =
+            lobbyService.createLobby(
+                hostId = baseUser.id,
+                description = "Test lobby",
+                numberRounds = 3,
+                maxPlayers = 2,
+            )
         require(lobbyResult is Success) { "Failed to create lobby" }
-
 
         val joinResult = lobbyService.joinLobby(lobbyResult.value.id, player2.id)
         require(joinResult is Success) { "Failed to join second player to lobby" }
@@ -153,46 +162,59 @@ class MatchControllerTest {
         val client = webClient()
         val lobbyId = createLobbyWithPlayers()
 
-        val matchInput = CreateMatchInputModel(
-            lobbyId = lobbyId,
-            maxRounds = 3
-        )
+        val matchInput =
+            CreateMatchInputModel(
+                lobbyId = lobbyId,
+                maxRounds = 3,
+            )
 
-        client.post()
+        client
+            .post()
             .uri("/matches")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(matchInput)
             .exchange()
-            .expectStatus().isCreated
-            .expectHeader().value("Location") { location ->
+            .expectStatus()
+            .isCreated
+            .expectHeader()
+            .value("Location") { location ->
                 assertTrue(location.startsWith("/api/matches/"))
-            }
-            .expectBody()
-            .jsonPath("id").exists()
-            .jsonPath("lobbyId").isEqualTo(lobbyId)
-            .jsonPath("currentRound").isEqualTo(1)
-            .jsonPath("maxRounds").isEqualTo(3)
-            .jsonPath("winnerId").doesNotExist()
+            }.expectBody()
+            .jsonPath("id")
+            .exists()
+            .jsonPath("lobbyId")
+            .isEqualTo(lobbyId)
+            .jsonPath("currentRound")
+            .isEqualTo(1)
+            .jsonPath("maxRounds")
+            .isEqualTo(3)
+            .jsonPath("winnerId")
+            .doesNotExist()
     }
 
     @Test
     fun `cannot create match with invalid lobby id`() {
         val client = webClient()
 
-        val matchInput = CreateMatchInputModel(
-            lobbyId = 99999,
-            maxRounds = 3
-        )
+        val matchInput =
+            CreateMatchInputModel(
+                lobbyId = 99999,
+                maxRounds = 3,
+            )
 
-        client.post()
+        client
+            .post()
             .uri("/matches")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(matchInput)
             .exchange()
-            .expectStatus().isNotFound
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isNotFound
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("lobby-not-found")
+            .jsonPath("title")
+            .isEqualTo("lobby-not-found")
     }
 
     @Test
@@ -200,20 +222,25 @@ class MatchControllerTest {
         val client = webClient()
         val lobbyId = createLobbyWithPlayers()
 
-        val matchInput = CreateMatchInputModel(
-            lobbyId = lobbyId,
-            maxRounds = 0
-        )
+        val matchInput =
+            CreateMatchInputModel(
+                lobbyId = lobbyId,
+                maxRounds = 0,
+            )
 
-        client.post()
+        client
+            .post()
             .uri("/matches")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(matchInput)
             .exchange()
-            .expectStatus().isBadRequest
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isBadRequest
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("invalid-max-rounds")
+            .jsonPath("title")
+            .isEqualTo("invalid-max-rounds")
     }
 
     // ===== Get Match Tests =====
@@ -228,42 +255,57 @@ class MatchControllerTest {
         require(matchResult is Success<Match>) { "Failed to create match" }
         val match = matchResult.value
 
-        client.get()
+        client
+            .get()
             .uri("/matches/${match.id}")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("id").isEqualTo(match.id)
-            .jsonPath("lobbyId").isEqualTo(lobbyId)
-            .jsonPath("currentRound").isEqualTo(1)
-            .jsonPath("maxRounds").isEqualTo(3)
-            .jsonPath("winnerId").doesNotExist()
+            .jsonPath("id")
+            .isEqualTo(match.id)
+            .jsonPath("lobbyId")
+            .isEqualTo(lobbyId)
+            .jsonPath("currentRound")
+            .isEqualTo(1)
+            .jsonPath("maxRounds")
+            .isEqualTo(3)
+            .jsonPath("winnerId")
+            .doesNotExist()
     }
 
     @Test
     fun `get match by invalid id returns bad request`() {
         val client = webClient()
 
-        client.get()
+        client
+            .get()
             .uri("/matches/invalid-id")
             .exchange()
-            .expectStatus().isBadRequest
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isBadRequest
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("match-not-found")
+            .jsonPath("title")
+            .isEqualTo("match-not-found")
     }
 
     @Test
     fun `get match by non-existent id returns not found`() {
         val client = webClient()
 
-        client.get()
+        client
+            .get()
             .uri("/matches/99999")
             .exchange()
-            .expectStatus().isNotFound
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isNotFound
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("match-not-found")
+            .jsonPath("title")
+            .isEqualTo("match-not-found")
     }
 
     // ===== Roll Dice Tests =====
@@ -277,53 +319,66 @@ class MatchControllerTest {
         require(matchResult is Success<Match>) { "Failed to create match" }
         val match = matchResult.value
 
-        val turnResult = client.get()
-            .uri("/matches/${match.id}/rounds/1/turn")
-            .exchange()
-            .expectStatus().isOk
-            .expectBody(Map::class.java)
-            .returnResult()
-            .responseBody!!
+        val turnResult =
+            client
+                .get()
+                .uri("/matches/${match.id}/rounds/1/turn")
+                .exchange()
+                .expectStatus()
+                .isOk
+                .expectBody(Map::class.java)
+                .returnResult()
+                .responseBody!!
 
         val currentPlayerName = turnResult["currentPlayer"].toString()
 
-        val (token, currentPlayerId) = if (currentPlayerName == baseUsername) {
-            loginAndGetToken(client, baseUsername, basePassword) to baseUser.id
-        } else {
-            val p2 = trxManager.run { it.repoUsers.getUserByUsername("lobby-player2")!! }
-            loginAndGetToken(client, "lobby-player2", "password123") to p2.id
-        }
+        val (token, currentPlayerId) =
+            if (currentPlayerName == baseUsername) {
+                loginAndGetToken(client, baseUsername, basePassword) to baseUser.id
+            } else {
+                val p2 = trxManager.run { it.repoUsers.getUserByUsername("lobby-player2")!! }
+                loginAndGetToken(client, "lobby-player2", "password123") to p2.id
+            }
 
         val holdInput = HoldInputModel(listOf(0, 1))
 
-        client.post()
+        client
+            .post()
             .uri("/matches/${match.id}/rounds/1/roll")
             .header("Authorization", "Bearer $token")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(holdInput)
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("id").exists()
-            .jsonPath("matchId").isEqualTo(match.id)
-            .jsonPath("roundNumber").isEqualTo(1)
-            .jsonPath("playerId").isEqualTo(currentPlayerId) // Verifies the correct ID
-            .jsonPath("handType").exists()
-            .jsonPath("rollsRemaining").exists()
+            .jsonPath("id")
+            .exists()
+            .jsonPath("matchId")
+            .isEqualTo(match.id)
+            .jsonPath("roundNumber")
+            .isEqualTo(1)
+            .jsonPath("playerId")
+            .isEqualTo(currentPlayerId) // Verifies the correct ID
+            .jsonPath("handType")
+            .exists()
+            .jsonPath("rollsRemaining")
+            .exists()
     }
-
 
     @Test
     fun `cannot roll dice without authentication`() {
         val client = webClient()
         val holdInput = HoldInputModel(listOf(0, 1))
 
-        client.post()
+        client
+            .post()
             .uri("/matches/1/rounds/1/roll")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(holdInput)
             .exchange()
-            .expectStatus().isUnauthorized
+            .expectStatus()
+            .isUnauthorized
     }
 
     @Test
@@ -332,16 +387,20 @@ class MatchControllerTest {
         val token = loginAndGetToken(client, baseUsername, basePassword)
         val holdInput = HoldInputModel(listOf(0, 1))
 
-        client.post()
+        client
+            .post()
             .uri("/matches/invalid/rounds/1/roll")
             .header("Authorization", "Bearer $token")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(holdInput)
             .exchange()
-            .expectStatus().isBadRequest
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isBadRequest
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("invalid-match-or-round-number")
+            .jsonPath("title")
+            .isEqualTo("invalid-match-or-round-number")
     }
 
     @Test
@@ -350,16 +409,20 @@ class MatchControllerTest {
         val token = loginAndGetToken(client, baseUsername, basePassword)
         val holdInput = HoldInputModel(listOf(0, 1))
 
-        client.post()
+        client
+            .post()
             .uri("/matches/99999/rounds/1/roll")
             .header("Authorization", "Bearer $token")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(holdInput)
             .exchange()
-            .expectStatus().isNotFound
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isNotFound
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("match-not-found")
+            .jsonPath("title")
+            .isEqualTo("match-not-found")
     }
 
     // ===== Get Hands Tests =====
@@ -374,38 +437,49 @@ class MatchControllerTest {
         require(matchResult is Success<Match>) { "Failed to create match" }
         val match = matchResult.value
 
-        client.get()
+        client
+            .get()
             .uri("/matches/${match.id}/rounds/1/hands")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("$").isArray
+            .jsonPath("$")
+            .isArray
     }
 
     @Test
     fun `get hands with invalid match id returns bad request`() {
         val client = webClient()
 
-        client.get()
+        client
+            .get()
             .uri("/matches/invalid/rounds/1/hands")
             .exchange()
-            .expectStatus().isBadRequest
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isBadRequest
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("invalid-match-or-round-number")
+            .jsonPath("title")
+            .isEqualTo("invalid-match-or-round-number")
     }
 
     @Test
     fun `get hands for non-existent match returns not found`() {
         val client = webClient()
 
-        client.get()
+        client
+            .get()
             .uri("/matches/99999/rounds/1/hands")
             .exchange()
-            .expectStatus().isNotFound
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isNotFound
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("match-not-found")
+            .jsonPath("title")
+            .isEqualTo("match-not-found")
     }
 
     // ===== Skip Turn Tests =====
@@ -417,52 +491,63 @@ class MatchControllerTest {
 
         // Create match
         val matchInput = CreateMatchInputModel(lobbyId = lobbyId, maxRounds = 3)
-        val matchResponse = client.post()
-            .uri("/matches")
-            .contentType(MediaType.APPLICATION_JSON)
-            .bodyValue(matchInput)
-            .exchange()
-            .expectStatus().isCreated
-            .returnResult(String::class.java)
+        val matchResponse =
+            client
+                .post()
+                .uri("/matches")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(matchInput)
+                .exchange()
+                .expectStatus()
+                .isCreated
+                .returnResult(String::class.java)
 
         val location = matchResponse.responseHeaders.location?.path ?: ""
         val matchId = location.substringAfterLast("/").toIntOrNull()
         require(matchId != null) { "Could not extract match ID" }
 
-        val turnResult = client.get()
-            .uri("/matches/$matchId/rounds/1/turn")
-            .exchange()
-            .expectStatus().isOk
-            .expectBody(Map::class.java)
-            .returnResult()
-            .responseBody!!
+        val turnResult =
+            client
+                .get()
+                .uri("/matches/$matchId/rounds/1/turn")
+                .exchange()
+                .expectStatus()
+                .isOk
+                .expectBody(Map::class.java)
+                .returnResult()
+                .responseBody!!
 
         val currentPlayerName = turnResult["currentPlayer"].toString()
 
-        val token = if (currentPlayerName == baseUsername) {
-            loginAndGetToken(client, baseUsername, basePassword)
-        } else {
-            loginAndGetToken(client, "lobby-player2", "password123")
-        }
+        val token =
+            if (currentPlayerName == baseUsername) {
+                loginAndGetToken(client, baseUsername, basePassword)
+            } else {
+                loginAndGetToken(client, "lobby-player2", "password123")
+            }
 
-        client.post()
+        client
+            .post()
             .uri("/matches/$matchId/rounds/1/skip")
             .header("Authorization", "Bearer $token")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("message").exists()
+            .jsonPath("message")
+            .exists()
     }
-
 
     @Test
     fun `cannot skip turn without authentication`() {
         val client = webClient()
 
-        client.post()
+        client
+            .post()
             .uri("/matches/1/rounds/1/skip")
             .exchange()
-            .expectStatus().isUnauthorized
+            .expectStatus()
+            .isUnauthorized
     }
 
     @Test
@@ -470,14 +555,18 @@ class MatchControllerTest {
         val client = webClient()
         val token = loginAndGetToken(client, baseUsername, basePassword)
 
-        client.post()
+        client
+            .post()
             .uri("/matches/invalid/rounds/1/skip")
             .header("Authorization", "Bearer $token")
             .exchange()
-            .expectStatus().isBadRequest
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isBadRequest
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("invalid-match-or-round-number")
+            .jsonPath("title")
+            .isEqualTo("invalid-match-or-round-number")
     }
 
     @Test
@@ -485,14 +574,18 @@ class MatchControllerTest {
         val client = webClient()
         val token = loginAndGetToken(client, baseUsername, basePassword)
 
-        client.post()
+        client
+            .post()
             .uri("/matches/99999/rounds/1/skip")
             .header("Authorization", "Bearer $token")
             .exchange()
-            .expectStatus().isNotFound
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isNotFound
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("match-not-found")
+            .jsonPath("title")
+            .isEqualTo("match-not-found")
     }
 
     // ===== Get Turn Tests =====
@@ -507,41 +600,55 @@ class MatchControllerTest {
         require(matchResult is Success<Match>) { "Failed to create match" }
         val match = matchResult.value
 
-        client.get()
+        client
+            .get()
             .uri("/matches/${match.id}/rounds/1/turn")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("currentPlayer").exists()
-            .jsonPath("nextPlayer").exists()
-            .jsonPath("allPlayers").isArray
-            .jsonPath("isFinished").isBoolean
+            .jsonPath("currentPlayer")
+            .exists()
+            .jsonPath("nextPlayer")
+            .exists()
+            .jsonPath("allPlayers")
+            .isArray
+            .jsonPath("isFinished")
+            .isBoolean
     }
 
     @Test
     fun `get turn with invalid match id returns bad request`() {
         val client = webClient()
 
-        client.get()
+        client
+            .get()
             .uri("/matches/invalid/rounds/1/turn")
             .exchange()
-            .expectStatus().isBadRequest
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isBadRequest
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("invalid-match-or-round-number")
+            .jsonPath("title")
+            .isEqualTo("invalid-match-or-round-number")
     }
 
     @Test
     fun `get turn for non-existent match returns not found`() {
         val client = webClient()
 
-        client.get()
+        client
+            .get()
             .uri("/matches/99999/rounds/1/turn")
             .exchange()
-            .expectStatus().isNotFound
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isNotFound
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("match-not-found")
+            .jsonPath("title")
+            .isEqualTo("match-not-found")
     }
 
     @Test
@@ -554,13 +661,17 @@ class MatchControllerTest {
         require(matchResult is Success<Match>) { "Failed to create match" }
         val match = matchResult.value
 
-        client.get()
+        client
+            .get()
             .uri("/matches/${match.id}/rounds/999/turn")
             .exchange()
-            .expectStatus().isNotFound
-            .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .expectStatus()
+            .isNotFound
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("title").isEqualTo("round-not-found")
+            .jsonPath("title")
+            .isEqualTo("round-not-found")
     }
 
     // ===== Integration Tests =====
@@ -572,62 +683,76 @@ class MatchControllerTest {
 
         // Create match
         val matchInput = CreateMatchInputModel(lobbyId = lobbyId, maxRounds = 2)
-        val matchResponse = client.post()
-            .uri("/matches")
-            .contentType(MediaType.APPLICATION_JSON)
-            .bodyValue(matchInput)
-            .exchange()
-            .expectStatus().isCreated
-            .returnResult(String::class.java)
+        val matchResponse =
+            client
+                .post()
+                .uri("/matches")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(matchInput)
+                .exchange()
+                .expectStatus()
+                .isCreated
+                .returnResult(String::class.java)
 
         val location = matchResponse.responseHeaders.location?.path ?: ""
         val matchId = location.substringAfterLast("/").toIntOrNull()
         require(matchId != null) { "Could not extract match ID" }
 
         // Get match info
-        client.get()
+        client
+            .get()
             .uri("/matches/$matchId")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("id").isEqualTo(matchId)
+            .jsonPath("id")
+            .isEqualTo(matchId)
 
         // Get turn info
-        val turnResult = client.get()
-            .uri("/matches/$matchId/rounds/1/turn")
-            .exchange()
-            .expectStatus().isOk
-            .expectBody(Map::class.java)
-            .returnResult()
-            .responseBody!!
+        val turnResult =
+            client
+                .get()
+                .uri("/matches/$matchId/rounds/1/turn")
+                .exchange()
+                .expectStatus()
+                .isOk
+                .expectBody(Map::class.java)
+                .returnResult()
+                .responseBody!!
 
         val currentPlayerName = turnResult["currentPlayer"].toString()
 
-        val token = if (currentPlayerName == baseUsername) {
-            loginAndGetToken(client, baseUsername, basePassword)
-        } else {
-            loginAndGetToken(client, "lobby-player2", "password123")
-        }
+        val token =
+            if (currentPlayerName == baseUsername) {
+                loginAndGetToken(client, baseUsername, basePassword)
+            } else {
+                loginAndGetToken(client, "lobby-player2", "password123")
+            }
 
         // Roll dice
         val holdInput = HoldInputModel(listOf(0, 1))
-        client.post()
+        client
+            .post()
             .uri("/matches/$matchId/rounds/1/roll")
             .header("Authorization", "Bearer $token")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(holdInput)
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
 
         // Get hands
-        client.get()
+        client
+            .get()
             .uri("/matches/$matchId/rounds/1/hands")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("$").isArray
+            .jsonPath("$")
+            .isArray
     }
-
 
     @Test
     fun `error responses contain correct problem types`() {
@@ -641,18 +766,23 @@ class MatchControllerTest {
             Triple("/matches/invalid/rounds/1/hands", "GET", "invalid-match-or-round-number"),
             Triple("/matches/99999/rounds/1/hands", "GET", "match-not-found"),
             Triple("/matches/invalid/rounds/1/turn", "GET", "invalid-match-or-round-number"),
-            Triple("/matches/99999/rounds/1/turn", "GET", "match-not-found")
+            Triple("/matches/99999/rounds/1/turn", "GET", "match-not-found"),
         ).forEach { (uri, method, expectedTitle) ->
-            val request = when (method) {
-                "GET" -> client.get().uri(uri)
-                else -> client.get().uri(uri)
-            }
+            val request =
+                when (method) {
+                    "GET" -> client.get().uri(uri)
+                    else -> client.get().uri(uri)
+                }
 
-            request.exchange()
-                .expectStatus().is4xxClientError
-                .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            request
+                .exchange()
+                .expectStatus()
+                .is4xxClientError
+                .expectHeader()
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .expectBody()
-                .jsonPath("title").isEqualTo(expectedTitle)
+                .jsonPath("title")
+                .isEqualTo(expectedTitle)
         }
     }
 }
