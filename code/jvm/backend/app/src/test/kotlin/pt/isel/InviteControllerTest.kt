@@ -28,7 +28,6 @@ import kotlin.test.assertTrue
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
 )
 class InviteControllerTest {
-
     @LocalServerPort
     private var port: Int = 0
 
@@ -76,58 +75,76 @@ class InviteControllerTest {
             .baseUrl("http://localhost:$port/api")
             .build()
 
-    private fun loginAndGetToken(client: WebTestClient, username: String, password: String): String {
-        return client.post()
+    private fun loginAndGetToken(
+        client: WebTestClient,
+        username: String,
+        password: String,
+    ): String =
+        client
+            .post()
             .uri("/users/token")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(UserCreateTokenInputModel(username, password))
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody(UserCreateTokenOutputModel::class.java)
-            .returnResult().responseBody!!.token
-    }
+            .returnResult()
+            .responseBody!!
+            .token
 
     @Test
     fun `can create invite successfully`() {
         val client = webClient()
         val token = loginAndGetToken(client, baseUsername, basePassword)
 
-        client.post()
+        client
+            .post()
             .uri("/invites")
             .header("Authorization", "Bearer $token")
             .exchange()
-            .expectStatus().isCreated
+            .expectStatus()
+            .isCreated
             .expectBody()
-            .jsonPath("invite.id").exists()
-            .jsonPath("invite.code").exists()
-            .jsonPath("invite.code").value<String> { code ->
+            .jsonPath("invite.id")
+            .exists()
+            .jsonPath("invite.code")
+            .exists()
+            .jsonPath("invite.code")
+            .value<String> { code ->
                 assertTrue(code.startsWith("INV-"))
                 assertTrue(code.length == 12) // "INV-" + 8 characters
-            }
-            .jsonPath("invite.creatorId").isEqualTo(baseUser.id)
-            .jsonPath("invite.createdAt").exists()
-            .jsonPath("invite.expiresAt").exists()
+            }.jsonPath("invite.creatorId")
+            .isEqualTo(baseUser.id)
+            .jsonPath("invite.createdAt")
+            .exists()
+            .jsonPath("invite.expiresAt")
+            .exists()
     }
 
     @Test
     fun `cannot create invite without authentication`() {
         val client = webClient()
 
-        client.post()
+        client
+            .post()
             .uri("/invites")
             .exchange()
-            .expectStatus().isUnauthorized
+            .expectStatus()
+            .isUnauthorized
     }
 
     @Test
     fun `cannot create invite with invalid token`() {
         val client = webClient()
 
-        client.post()
+        client
+            .post()
             .uri("/invites")
             .header("Authorization", "Bearer invalid-token")
             .exchange()
-            .expectStatus().isUnauthorized
+            .expectStatus()
+            .isUnauthorized
     }
 
     @Test
@@ -139,24 +156,38 @@ class InviteControllerTest {
         val invite1 = inviteService.createInvite(baseUser.id) as Success
         val invite2 = inviteService.createInvite(baseUser.id) as Success
 
-        client.get()
+        client
+            .get()
             .uri("/me/invites")
             .header("Authorization", "Bearer $token")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("$").isArray
-            .jsonPath("$.length()").isEqualTo(2)
-            .jsonPath("$[0].id").exists()
-            .jsonPath("$[0].code").exists()
-            .jsonPath("$[0].creatorId").isEqualTo(baseUser.id)
-            .jsonPath("$[0].createdAt").exists()
-            .jsonPath("$[0].expiresAt").exists()
-            .jsonPath("$[1].id").exists()
-            .jsonPath("$[1].code").exists()
-            .jsonPath("$[1].creatorId").isEqualTo(baseUser.id)
-            .jsonPath("$[1].createdAt").exists()
-            .jsonPath("$[1].expiresAt").exists()
+            .jsonPath("$")
+            .isArray
+            .jsonPath("$.length()")
+            .isEqualTo(2)
+            .jsonPath("$[0].id")
+            .exists()
+            .jsonPath("$[0].code")
+            .exists()
+            .jsonPath("$[0].creatorId")
+            .isEqualTo(baseUser.id)
+            .jsonPath("$[0].createdAt")
+            .exists()
+            .jsonPath("$[0].expiresAt")
+            .exists()
+            .jsonPath("$[1].id")
+            .exists()
+            .jsonPath("$[1].code")
+            .exists()
+            .jsonPath("$[1].creatorId")
+            .isEqualTo(baseUser.id)
+            .jsonPath("$[1].createdAt")
+            .exists()
+            .jsonPath("$[1].expiresAt")
+            .exists()
     }
 
     @Test
@@ -164,37 +195,44 @@ class InviteControllerTest {
         val client = webClient()
         val token = loginAndGetToken(client, baseUsername, basePassword)
 
-        client.get()
+        client
+            .get()
             .uri("/me/invites")
             .header("Authorization", "Bearer $token")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("$").isArray
-            .jsonPath("$.length()").isEqualTo(0)
+            .jsonPath("$")
+            .isArray
+            .jsonPath("$.length()")
+            .isEqualTo(0)
     }
 
     @Test
     fun `cannot get my invites without authentication`() {
         val client = webClient()
 
-        client.get()
+        client
+            .get()
             .uri("/me/invites")
             .exchange()
-            .expectStatus().isUnauthorized
+            .expectStatus()
+            .isUnauthorized
     }
 
     @Test
     fun `cannot get my invites with invalid token`() {
         val client = webClient()
 
-        client.get()
+        client
+            .get()
             .uri("/me/invites")
             .header("Authorization", "Bearer invalid-token")
             .exchange()
-            .expectStatus().isUnauthorized
+            .expectStatus()
+            .isUnauthorized
     }
-
 
     @Test
     fun `user only sees their own invites`() {
@@ -211,45 +249,59 @@ class InviteControllerTest {
 
         // Create a separate invite for the second user registration
         val inviteForRegistration = inviteService.createInvite(baseUser.id) as Success
-        client.post()
+        client
+            .post()
             .uri("/users")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(UserInput(secondUsername, secondPassword, inviteForRegistration.value.code))
             .exchange()
-            .expectStatus().isCreated
+            .expectStatus()
+            .isCreated
 
         val token2 = loginAndGetToken(client, secondUsername, secondPassword)
 
-        val secondUser = trxManager.run { trx ->
-            trx.repoUsers.getUserByUsername(secondUsername)!!
-        }
+        val secondUser =
+            trxManager.run { trx ->
+                trx.repoUsers.getUserByUsername(secondUsername)!!
+            }
 
         // Create invites for second user
         inviteService.createInvite(secondUser.id)
 
         // First user should see only their 2 remaining invites
         // (the third one was consumed during registration)
-        client.get()
+        client
+            .get()
             .uri("/me/invites")
             .header("Authorization", "Bearer $token1")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("$").isArray
-            .jsonPath("$.length()").isEqualTo(2)
-            .jsonPath("$[0].creatorId").isEqualTo(baseUser.id)
-            .jsonPath("$[1].creatorId").isEqualTo(baseUser.id)
+            .jsonPath("$")
+            .isArray
+            .jsonPath("$.length()")
+            .isEqualTo(2)
+            .jsonPath("$[0].creatorId")
+            .isEqualTo(baseUser.id)
+            .jsonPath("$[1].creatorId")
+            .isEqualTo(baseUser.id)
 
         // Second user should see only their 1 invite
-        client.get()
+        client
+            .get()
             .uri("/me/invites")
             .header("Authorization", "Bearer $token2")
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("$").isArray
-            .jsonPath("$.length()").isEqualTo(1)
-            .jsonPath("$[0].creatorId").isEqualTo(secondUser.id)
+            .jsonPath("$")
+            .isArray
+            .jsonPath("$.length()")
+            .isEqualTo(1)
+            .jsonPath("$[0].creatorId")
+            .isEqualTo(secondUser.id)
     }
 
     @Test
@@ -257,23 +309,31 @@ class InviteControllerTest {
         val client = webClient()
         val token = loginAndGetToken(client, baseUsername, basePassword)
 
-        client.post()
+        client
+            .post()
             .uri("/invites")
             .header("Authorization", "Bearer $token")
             .exchange()
-            .expectStatus().isCreated
+            .expectStatus()
+            .isCreated
             .expectBody()
-            .jsonPath("invite.createdAt").exists()
-            .jsonPath("invite.expiresAt").exists()
-            .jsonPath("invite.createdAt").value<String> { createdAt ->
+            .jsonPath("invite.createdAt")
+            .exists()
+            .jsonPath("invite.expiresAt")
+            .exists()
+            .jsonPath("invite.createdAt")
+            .value<String> { createdAt ->
                 val created = java.time.Instant.parse(createdAt)
                 val now = java.time.Instant.now()
                 assertTrue(created.isBefore(now.plusSeconds(5))) // Created recently
                 assertTrue(created.isAfter(now.minusSeconds(5))) // Created recently
-            }
-            .jsonPath("invite.expiresAt").value<String> { expiresAt ->
+            }.jsonPath("invite.expiresAt")
+            .value<String> { expiresAt ->
                 val expires = java.time.Instant.parse(expiresAt)
-                val expectedExpiry = java.time.Instant.now().plus(7, java.time.temporal.ChronoUnit.DAYS)
+                val expectedExpiry =
+                    java.time.Instant
+                        .now()
+                        .plus(7, java.time.temporal.ChronoUnit.DAYS)
                 // Allow 1 minute tolerance
                 assertTrue(expires.isAfter(expectedExpiry.minusSeconds(60)))
                 assertTrue(expires.isBefore(expectedExpiry.plusSeconds(60)))
@@ -289,12 +349,15 @@ class InviteControllerTest {
 
         // Create multiple invites and collect their codes
         repeat(5) {
-            val response = client.post()
-                .uri("/invites")
-                .header("Authorization", "Bearer $token")
-                .exchange()
-                .expectStatus().isCreated
-                .returnResult(String::class.java)
+            val response =
+                client
+                    .post()
+                    .uri("/invites")
+                    .header("Authorization", "Bearer $token")
+                    .exchange()
+                    .expectStatus()
+                    .isCreated
+                    .returnResult(String::class.java)
 
             // Extract code from response (this would require parsing JSON in real scenario)
             val invite = inviteService.createInvite(baseUser.id) as Success
