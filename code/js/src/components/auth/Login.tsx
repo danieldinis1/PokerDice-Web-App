@@ -75,7 +75,7 @@ export function Login() {
         username: state.username,
         password: state.password,
       });
-      await login(response.token);
+      login(response.token);
       dispatch({ type: "success" });
       navigate("/");
     } catch (err) {

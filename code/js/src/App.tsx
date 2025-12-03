@@ -4,10 +4,12 @@ import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom"
 import { Login } from "./components/auth/Login";
 import { Register } from "./components/auth/Register";
 import HomePage from "./components/home/HomePage";
+import  AboutPage  from "./components/home/AboutPage";
 import { AuthProvider } from "./context/AuthContext";
 import { NotFoundPage } from "./components/layout/NotFoundPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { UserProfile } from "./components/profile/UserProfile";
+import { PlayPage } from "./components/play/PlayPage";
 
 
 const router = createBrowserRouter([
@@ -26,6 +28,18 @@ const router = createBrowserRouter([
   {
     path: "/register",
     element: <Register />,
+  },
+  {
+    path: "/about",
+    element: <AboutPage />,
+  },
+  {
+    path: "/play",
+    element: (
+      <ProtectedRoute>
+        <PlayPage />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/profile",
