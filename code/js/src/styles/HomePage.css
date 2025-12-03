@@ -1,0 +1,92 @@
+/* HomePage Styles - Simple and Clean */
+
+.homepage-wrapper {
+  height: 100vh;
+  width: 100vw;
+  background-size: 80%;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.homepage-overlay {
+  background: rgba(0, 0, 0, 0.6);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.homepage-content {
+  text-align: center;
+  padding: 40px;
+}
+
+.homepage-title {
+  font-size: 4rem;
+  font-weight: bold;
+  color: white;
+  margin-bottom: 40px;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.homepage-buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+
+.homepage-btn {
+  padding: 15px 40px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.login-btn {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.login-btn:hover {
+  background-color: #45a049;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+.register-btn {
+  background-color: #2196F3;
+  color: white;
+}
+
+.register-btn:hover {
+  background-color: #0b7dda;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .homepage-title {
+    font-size: 2.5rem;
+  }
+
+  .homepage-buttons {
+    flex-direction: column;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  .homepage-btn {
+    width: 100%;
+  }
+}
