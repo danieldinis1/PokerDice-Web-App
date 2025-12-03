@@ -162,8 +162,12 @@ class UserControllerTest {
             .expectStatus()
             .isOk
             .expectBody()
+            .jsonPath("id")
+            .isNumber
             .jsonPath("username")
             .isEqualTo(username)
+            .jsonPath("balance")
+            .isNumber
             .jsonPath("totalBetsPlaced")
             .isEqualTo(0)
             .jsonPath("matchesPlayed")

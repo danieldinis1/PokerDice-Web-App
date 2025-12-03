@@ -16,7 +16,9 @@ export interface UserOutputModel {
 
 // GET /api/me - User Home Output
 export interface UserHomeOutputModel {
+  id: number;
   username: string;
+  balance: number;
   totalBetsPlaced: number;
   matchesPlayed: number;
 }

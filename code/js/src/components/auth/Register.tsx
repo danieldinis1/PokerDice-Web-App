@@ -1,6 +1,7 @@
 import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
-import { api, ApiError } from "../../api";
+import { userService } from "../../services/userService";
+import { ApiError } from "../../services/api";
 import "../../styles/App.css";
 
 // State type
@@ -72,7 +73,7 @@ export function Register() {
     dispatch({ type: "post" });
 
     try {
-      await api.register({
+      await userService.register({
         name: state.name,
         password: state.password,
         inviteCode: state.inviteCode || undefined,

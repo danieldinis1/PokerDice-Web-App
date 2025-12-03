@@ -137,7 +137,9 @@ class UserController(
             .status(HttpStatus.OK)
             .body(
                 UserHomeOutputModel(
+                    id = userAuthenticatedUser.user.id,
                     username = userAuthenticatedUser.user.username,
+                    balance = userAuthenticatedUser.user.balance,
                     totalBetsPlaced = userAuthenticatedUser.user.totalBetsPlaced,
                     matchesPlayed = matchesPlayed,
                 ),
