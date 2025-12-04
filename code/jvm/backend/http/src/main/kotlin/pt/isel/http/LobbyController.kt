@@ -1,12 +1,15 @@
 package pt.isel.http
 
+import isel.daw.imsystem.SseEmitterBasedEventEmitter
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import pt.isel.domain.AuthUser
 import pt.isel.domain.Lobby
 import pt.isel.http.model.CreateLobbyInputModel
@@ -16,11 +19,13 @@ import pt.isel.services.Either
 import pt.isel.services.Failure
 import pt.isel.services.LobbyError
 import pt.isel.services.LobbyService
+import pt.isel.services.LobbyEventManager
 import pt.isel.services.Success
 
 @RestController
 class LobbyController(
     private val lobbyService: LobbyService,
+    private val lobbyEventManager: LobbyEventManager,
 ) {
     @PostMapping(Uris.Lobbies.CREATE)
     fun createLobby(
@@ -71,6 +76,16 @@ class LobbyController(
         }
     }
 
+    @GetMapping(Uris.Lobbies.LISTEN, produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
+    fun listen(user: AuthUser): SseEmitter {
+        val sseEmitter = SseEmitter(Long.MAX_VALUE)
+        val eventEmitter = SseEmitterBasedEventEmitter(sseEmitter)
+        
+        lobbyEventManager.addEventEmitter(eventEmitter, user.user.id)
+        
+        return sseEmitter
+    }
+    
     @GetMapping(Uris.Lobbies.GET_BY_ID)
     fun getLobbyById(
         @PathVariable id: String,
@@ -192,4 +207,5 @@ class LobbyController(
             Problem.LobbyNotFound.response(HttpStatus.BAD_REQUEST)
         }
     }
+
 }

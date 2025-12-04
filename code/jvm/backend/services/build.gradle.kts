@@ -20,6 +20,10 @@ dependencies {
 
     // To get password encode
     api("org.springframework.security:spring-security-core:6.5.5")
+    
+    // SLF4J for logging
+    implementation("org.slf4j:slf4j-api:2.0.9")
+    
     testImplementation(platform("org.junit:junit-bom:5.12.0"))
     testImplementation("org.springframework:spring-test:6.2.11")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
