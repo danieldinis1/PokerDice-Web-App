@@ -1,10 +1,9 @@
-
 import { Grid, Card, CardActionArea, CardContent, CardMedia, Typography, Button, Box } from "@mui/material";
 import { Link } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useAuth } from "../../context/AuthContext";
-import {useNavigate} from "react-router";
+import { ProtectedLayout } from "../layout/ProtectedLayout";
 
 interface AuthorInfo {
     studentNumber: string;
@@ -41,27 +40,12 @@ const authors: AuthorInfo[] = [
 export default function AboutPage() {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    const navigate = useNavigate();
 
-    const { token, logout } = useAuth();
+    const { token } = useAuth();
 
-    const handleLogout = async () => {
-        await logout();
-        navigate('/home');
-    };
-
-    return (
+    // authenticated, wrap in ProtectedLayout
+    const content = (
         <div className="aboutpage-wrapper">
-            {/* Logout button in top right corner - only show when authenticated */}
-            {token && (
-                <button
-                    className="logout-btn-corner"
-                    onClick={handleLogout}
-                >
-                    Logout
-                </button>
-            )}
-
             <Box
                 sx={{
                     minHeight: '100vh',
@@ -158,4 +142,7 @@ export default function AboutPage() {
             </Box>
         </div>
     );
+
+    // Return with or without ProtectedLayout based on authentication
+    return token ? <ProtectedLayout>{content}</ProtectedLayout> : content;
 }

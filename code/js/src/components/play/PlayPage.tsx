@@ -3,14 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { lobbiesService } from '../../services/lobbiesService';
 import { Lobby } from '../../types';
 import { ApiError } from '../../services/api';
-import { useAuth } from '../../context/AuthContext';
+import { ProtectedLayout } from '../layout/ProtectedLayout';
 
 export function PlayPage() {
     const [lobbies, setLobbies] = useState<Lobby[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
-    const { logout } = useAuth();
 
     useEffect(() => {
         fetchLobbies();
@@ -33,41 +32,33 @@ export function PlayPage() {
         }
     };
 
-    const handleLogout = async () => {
-        await logout();
-        navigate('/home');
+    const handleJoinLobby = async (lobbyId: number) => {
+        try {
+            await lobbiesService.joinLobby(lobbyId);
+            navigate(`/lobby/${lobbyId}`);
+        } catch (err) {
+            if (err instanceof ApiError) {
+                setError(err.message);
+            } else {
+                setError('Failed to join lobby');
+            }
+        }
     };
 
     if (loading) {
-        return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading lobbies...</div>;
+        return (
+            <ProtectedLayout>
+                <div style={{ padding: '2rem', textAlign: 'center' }}>Loading lobbies...</div>
+            </ProtectedLayout>
+        );
     }
 
     return (
-        <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto', position: 'relative' }}>
-            {/* Logout button in top right corner */}
-            <button
-                onClick={handleLogout}
-                style={{
-                    position: 'absolute',
-                    top: '1rem',
-                    right: '1rem',
-                    padding: '8px 16px',
-                    backgroundColor: '#f44336',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontSize: '0.9rem',
-                    fontWeight: 'bold',
-                    zIndex: 1000,
-                }}
-            >
-                Logout
-            </button>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-                <h1 style={{ margin: 0 }}>Game Lobbies</h1>
-            </div>
+        <ProtectedLayout>
+            <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+                    <h1 style={{ margin: 0 }}>Game Lobbies</h1>
+                </div>
 
             {error && (
                 <div style={{ padding: '1rem', backgroundColor: '#ffebee', color: '#c62828', borderRadius: '4px', marginBottom: '1rem' }}>
@@ -109,6 +100,47 @@ export function PlayPage() {
                   {lobby.isStarted ? 'In Progress' : 'Waiting'}
                 </span>
                             </div>
+                            
+                            {/* Join button - only show if not started and not full */}
+                            {!lobby.isStarted && lobby.numberOfPlayers < lobby.maxPlayers && (
+                                <button
+                                    onClick={() => handleJoinLobby(lobby.id)}
+                                    style={{
+                                        width: '100%',
+                                        marginTop: '1rem',
+                                        padding: '10px',
+                                        backgroundColor: '#4caf50',
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '4px',
+                                        cursor: 'pointer',
+                                        fontSize: '0.95rem',
+                                        fontWeight: 'bold',
+                                        transition: 'background-color 0.2s',
+                                    }}
+                                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#45a049'}
+                                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#4caf50'}
+                                >
+                                    Join Lobby
+                                </button>
+                            )}
+                            
+                            {/* Show "Full" message if lobby is full */}
+                            {!lobby.isStarted && lobby.numberOfPlayers >= lobby.maxPlayers && (
+                                <div style={{
+                                    marginTop: '1rem',
+                                    padding: '10px',
+                                    backgroundColor: '#ff9800',
+                                    color: 'white',
+                                    borderRadius: '4px',
+                                    textAlign: 'center',
+                                    fontWeight: 'bold',
+                                    fontSize: '0.95rem'
+                                }}>
+                                    Lobby Full
+                                </div>
+                            )}
+                            
                         </div>
                     ))
                 )}
@@ -146,6 +178,7 @@ export function PlayPage() {
             >
                 Refresh Lobbies
             </button>
-        </div>
+            </div>
+        </ProtectedLayout>
     );
 }

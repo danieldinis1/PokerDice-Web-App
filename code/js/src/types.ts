@@ -65,8 +65,10 @@ export interface CreateLobbyInput {
 export interface LobbyDetailsOutputModel {
   id: number;
   name: string;
+  description: string;
+  numberRounds: number;
   maxPlayers: number;
-  currentPlayers: number;
+  numberOfPlayers: number;
   players: string[];
-  status: string;
+  isStarted: boolean;
 }

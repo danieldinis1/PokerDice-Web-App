@@ -10,7 +10,8 @@ import { NotFoundPage } from "./components/layout/NotFoundPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { UserProfile } from "./components/profile/UserProfile";
 import { PlayPage } from "./components/play/PlayPage";
-import {CreateLobbyPage} from "./components/play/CreateLobbyPage.tsx";
+import {CreateLobbyPage} from "./components/play/lobby/CreateLobbyPage.tsx";
+import {LobbyDetailsPage} from "./components/play/lobby/LobbyDetailsPage.tsx";
 
 
 const router = createBrowserRouter([
@@ -32,7 +33,6 @@ const router = createBrowserRouter([
   },
   {
     path: "/about",
-
     element: (
       <ProtectedRoute>
         <AboutPage />
@@ -60,6 +60,14 @@ const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <CreateLobbyPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/lobby/:lobbyId",
+    element: (
+      <ProtectedRoute>
+        <LobbyDetailsPage />
       </ProtectedRoute>
     ),
   },

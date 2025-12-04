@@ -1,6 +1,7 @@
 import React from "react";
-import {lobbiesService} from "../../services/lobbiesService.ts";
+import {lobbiesService} from "../../../services/lobbiesService.ts";
 import {useNavigate} from "react-router";
+import {ProtectedLayout} from "../../layout/ProtectedLayout.tsx";
 
 type State = {
     description: string;
@@ -91,7 +92,7 @@ export function CreateLobbyPage() {
                 maxPlayers: maxPlayers,
             });
             dispatch({ type: "success" });
-            navigate("/play");
+            navigate(`/lobby/${lobbyId}`);
         } catch (err) {
             if (err instanceof Error) {
                 dispatch({ type: "error", message: err.message });
@@ -102,9 +103,10 @@ export function CreateLobbyPage() {
     };
 
     return (
-        <div className="create-lobby-page">
-            <h1>Create a New Lobby</h1>
-            <form className="create-lobby-form" onSubmit={handleSubmit}>
+        <ProtectedLayout>
+            <div className="create-lobby-page">
+                <h1>Create a New Lobby</h1>
+                <form className="create-lobby-form" onSubmit={handleSubmit}>
                 <div className="form-group">
                     <label htmlFor="description">Description:</label>
                     <input
@@ -157,6 +159,7 @@ export function CreateLobbyPage() {
                     {state.stage === "posting" ? "Creating..." : "Create Lobby"}
                 </button>
             </form>
-        </div>
+            </div>
+        </ProtectedLayout>
     );
 }
