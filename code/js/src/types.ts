@@ -56,7 +56,8 @@ export interface Lobby {
 
 // POST /api/lobbies - Create lobby input
 export interface CreateLobbyInput {
-  name: string;
+  description: string;
+  numberRounds: number;
   maxPlayers: number;
 }
 

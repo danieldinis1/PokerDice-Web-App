@@ -115,6 +115,23 @@ export function PlayPage() {
             </div>
 
             <button
+                onClick={() => navigate('/create-lobby')}
+                style={{
+                    marginTop: '2rem',
+                    padding: '10px 20px',
+                    backgroundColor: '#1976d2',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '1rem',
+                    marginRight: '1rem',
+                }}
+            >
+                Create
+            </button>
+
+            <button
                 onClick={fetchLobbies}
                 style={{
                     marginTop: '2rem',
