@@ -1,7 +1,8 @@
 import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
-import { api, ApiError } from "../../api";
-import { useAuth } from "../../AuthContext";
+import { userService } from "../../services/userService";
+import { ApiError } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import "../../styles/App.css";
 
 // State type
@@ -70,11 +71,11 @@ export function Login() {
     dispatch({ type: "post" });
 
     try {
-      const response = await api.login({
+      const response = await userService.login({
         username: state.username,
         password: state.password,
       });
-      await login(response.token);
+      login(response.token);
       dispatch({ type: "success" });
       navigate("/");
     } catch (err) {

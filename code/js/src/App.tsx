@@ -3,13 +3,23 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
 import { Login } from "./components/auth/Login";
 import { Register } from "./components/auth/Register";
-import { AuthProvider } from "./AuthContext";
+import HomePage from "./components/home/HomePage";
+import  AboutPage  from "./components/home/AboutPage";
+import { AuthProvider } from "./context/AuthContext";
+import { NotFoundPage } from "./components/layout/NotFoundPage";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { UserProfile } from "./components/profile/UserProfile";
+import { PlayPage } from "./components/play/PlayPage";
 
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <Navigate to="/login" replace />,
+    element: <Navigate to="/home" replace />,
+  },
+  {
+    path: "/home",
+    element: <HomePage />,
   },
   {
     path: "/login",
@@ -20,8 +30,28 @@ const router = createBrowserRouter([
     element: <Register />,
   },
   {
+    path: "/about",
+    element: <AboutPage />,
+  },
+  {
+    path: "/play",
+    element: (
+      <ProtectedRoute>
+        <PlayPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/profile",
+    element: (
+      <ProtectedRoute>
+        <UserProfile />
+      </ProtectedRoute>
+    ),
+  },
+  {
     path: "*",
-    element: <Navigate to="/login" replace />,
+    element: <NotFoundPage />,
   },
 ]);
 

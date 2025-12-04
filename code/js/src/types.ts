@@ -16,7 +16,9 @@ export interface UserOutputModel {
 
 // GET /api/me - User Home Output
 export interface UserHomeOutputModel {
+  id: number;
   username: string;
+  balance: number;
   totalBetsPlaced: number;
   matchesPlayed: number;
 }
@@ -37,4 +39,33 @@ export interface UserCreateTokenInputModel {
 // POST /api/users/token - Login Output
 export interface UserCreateTokenOutputModel {
   token: string;
+}
+
+// Lobby Types - based on backend models
+
+// GET /api/lobbies - Lobby list item
+export interface Lobby {
+  id: number;
+  name: string;
+  description: string;
+  numberRounds: number;
+  maxPlayers: number;
+  numberOfPlayers: number;
+  isStarted: boolean;
+}
+
+// POST /api/lobbies - Create lobby input
+export interface CreateLobbyInput {
+  name: string;
+  maxPlayers: number;
+}
+
+// GET /api/lobbies/{id} - Lobby details output
+export interface LobbyDetailsOutputModel {
+  id: number;
+  name: string;
+  maxPlayers: number;
+  currentPlayers: number;
+  players: string[];
+  status: string;
 }

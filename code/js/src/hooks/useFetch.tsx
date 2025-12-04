@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from "react";
-import { fetchApi } from "../api";
+import { fetchApi } from "../services/api";
 
 // Generic State type
 type State<T> =
