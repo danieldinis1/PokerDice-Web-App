@@ -93,4 +93,12 @@ export const userService = {
       body: JSON.stringify({ amount }),
     });
   },
+
+  async createInvite(): Promise<any> {
+    const response = await fetchApi<any>("/invites", {
+      method: "POST",
+      headers: getAuthHeaders(),
+    });
+    return response.invite.code;
+  },
 };
