@@ -10,6 +10,7 @@ import { NotFoundPage } from "./components/layout/NotFoundPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { UserProfile } from "./components/profile/UserProfile";
 import { PlayPage } from "./components/play/PlayPage";
+import {CreateLobbyPage} from "./components/play/CreateLobbyPage.tsx";
 
 
 const router = createBrowserRouter([
@@ -51,6 +52,14 @@ const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <UserProfile />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/create-lobby",
+    element: (
+      <ProtectedRoute>
+        <CreateLobbyPage />
       </ProtectedRoute>
     ),
   },
