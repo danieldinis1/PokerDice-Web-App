@@ -4,18 +4,76 @@ import { lobbiesService } from '../../../services/lobbiesService';
 import { LobbyDetailsOutputModel } from '../../../types';
 import { ApiError } from '../../../services/api';
 import { ProtectedLayout } from '../../layout/ProtectedLayout';
+import { useAuth } from '../../../context/AuthContext';
+import { useEventListener } from '../../../hooks/useEventListener';
 
 export function LobbyDetailsPage() {
   const { lobbyId } = useParams<{ lobbyId: string }>();
   const navigate = useNavigate();
+  const { userId } = useAuth();
   const [lobby, setLobby] = useState<LobbyDetailsOutputModel | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchLobbyDetails();
-    // TODO: Implement SSE (Server-Sent Events) for real-time updates
   }, [lobbyId]);
+
+  // SSE para atualizações em tempo real
+  useEventListener(userId, (event) => {
+    const currentLobbyId = Number(lobbyId);
+
+    switch (event.type) {
+      case "player-joined":
+        if (event.data.lobbyId === currentLobbyId) {
+          // Atualizar contagem de jogadores
+          setLobby((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  numberOfPlayers: event.data.currentPlayers,
+                }
+              : null
+          );
+        }
+        break;
+
+      case "player-left":
+        if (event.data.lobbyId === currentLobbyId) {
+          // Atualizar contagem de jogadores
+          setLobby((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  numberOfPlayers: event.data.currentPlayers,
+                }
+              : null
+          );
+        }
+        break;
+
+      case "lobby-started":
+        if (event.data.lobbyId === currentLobbyId) {
+          // Redirecionar para o jogo quando começar
+          navigate(`/game/${lobbyId}`);
+        }
+        break;
+
+      case "lobby-updated":
+        if (event.data.lobbyId === currentLobbyId) {
+          setLobby((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  numberOfPlayers: event.data.currentPlayers,
+                  isStarted: event.data.isStarted,
+                }
+              : null
+          );
+        }
+        break;
+    }
+  });
 
   const fetchLobbyDetails = async () => {
     try {

@@ -75,7 +75,16 @@ export function Login() {
         username: state.username,
         password: state.password,
       });
-      login(response.token);
+      
+      // Salvar token temporariamente para buscar userId
+      localStorage.setItem("token", response.token);
+      
+      // Buscar informações do usuário para pegar o userId
+      const userInfo = await userService.getMe();
+      
+      // Fazer login com token e userId
+      login(response.token, userInfo.id.toString());
+      
       dispatch({ type: "success" });
       navigate("/");
     } catch (err) {

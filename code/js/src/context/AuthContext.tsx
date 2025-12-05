@@ -3,7 +3,8 @@ import { userService } from "../services/userService";
 
 interface AuthContextType {
   token: string | null;
-  login: (token: string) => void;
+  userId: string | null;
+  login: (token: string, userId: string) => void;
   logout: () => Promise<void>;
   isAuthenticated: boolean;
 }
@@ -14,10 +15,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(() =>
     localStorage.getItem("token")
   );
+  const [userId, setUserId] = useState<string | null>(() =>
+    localStorage.getItem("userId")
+  );
 
-  const login = (newToken: string) => {
+  const login = (newToken: string, newUserId: string) => {
     localStorage.setItem("token", newToken);
+    localStorage.setItem("userId", newUserId);
     setToken(newToken);
+    setUserId(newUserId);
   };
 
   const logout = async () => {
@@ -27,14 +33,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error("Logout error:", error);
     } finally {
       localStorage.removeItem("token");
+      localStorage.removeItem("userId");
       setToken(null);
+      setUserId(null);
     }
   };
 
   const isAuthenticated = !!token;
 
   return (
-    <AuthContext.Provider value={{ token, login, logout, isAuthenticated }}>
+    <AuthContext.Provider value={{ token, userId, login, logout, isAuthenticated }}>
       {children}
     </AuthContext.Provider>
   );
