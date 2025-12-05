@@ -8,7 +8,7 @@ class SseEmitterBasedEventEmitter(
     private val sseEmitter: SseEmitter,
 ) : EventEmitter {
     override fun emit(event: Event) {
-        val event =
+        val sseEvent =
             when (event) {
                 is Event.Message ->
                     SseEmitter
@@ -20,9 +20,39 @@ class SseEmitterBasedEventEmitter(
                 is Event.KeepAlive ->
                     SseEmitter
                         .event()
-                        .comment(event.timestamp.epochSeconds.toString())
+                        .comment(event.timestamp.epochSecond.toString())
+
+                is Event.PlayerJoined ->
+                    SseEmitter
+                        .event()
+                        .name("player-joined")
+                        .data(event)
+
+                is Event.PlayerLeft ->
+                    SseEmitter
+                        .event()
+                        .name("player-left")
+                        .data(event)
+
+                is Event.LobbyCreated ->
+                    SseEmitter
+                        .event()
+                        .name("lobby-created")
+                        .data(event)
+
+                is Event.LobbyStarted ->
+                    SseEmitter
+                        .event()
+                        .name("lobby-started")
+                        .data(event)
+
+                is Event.LobbyUpdated ->
+                    SseEmitter
+                        .event()
+                        .name("lobby-updated")
+                        .data(event)
             }
-        sseEmitter.send(event)
+        sseEmitter.send(sseEvent)
     }
 
     override fun onCompletion(callback: () -> Unit) {

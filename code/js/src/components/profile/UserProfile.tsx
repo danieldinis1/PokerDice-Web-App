@@ -185,13 +185,6 @@ export function UserProfile() {
     </button>
       </div>
     </div>
-
-
-        <div className="profile-actions">
-          <button className="profile-btn refresh-btn" onClick={fetchUserProfile}>
-            Refresh Stats
-          </button>
-        </div>
       </div>
     </div>
   );

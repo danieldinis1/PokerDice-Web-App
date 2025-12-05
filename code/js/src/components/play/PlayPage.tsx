@@ -4,16 +4,64 @@ import { lobbiesService } from '../../services/lobbiesService';
 import { Lobby } from '../../types';
 import { ApiError } from '../../services/api';
 import { ProtectedLayout } from '../layout/ProtectedLayout';
+import { useAuth } from '../../context/AuthContext';
+import { useEventListener } from '../../hooks/useEventListener';
 
 export function PlayPage() {
     const [lobbies, setLobbies] = useState<Lobby[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
+    const { userId } = useAuth();
 
     useEffect(() => {
         fetchLobbies();
     }, []);
+
+    // SSE para atualizações em tempo real
+    useEventListener(userId, (event) => {
+        switch (event.type) {
+            case "lobby-created":
+                // Adicionar novo lobby à lista
+                const newLobby: Lobby = {
+                    id: event.data.lobbyId,
+                    name: event.data.lobbyName,
+                    description: event.data.description,
+                    maxPlayers: event.data.maxPlayers,
+                    numberOfPlayers: 1,
+                    numberRounds: event.data.numberRounds,
+                    isStarted: false,
+                };
+                setLobbies((prev) => [...prev, newLobby]);
+                break;
+
+            case "lobby-updated":
+                // Atualizar lobby existente
+                setLobbies((prev) =>
+                    prev.map((lobby) =>
+                        lobby.id === event.data.lobbyId
+                            ? {
+                                ...lobby,
+                                numberOfPlayers: event.data.currentPlayers,
+                                isStarted: event.data.isStarted,
+                            }
+                            : lobby
+                    )
+                );
+                break;
+
+            case "lobby-started":
+                // Marcar lobby como iniciado
+                setLobbies((prev) =>
+                    prev.map((lobby) =>
+                        lobby.id === event.data.lobbyId
+                            ? { ...lobby, isStarted: true }
+                            : lobby
+                    )
+                );
+                break;
+        }
+    });
 
     const fetchLobbies = async () => {
         try {
@@ -157,26 +205,9 @@ export function PlayPage() {
                     borderRadius: '4px',
                     cursor: 'pointer',
                     fontSize: '1rem',
-                    marginRight: '1rem',
                 }}
             >
-                Create
-            </button>
-
-            <button
-                onClick={fetchLobbies}
-                style={{
-                    marginTop: '2rem',
-                    padding: '10px 20px',
-                    backgroundColor: '#666',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontSize: '1rem',
-                }}
-            >
-                Refresh Lobbies
+                Create Lobby
             </button>
             </div>
         </ProtectedLayout>

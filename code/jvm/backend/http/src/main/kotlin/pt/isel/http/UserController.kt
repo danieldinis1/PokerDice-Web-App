@@ -1,5 +1,7 @@
 package pt.isel.http
 
+import jakarta.servlet.http.Cookie
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -28,6 +30,12 @@ import pt.isel.services.UserError
 class UserController(
     private val userService: UserAuthService,
 ) {
+    companion object {
+        private const val TOKEN_COOKIE_NAME = "token"
+        private const val COOKIE_MAX_AGE = 60 * 60 * 24 * 7 // 7 days in seconds
+        private const val COOKIE_PATH = "/"
+    }
+    
     @PostMapping(Uris.Users.CREATE)
     fun createUser(
         @RequestBody userInput: UserInput,
@@ -66,13 +74,24 @@ class UserController(
     @PostMapping(Uris.Users.TOKEN)
     fun token(
         @RequestBody input: UserCreateTokenInputModel,
+        response: HttpServletResponse,
     ): ResponseEntity<*> {
         val res = userService.createToken(input.username, input.password)
         return when (res) {
-            is Success ->
+            is Success -> {
+                // Set token as HttpOnly cookie
+                val cookie = Cookie(TOKEN_COOKIE_NAME, res.value.tokenValue).apply {
+                    isHttpOnly = true
+                    secure = false // Set to true in production with HTTPS
+                    path = COOKIE_PATH
+                    maxAge = COOKIE_MAX_AGE
+                }
+                response.addCookie(cookie)
+                
                 ResponseEntity
                     .status(HttpStatus.OK)
                     .body(UserCreateTokenOutputModel(res.value.tokenValue))
+            }
 
             is Failure ->
                 when (res.value) {
@@ -83,8 +102,20 @@ class UserController(
     }
 
     @PostMapping(Uris.Users.LOGOUT)
-    fun logout(user: AuthUser) {
+    fun logout(
+        user: AuthUser,
+        response: HttpServletResponse,
+    ) {
         userService.revokeToken(user.token)
+        
+        // Clear the cookie
+        val cookie = Cookie(TOKEN_COOKIE_NAME, "").apply {
+            isHttpOnly = true
+            secure = false
+            path = COOKIE_PATH
+            maxAge = 0 // Delete cookie
+        }
+        response.addCookie(cookie)
     }
 
     @GetMapping(Uris.Users.GET_BY_ID)

@@ -34,6 +34,7 @@ object Uris {
         const val GET_ALL = "$PREFIX/lobbies"
         const val JOIN = "$PREFIX/lobbies/{id}/join"
         const val LEAVE = "$PREFIX/lobbies/{id}/leave"
+        const val LISTEN = "$PREFIX/lobbies/listen"
 
         fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
 
@@ -44,6 +45,8 @@ object Uris {
         fun join(id: Int): URI = UriTemplate(JOIN).expand(id)
 
         fun leave(id: Int): URI = UriTemplate(LEAVE).expand(id)
+        
+        fun listen(): URI = URI(LISTEN)
     }
 
     object Matches {
