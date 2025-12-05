@@ -18,8 +18,8 @@ import pt.isel.http.model.Problem
 import pt.isel.services.Either
 import pt.isel.services.Failure
 import pt.isel.services.LobbyError
-import pt.isel.services.LobbyService
 import pt.isel.services.LobbyEventManager
+import pt.isel.services.LobbyService
 import pt.isel.services.Success
 
 @RestController
@@ -80,12 +80,12 @@ class LobbyController(
     fun listen(user: AuthUser): SseEmitter {
         val sseEmitter = SseEmitter(Long.MAX_VALUE)
         val eventEmitter = SseEmitterBasedEventEmitter(sseEmitter)
-        
+
         lobbyEventManager.addEventEmitter(eventEmitter, user.user.id)
-        
+
         return sseEmitter
     }
-    
+
     @GetMapping(Uris.Lobbies.GET_BY_ID)
     fun getLobbyById(
         @PathVariable id: String,
@@ -207,5 +207,4 @@ class LobbyController(
             Problem.LobbyNotFound.response(HttpStatus.BAD_REQUEST)
         }
     }
-
 }

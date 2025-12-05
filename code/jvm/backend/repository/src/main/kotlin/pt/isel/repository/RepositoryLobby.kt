@@ -46,6 +46,6 @@ interface RepositoryLobby : Repository<Lobby> {
     fun decrementPlayerCount(lobbyId: Int)
 
     fun getPlayersInLobby(lobbyId: Int): List<User>
-    
+
     fun getPlayerIdsInLobby(lobbyId: Int): List<Int> = getPlayersInLobby(lobbyId).map { it.id }
 }

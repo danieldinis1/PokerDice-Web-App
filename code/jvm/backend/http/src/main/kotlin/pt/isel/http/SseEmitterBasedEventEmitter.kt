@@ -1,8 +1,8 @@
 package isel.daw.imsystem
 
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import pt.isel.domain.sse.Event
 import pt.isel.domain.sse.EventEmitter
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 
 class SseEmitterBasedEventEmitter(
     private val sseEmitter: SseEmitter,
