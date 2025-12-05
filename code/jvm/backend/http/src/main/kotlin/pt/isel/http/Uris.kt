@@ -45,7 +45,7 @@ object Uris {
         fun join(id: Int): URI = UriTemplate(JOIN).expand(id)
 
         fun leave(id: Int): URI = UriTemplate(LEAVE).expand(id)
-        
+
         fun listen(): URI = URI(LISTEN)
     }
 

@@ -35,7 +35,7 @@ class UserController(
         private const val COOKIE_MAX_AGE = 60 * 60 * 24 * 7 // 7 days in seconds
         private const val COOKIE_PATH = "/"
     }
-    
+
     @PostMapping(Uris.Users.CREATE)
     fun createUser(
         @RequestBody userInput: UserInput,
@@ -79,15 +79,15 @@ class UserController(
         val res = userService.createToken(input.username, input.password)
         return when (res) {
             is Success -> {
-                // Set token as HttpOnly cookie
-                val cookie = Cookie(TOKEN_COOKIE_NAME, res.value.tokenValue).apply {
-                    isHttpOnly = true
-                    secure = false // Set to true in production with HTTPS
-                    path = COOKIE_PATH
-                    maxAge = COOKIE_MAX_AGE
-                }
+                val cookie =
+                    Cookie(TOKEN_COOKIE_NAME, res.value.tokenValue).apply {
+                        isHttpOnly = true
+                        secure = false 
+                        path = COOKIE_PATH
+                        maxAge = COOKIE_MAX_AGE
+                    }
                 response.addCookie(cookie)
-                
+
                 ResponseEntity
                     .status(HttpStatus.OK)
                     .body(UserCreateTokenOutputModel(res.value.tokenValue))
@@ -107,14 +107,15 @@ class UserController(
         response: HttpServletResponse,
     ) {
         userService.revokeToken(user.token)
-        
-        // Clear the cookie
-        val cookie = Cookie(TOKEN_COOKIE_NAME, "").apply {
-            isHttpOnly = true
-            secure = false
-            path = COOKIE_PATH
-            maxAge = 0 // Delete cookie
-        }
+
+        // para apagar os cookies
+        val cookie =
+            Cookie(TOKEN_COOKIE_NAME, "").apply {
+                isHttpOnly = true
+                secure = false
+                path = COOKIE_PATH
+                maxAge = 0 
+            }
         response.addCookie(cookie)
     }
 

@@ -1,9 +1,9 @@
 package pt.isel.services
 
-import pt.isel.domain.sse.Event
-import pt.isel.domain.sse.EventEmitter
 import jakarta.inject.Named
 import org.slf4j.LoggerFactory
+import pt.isel.domain.sse.Event
+import pt.isel.domain.sse.EventEmitter
 import java.time.Instant
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
@@ -72,14 +72,15 @@ class LobbyEventManager {
         lobbyPlayerIds: List<Int>,
     ) = lock.withLock {
         logger.info("Player $playerUsername joined lobby $lobbyId")
-        val event = Event.PlayerJoined(
-            lobbyId = lobbyId,
-            playerId = playerId,
-            playerUsername = playerUsername,
-            currentPlayers = currentPlayers,
-            maxPlayers = maxPlayers,
-            timestamp = Instant.now()
-        )
+        val event =
+            Event.PlayerJoined(
+                lobbyId = lobbyId,
+                playerId = playerId,
+                playerUsername = playerUsername,
+                currentPlayers = currentPlayers,
+                maxPlayers = maxPlayers,
+                timestamp = Instant.now(),
+            )
         // Send to all players in the lobby
         sendEventToLobby(event, lobbyPlayerIds)
         // Also send lobby updated to all other users
@@ -96,14 +97,15 @@ class LobbyEventManager {
         lobbyPlayerIds: List<Int>,
     ) = lock.withLock {
         logger.info("Player $playerUsername left lobby $lobbyId")
-        val event = Event.PlayerLeft(
-            lobbyId = lobbyId,
-            playerId = playerId,
-            playerUsername = playerUsername,
-            currentPlayers = currentPlayers,
-            maxPlayers = maxPlayers,
-            timestamp = Instant.now()
-        )
+        val event =
+            Event.PlayerLeft(
+                lobbyId = lobbyId,
+                playerId = playerId,
+                playerUsername = playerUsername,
+                currentPlayers = currentPlayers,
+                maxPlayers = maxPlayers,
+                timestamp = Instant.now(),
+            )
         // Send to all players in the lobby
         sendEventToLobby(event, lobbyPlayerIds)
         // Also send lobby updated to all other users
@@ -120,15 +122,16 @@ class LobbyEventManager {
         creatorUsername: String,
     ) = lock.withLock {
         logger.info("New lobby created: $lobbyName (ID: $lobbyId)")
-        val event = Event.LobbyCreated(
-            lobbyId = lobbyId,
-            lobbyName = lobbyName,
-            description = description,
-            maxPlayers = maxPlayers,
-            numberRounds = numberRounds,
-            creatorUsername = creatorUsername,
-            timestamp = Instant.now()
-        )
+        val event =
+            Event.LobbyCreated(
+                lobbyId = lobbyId,
+                lobbyName = lobbyName,
+                description = description,
+                maxPlayers = maxPlayers,
+                numberRounds = numberRounds,
+                creatorUsername = creatorUsername,
+                timestamp = Instant.now(),
+            )
         // Send to all connected users
         sendEventToAll(event)
     }
@@ -139,10 +142,11 @@ class LobbyEventManager {
         lobbyPlayerIds: List<Int>,
     ) = lock.withLock {
         logger.info("Lobby $lobbyId started")
-        val event = Event.LobbyStarted(
-            lobbyId = lobbyId,
-            timestamp = Instant.now()
-        )
+        val event =
+            Event.LobbyStarted(
+                lobbyId = lobbyId,
+                timestamp = Instant.now(),
+            )
         // Send to all players in the lobby
         sendEventToLobby(event, lobbyPlayerIds)
         // Also notify all users that lobby status changed

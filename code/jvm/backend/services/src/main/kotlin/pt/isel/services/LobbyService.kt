@@ -47,7 +47,7 @@ class LobbyService(
                 return@run failure(LobbyError.InsufficientBalance)
             }
             val lobby = trx.repoLobbies.createLobby(hostId, description, numberRounds, maxPlayers)
-            
+
             // Notify all users about new lobby
             lobbyEventManager.notifyNewLobby(
                 lobbyId = lobby.id,
@@ -55,9 +55,9 @@ class LobbyService(
                 description = lobby.description,
                 maxPlayers = lobby.maxPlayers,
                 numberRounds = lobby.numberRounds,
-                creatorUsername = user.username
+                creatorUsername = user.username,
             )
-            
+
             success(lobby)
         }
     }
@@ -92,13 +92,13 @@ class LobbyService(
             if (trx.repoLobbies.isPlayerInLobby(lobbyId, playerId)) {
                 return@run failure(LobbyError.PlayerAlreadyInLobby)
             }
-            
+
             if (verifyStartCondition(lobby)) {
                 trx.repoLobbies.joinLobby(lobbyId, playerId)
-                
+
                 // Get all player IDs in lobby before starting
                 val lobbyPlayerIds = trx.repoLobbies.getPlayerIdsInLobby(lobbyId)
-                
+
                 // Notify player joined
                 lobbyEventManager.notifyPlayerJoined(
                     lobbyId = lobbyId,
@@ -106,15 +106,15 @@ class LobbyService(
                     playerUsername = user.username,
                     currentPlayers = lobby.maxPlayers,
                     maxPlayers = lobby.maxPlayers,
-                    lobbyPlayerIds = lobbyPlayerIds
+                    lobbyPlayerIds = lobbyPlayerIds,
                 )
-                
+
                 matchService.createMatch(lobbyId, 1, lobby.numberRounds)
                 trx.repoLobbies.startLobby(lobbyId)
-                
+
                 // Notify lobby started
                 lobbyEventManager.notifyLobbyStarted(lobbyId, lobbyPlayerIds)
-                
+
                 return@run success(Unit)
             }
 
@@ -126,7 +126,7 @@ class LobbyService(
             if (joined) {
                 // Get updated player IDs after join
                 val lobbyPlayerIds = trx.repoLobbies.getPlayerIdsInLobby(lobbyId)
-                
+
                 // Notify player joined
                 lobbyEventManager.notifyPlayerJoined(
                     lobbyId = lobbyId,
@@ -134,9 +134,9 @@ class LobbyService(
                     playerUsername = user.username,
                     currentPlayers = lobby.numberOfPlayers + 1,
                     maxPlayers = lobby.maxPlayers,
-                    lobbyPlayerIds = lobbyPlayerIds
+                    lobbyPlayerIds = lobbyPlayerIds,
                 )
-                
+
                 success(Unit)
             } else {
                 failure(LobbyError.PlayerAlreadyInLobby)
@@ -166,7 +166,7 @@ class LobbyService(
 
             // Verificar se o player é o host
             val isHost = trx.repoLobbies.isPlayerHost(lobbyId, playerId)
-            
+
             // Get player IDs before any changes
             val lobbyPlayerIds = trx.repoLobbies.getPlayerIdsInLobby(lobbyId)
 
@@ -179,9 +179,9 @@ class LobbyService(
                     playerUsername = username,
                     currentPlayers = 0,
                     maxPlayers = lobby.maxPlayers,
-                    lobbyPlayerIds = lobbyPlayerIds
+                    lobbyPlayerIds = lobbyPlayerIds,
                 )
-                
+
                 trx.repoLobbies.deleteById(lobbyId)
                 return@run success(Unit)
             }
@@ -191,7 +191,7 @@ class LobbyService(
             if (left) {
                 // Get updated player IDs after leave
                 val updatedPlayerIds = trx.repoLobbies.getPlayerIdsInLobby(lobbyId)
-                
+
                 // Notify player left
                 lobbyEventManager.notifyPlayerLeft(
                     lobbyId = lobbyId,
@@ -199,9 +199,9 @@ class LobbyService(
                     playerUsername = username,
                     currentPlayers = lobby.numberOfPlayers - 1,
                     maxPlayers = lobby.maxPlayers,
-                    lobbyPlayerIds = updatedPlayerIds
+                    lobbyPlayerIds = updatedPlayerIds,
                 )
-                
+
                 success(Unit)
             } else {
                 failure(LobbyError.PlayerNotInLobby)

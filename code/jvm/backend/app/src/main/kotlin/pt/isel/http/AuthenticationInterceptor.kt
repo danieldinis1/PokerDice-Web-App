@@ -25,9 +25,9 @@ class AuthenticationInterceptor(
             val authHeader = request.getHeader(NAME_AUTHORIZATION_HEADER)
             val tokenFromCookie = request.cookies?.find { it.name == "token" }?.value
             val tokenValue = authHeader ?: tokenFromCookie?.let { "Bearer $it" }
-            
+
             val user = authorizationHeaderProcessor.processAuthorizationHeaderValue(tokenValue)
-            
+
             return if (user == null) {
                 response.status = 401
                 response.addHeader(NAME_WWW_AUTHENTICATE_HEADER, RequestTokenProcessor.SCHEME)
