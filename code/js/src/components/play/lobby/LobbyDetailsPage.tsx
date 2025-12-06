@@ -6,6 +6,8 @@ import { ApiError } from '../../../services/api';
 import { ProtectedLayout } from '../../layout/ProtectedLayout';
 import { useAuth } from '../../../context/AuthContext';
 import { useEventListener } from '../../../hooks/useEventListener';
+import '../../../styles/LobbyPage.css';
+
 
 export function LobbyDetailsPage() {
   const { lobbyId } = useParams<{ lobbyId: string }>();
@@ -97,58 +99,57 @@ export function LobbyDetailsPage() {
     }
   };
 
-  if (loading) return <ProtectedLayout><div style={{textAlign: 'center', padding: '2rem'}}>Loading...</div></ProtectedLayout>;
-  if (error) return <ProtectedLayout><div style={{textAlign: 'center', padding: '2rem', color: 'red'}}>{error}</div></ProtectedLayout>;
-  if (!lobby) return <ProtectedLayout><div style={{textAlign: 'center', padding: '2rem'}}>Lobby not found</div></ProtectedLayout>;
+  if (loading) return <ProtectedLayout><div className="status-message">Loading...</div></ProtectedLayout>;
+  if (error) return <ProtectedLayout><div className="status-message error">{error}</div></ProtectedLayout>;
+  if (!lobby) return <ProtectedLayout><div className="status-message">Lobby not found</div></ProtectedLayout>;
 
   return (
       <ProtectedLayout>
-        <div style={{ padding: '2rem', maxWidth: '900px', margin: '0 auto' }}>
-          <div style={{ background: 'white', padding: '2.5rem', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+        <div className="lobby-details-container">
+          <div className="lobby-details-card">
 
-            <div style={{ marginBottom: '2rem', borderBottom: '2px solid #f0f0f0', paddingBottom: '1.5rem' }}>
-              <h1 style={{ margin: '0 0 0.5rem 0', fontSize: '2rem', color: '#333' }}>{lobby.name}</h1>
-              <p style={{ color: '#666', margin: 0, fontSize: '1rem' }}>{lobby.description}</p>
+            <div className="lobby-header">
+              <h1>{lobby.name}</h1>
+              <p>{lobby.description}</p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
-              <div style={{ padding: '1.5rem', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', borderRadius: '12px', color: 'white' }}>
-                <div style={{ fontSize: '0.875rem', opacity: 0.9, marginBottom: '0.5rem' }}>Rounds</div>
-                <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>{lobby.numberRounds}</div>
+            <div className="lobby-stats-grid">
+              {/* Rounds Stat */}
+              <div className="stat-box stat-rounds">
+                <div className="stat-label">Rounds</div>
+                <div className="stat-value">{lobby.numberRounds}</div>
               </div>
-              <div style={{ padding: '1.5rem', background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', borderRadius: '12px', color: 'white' }}>
-                <div style={{ fontSize: '0.875rem', opacity: 0.9, marginBottom: '0.5rem' }}>Players</div>
-                <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>{lobby.numberOfPlayers} / {lobby.maxPlayers}</div>
+
+              {/* Players Stat */}
+              <div className="stat-box stat-players">
+                <div className="stat-label">Players</div>
+                <div className="stat-value">{lobby.numberOfPlayers} / {lobby.maxPlayers}</div>
               </div>
-              <div style={{ padding: '1.5rem', background: lobby.isStarted ? 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)' : 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)', borderRadius: '12px', color: 'white' }}>
-                <div style={{ fontSize: '0.875rem', opacity: 0.9, marginBottom: '0.5rem' }}>Status</div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
+
+              {/* Status Stat */}
+              <div className={`stat-box stat-status ${lobby.isStarted ? 'started' : 'waiting'}`}>
+                <div className="stat-label">Status</div>
+                <div className="stat-value status">
                   {lobby.isStarted ? '🎮 In Progress' : '⏳ Waiting'}
                 </div>
               </div>
             </div>
 
             {countdown !== null && (
-                <div style={{
-                  marginBottom: '2rem', padding: '1.5rem', background: '#fff3e0', borderRadius: '10px',
-                  textAlign: 'center', color: '#e65100', fontSize: '1.5rem', fontWeight: 'bold', border: '2px solid #ffb74d'
-                }}>
+                <div className="lobby-alert-box alert-countdown">
                   🚀 Game starting in {countdown}...
                 </div>
             )}
 
             {!lobby.isStarted && countdown === null && (
-                <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#e3f2fd', borderRadius: '10px', textAlign: 'center', color: '#1565c0' }}>
+                <div className="lobby-alert-box alert-waiting">
                   ⏳ Waiting for more players... Game will start automatically!
                 </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <div className="lobby-actions">
               {countdown === null && (
-                  <button onClick={handleLeaveLobby} style={{
-                    padding: '12px 30px', fontSize: '1rem', fontWeight: '600', border: 'none', borderRadius: '8px',
-                    cursor: 'pointer', backgroundColor: '#f44336', color: 'white', transition: 'all 0.3s ease'
-                  }}>
+                  <button onClick={handleLeaveLobby} className="leave-button">
                     🚪 Leave Lobby
                   </button>
               )}
