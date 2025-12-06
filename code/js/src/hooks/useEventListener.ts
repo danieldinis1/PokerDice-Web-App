@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   PlayerJoinedEvent,
   PlayerLeftEvent,
@@ -8,32 +8,46 @@ import {
   KeepAliveEvent,
 } from "../domain/events";
 
-// Union type de todos os eventos possíveis
+// Union type of all possible events
 export type SSEEvent =
-  | { type: "player-joined"; data: PlayerJoinedEvent }
-  | { type: "player-left"; data: PlayerLeftEvent }
-  | { type: "lobby-created"; data: LobbyCreatedEvent }
-  | { type: "lobby-started"; data: LobbyStartedEvent }
-  | { type: "lobby-updated"; data: LobbyUpdatedEvent }
-  | { type: "keep-alive"; data: KeepAliveEvent };
+    | { type: "player-joined"; data: PlayerJoinedEvent }
+    | { type: "player-left"; data: PlayerLeftEvent }
+    | { type: "lobby-created"; data: LobbyCreatedEvent }
+    | { type: "lobby-started"; data: LobbyStartedEvent }
+    | { type: "lobby-updated"; data: LobbyUpdatedEvent }
+    | { type: "keep-alive"; data: KeepAliveEvent };
 
 export function useEventListener(
-  userId: string | null | undefined,
-  onMessage: (event: SSEEvent) => void
+    userId: string | null | undefined,
+    onMessage: (event: SSEEvent) => void
 ) {
+  const savedHandler = useRef(onMessage);
+
+  useEffect(() => {
+    savedHandler.current = onMessage;
+  }, [onMessage]);
+
   useEffect(() => {
     if (!userId) return;
 
-    // EventSource envia cookies automaticamente!
+    console.log("OPENING SSE CONNECTION");
+
     const eventSource = new EventSource("/api/lobbies/listen", {
       withCredentials: true,
     });
+
+    // Helper to safely call the current handler from the ref
+    const safeOnMessage = (event: SSEEvent) => {
+      if (savedHandler.current) {
+        savedHandler.current(event);
+      }
+    };
 
     // Handle player-joined events
     eventSource.addEventListener("player-joined", (event) => {
       try {
         const data: PlayerJoinedEvent = JSON.parse(event.data);
-        onMessage({ type: "player-joined", data });
+        safeOnMessage({ type: "player-joined", data });
       } catch (error) {
         console.error("Error parsing player-joined event:", error);
       }
@@ -43,7 +57,7 @@ export function useEventListener(
     eventSource.addEventListener("player-left", (event) => {
       try {
         const data: PlayerLeftEvent = JSON.parse(event.data);
-        onMessage({ type: "player-left", data });
+        safeOnMessage({ type: "player-left", data });
       } catch (error) {
         console.error("Error parsing player-left event:", error);
       }
@@ -53,7 +67,7 @@ export function useEventListener(
     eventSource.addEventListener("lobby-created", (event) => {
       try {
         const data: LobbyCreatedEvent = JSON.parse(event.data);
-        onMessage({ type: "lobby-created", data });
+        safeOnMessage({ type: "lobby-created", data });
       } catch (error) {
         console.error("Error parsing lobby-created event:", error);
       }
@@ -63,7 +77,7 @@ export function useEventListener(
     eventSource.addEventListener("lobby-started", (event) => {
       try {
         const data: LobbyStartedEvent = JSON.parse(event.data);
-        onMessage({ type: "lobby-started", data });
+        safeOnMessage({ type: "lobby-started", data });
       } catch (error) {
         console.error("Error parsing lobby-started event:", error);
       }
@@ -73,7 +87,7 @@ export function useEventListener(
     eventSource.addEventListener("lobby-updated", (event) => {
       try {
         const data: LobbyUpdatedEvent = JSON.parse(event.data);
-        onMessage({ type: "lobby-updated", data });
+        safeOnMessage({ type: "lobby-updated", data });
       } catch (error) {
         console.error("Error parsing lobby-updated event:", error);
       }
@@ -87,7 +101,9 @@ export function useEventListener(
 
     // Return cleanup function
     return () => {
+      console.log("CLOSING SSE CONNECTION");
       eventSource.close();
     };
-  }, [userId, onMessage]);
+
+  }, [userId]);
 }
