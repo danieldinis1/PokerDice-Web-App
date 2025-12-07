@@ -1,148 +1,127 @@
-import { Grid, Card, CardActionArea, CardContent, CardMedia, Typography, Button, Box } from "@mui/material";
 import { Link } from 'react-router-dom';
-import { useTheme } from '@mui/material/styles';
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { useAuth } from "../../context/AuthContext";
 import { ProtectedLayout } from "../layout/ProtectedLayout";
+import '../../styles/AboutPage.css';
+import dawLogo from '../../assets/dawhorizontallogo.png';
+import * as Icons from '../utils/Icons';
 
-interface AuthorInfo {
-    studentNumber: string;
-    name: string;
-    githubLink: string;
-    email: string;
-    image: string;
-}
-
-const authors: AuthorInfo[] = [
+const authors = [
     {
-        studentNumber: "50514",
         name: "Daniel Dinis",
-        githubLink: "https://github.com/danieldinis1",
         email: "50514@alunos.isel.pt",
+        githubLink: "https://github.com/danieldinis1",
         image: "https://github.com/danieldinis1.png"
     },
     {
-        studentNumber: "50542",
         name: "Rodrigo Meneses",
-        githubLink: "https://github.com/rodrigobmeneses17",
         email: "50542@alunos.isel.pt",
+        githubLink: "https://github.com/rodrigobmeneses17",
         image: "https://github.com/rodrigobmeneses17.png"
     },
     {
-        studentNumber: "50484",
         name: "Afonso Santos",
-        githubLink: "https://github.com/AfonsoSantos44",
         email: "50484@alunos.isel.pt",
+        githubLink: "https://github.com/AfonsoSantos44",
         image: "https://github.com/AfonsoSantos44.png"
     }
 ];
 
-export default function AboutPage() {
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+const techStack = [
+    { name: 'Spring', color: 'highlight-emerald', stroke: '#34d399' },
+    { name: 'Kotlin', color: 'highlight-purple', stroke: '#c084fc' },
+    { name: 'React', color: 'highlight-cyan', stroke: '#22d3ee' },
+    { name: 'Vite', color: 'highlight-amber', stroke: '#fbbf24' },
+    { name: 'TypeScript', color: 'text-blue-400', stroke: '#60a5fa' },
+];
 
+export default function AboutPage() {
     const { token } = useAuth();
 
-    // authenticated, wrap in ProtectedLayout
     const content = (
-        <div className="aboutpage-wrapper">
-            <Box
-                sx={{
-                    minHeight: '100vh',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-                    padding: '40px 20px',
-                }}
-            >
-                <Box
-                    sx={{
-                        maxWidth: '1000px',
-                        width: '100%',
-                        textAlign: 'center',
-                    }}
-                >
-                    {/* About the Project Section */}
-                    <Box sx={{ marginBottom: '4rem' }}>
-                        <Typography variant="h3" gutterBottom sx={{ fontWeight: 'bold', color: '#1976d2' }}>
-                            About the Project
-                        </Typography>
-                        <Card
-                            sx={{
-                                padding: '2rem',
-                                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                                boxShadow: 3,
-                                borderRadius: '16px',
-                                marginTop: '1.5rem'
-                            }}
-                        >
-                            <Typography variant="h6" sx={{ lineHeight: 1.8, color: '#424242' }}>
-                                This is a <strong>Spring + Kotlin</strong> / <strong>React + Vite + TypeScript</strong> project
-                                that we developed at <strong>ISEL</strong> with professor <strong>Miguel Gamboa</strong> in
-                                the subject of <strong>DAW (Desenvolvimento de Aplicações Web)</strong>.
-                            </Typography>
-                        </Card>
-                    </Box>
+        <div className="about-wrapper">
+            <div className="about-container">
 
-                    {/* Developing Team Section */}
-                    <Typography variant="h3" gutterBottom sx={{ fontWeight: 'bold', color: '#1976d2', marginBottom: '2rem' }}>
-                        Developing Team
-                    </Typography>
+                {/* Header */}
+                <div className="about-header">
+                    <div className="icon-badge">
+                        <Icons.GraduationCap />
+                    </div>
+                    <h1 className="about-title">About the Project</h1>
+                    <p className="about-subtitle">
+                        An academic project developed for the Web Applications Development course at ISEL.
+                    </p>
+                </div>
 
-                    <Grid container spacing={3} justifyContent="center">
+                {/* Project Info Card */}
+                <div className="glass-card">
+                    <div className="project-content">
+                        <img src={dawLogo} alt="Poker Dice" className="project-logo" />
+
+                        <div>
+                            <p className="project-text">
+                                This is a <span className="highlight-amber">Spring + Kotlin / React + Vite + TypeScript</span> project
+                                that we developed at <span className="highlight-cyan">ISEL</span> with professor
+                                <span className="highlight-purple"> Miguel Gamboa</span> in the subject of
+                                <span className="highlight-emerald"> DAW</span> (Desenvolvimento de Aplicações Web).
+                            </p>
+
+                            <div className="tech-stack">
+                                {techStack.map((tech) => (
+                                    <div key={tech.name} className="tech-chip">
+                                        <Icons.Code className={tech.color} />
+                                        <span className={tech.color}>{tech.name}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Team Section */}
+                <div>
+                    <div className="section-title-container">
+                        <Icons.Users />
+                        <h2 className="about-title" style={{ fontSize: '1.5rem', margin: 0 }}>Development Team</h2>
+                    </div>
+
+                    <div className="team-grid">
                         {authors.map((author, index) => (
-                            <Grid item xs={10} sm={6} md={3} key={index}>
-                                <Card raised={true} sx={{ '&:hover': { boxShadow: 6 }, maxWidth: 280 }}>
-                                    <CardActionArea>
-                                        <CardMedia
-                                            component="img"
-                                            sx={{
-                                                height: isMobile ? '120px' : '150px',
-                                                width: isMobile ? '120px' : '150px',
-                                                margin: '20px auto',
-                                                borderRadius: '50%'
-                                            }}
-                                            image={author.image}
-                                            alt={author.name}
-                                        />
-                                        <CardContent>
-                                            <Typography gutterBottom variant="h6" component="h2">
-                                                {author.name}
-                                            </Typography>
-                                            <Typography variant="body2" color="textSecondary" component="p">
-                                                {author.email}
-                                            </Typography>
-                                            <Box display="flex" justifyContent="center" marginTop={1}>
-                                                <Button
-                                                    size="small"
-                                                    color="primary"
-                                                    href={author.githubLink}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                >
-                                                    GitHub
-                                                </Button>
-                                            </Box>
-                                        </CardContent>
-                                    </CardActionArea>
-                                </Card>
-                            </Grid>
+                            <div key={index} className="glass-card team-card">
+                                <div className="avatar-wrapper">
+                                    <img src={author.image} alt={author.name} className="avatar-img" />
+                                </div>
+                                <h3 className="member-name">{author.name}</h3>
+                                <a href={`mailto:${author.email}`} className="member-email">
+                                    <Icons.Mail />
+                                    {author.email}
+                                </a>
+                                <a
+                                    href={author.githubLink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="github-btn"
+                                >
+                                    <Icons.Github />
+                                    GitHub
+                                </a>
+                            </div>
                         ))}
-                    </Grid>
-                    <Box style={{ marginTop: '2rem', textAlign: 'center' }}>
-                        <Link to="/" style={{ textDecoration: 'none' }}>
-                            <Button variant="contained" color="primary">
-                                Go to Home Page
-                            </Button>
-                        </Link>
-                    </Box>
-                </Box>
-            </Box>
+                    </div>
+                </div>
+
+                {/* Footer CTA */}
+                <div className="about-footer">
+                    <Link to="/" style={{ textDecoration: 'none' }}>
+                        <button className="home-btn">
+                            <Icons.Home />
+                            Go to Home Page
+                        </button>
+                    </Link>
+                </div>
+
+            </div>
         </div>
     );
 
-    // Return with or without ProtectedLayout based on authentication
     return token ? <ProtectedLayout>{content}</ProtectedLayout> : content;
 }
