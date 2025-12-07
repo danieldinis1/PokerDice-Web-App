@@ -2,6 +2,7 @@ import React from "react";
 import {lobbiesService} from "../../../services/lobbiesService.ts";
 import {useNavigate} from "react-router";
 import {ProtectedLayout} from "../../layout/ProtectedLayout.tsx";
+import '../../../styles/LobbyPage.css';
 
 type State = {
     description: string;

@@ -12,6 +12,7 @@ import { UserProfile } from "./components/profile/UserProfile";
 import { PlayPage } from "./components/play/PlayPage";
 import {CreateLobbyPage} from "./components/play/lobby/CreateLobbyPage.tsx";
 import {LobbyDetailsPage} from "./components/play/lobby/LobbyDetailsPage.tsx";
+import {GamePage} from "./components/match/MatchPage.tsx";
 
 
 const router = createBrowserRouter([
@@ -69,6 +70,14 @@ const router = createBrowserRouter([
       <ProtectedRoute>
         <LobbyDetailsPage />
       </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/game/:lobbyId",
+    element: (
+        <ProtectedRoute>
+         <GamePage/>
+        </ProtectedRoute>
     ),
   },
   {
