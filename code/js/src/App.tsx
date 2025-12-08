@@ -73,7 +73,7 @@ const router = createBrowserRouter([
     ),
   },
   {
-    path: "/game/:lobbyId",
+    path: "/game/:lobbyId/rounds/:roundId",
     element: (
         <ProtectedRoute>
          <GamePage/>
