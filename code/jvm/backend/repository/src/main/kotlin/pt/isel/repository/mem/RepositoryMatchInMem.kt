@@ -1,5 +1,6 @@
 package pt.isel.repository.mem
 
+import pt.isel.domain.PlayerInfoModel
 import pt.isel.domain.User
 import pt.isel.domain.game.Match
 import pt.isel.domain.game.Player
@@ -69,6 +70,10 @@ class RepositoryMatchInMem(private val userRepo: RepositoryUser) : RepositoryMat
         return matches.values.count { match ->
             match.players.any { player -> player.player.id == playerId }
         }
+    }
+
+    override fun getPlayersInMatchInfo(matchId: Int): List<PlayerInfoModel> {
+        return emptyList()
     }
 
     override fun findById(id: Int): Match? = matches[id]

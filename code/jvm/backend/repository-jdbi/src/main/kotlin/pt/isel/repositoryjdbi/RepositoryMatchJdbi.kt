@@ -2,6 +2,7 @@ package pt.isel.repositoryjdbi
 
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
+import pt.isel.domain.PlayerInfoModel
 import pt.isel.domain.game.Match
 import pt.isel.repository.RepositoryMatch
 
@@ -112,5 +113,21 @@ class RepositoryMatchJdbi(private val handle: Handle) : RepositoryMatch {
             .bind("playerId", playerId)
             .mapTo<Int>()
             .one()
+    }
+
+    override fun getPlayersInMatchInfo(matchId: Int): List<PlayerInfoModel> {
+        return handle.createQuery(
+            """
+            SELECT mp.playerId , u.username, h.id as handId, h.handType,h.hand_rank
+            FROM dbo.MATCH_PLAYERS mp
+            JOIN dbo.USERS u ON mp.playerId = u.id
+            LEFT JOIN dbo.HANDS h ON mp.matchId = h.matchId AND mp.playerId = h.playerId
+            WHERE mp.matchId = :matchId
+            ORDER BY mp.playerId
+            """,
+        )
+            .bind("matchId", matchId)
+            .mapTo(PlayerInfoModel::class.java)
+            .list()
     }
 }

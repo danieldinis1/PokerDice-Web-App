@@ -1,5 +1,6 @@
 package pt.isel.repository
 
+import pt.isel.domain.PlayerInfoModel
 import pt.isel.domain.game.Match
 
 interface RepositoryMatch : Repository<Match> {
@@ -22,4 +23,6 @@ interface RepositoryMatch : Repository<Match> {
     )
 
     fun countMatchesByPlayerId(playerId: Int): Int
+
+    fun getPlayersInMatchInfo(matchId: Int): List<PlayerInfoModel>
 }
