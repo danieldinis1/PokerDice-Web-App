@@ -55,6 +55,7 @@ sealed interface Event {
         val lobbyId: Int,
         val maxRounds: Int,
         val players: List<Int>,
+        val startPlayerId: Int,
         val timestamp: Instant,
     ) : Event
 
@@ -68,7 +69,16 @@ sealed interface Event {
     data class RoundStarted(
         val matchId: Int,
         val roundNumber: Int,
+        val startPlayerId: Int,
         val currentPlayers: List<Int>,
+        val timestamp: Instant,
+    ) : Event
+
+
+    data class ChangeTurnPlayer(
+        val matchId: Int,
+        val roundNumber: Int,
+        val nextPlayerId: Int,
         val timestamp: Instant,
     ) : Event
 
@@ -95,6 +105,7 @@ sealed interface Event {
     data class UpdatePlayerBalance(
         val matchId: Int,
         val playerId: Int,
+        val oldBalance: Int,
         val newBalance: Int,
         val timestamp: Instant,
     ) : Event

@@ -42,19 +42,20 @@ class MatchService(
             val matchPlayerIds = actualPlayers.map { it.id }
             val playerUsernames = actualPlayers.map { it.username }
 
-            eventManager.notifyMatchStarted(matchId, lobbyId, maxRounds, matchPlayerIds)
+            val randomPlayer = actualPlayers.random()
+
+            eventManager.notifyMatchStarted(matchId, lobbyId, maxRounds, matchPlayerIds, randomPlayer.id)
 
             (trx.repoRounds as? pt.isel.repository.mem.RepositoryRoundInMem)
                 ?.initializeMatchPlayers(matchId, playerUsernames)
 
             actualPlayers.forEach { user ->
                 trx.repoMatches.addPlayerToMatch(matchId, user.id)
+                val oldBalance = user.balance
                 trx.repoUsers.deductBalanceAndIncrementBets(user.id, 1)
 
-                eventManager.notifyUpdatePlayerBalance(matchId, user.id, user.balance - 1, matchPlayerIds)
+                eventManager.notifyUpdatePlayerBalance(matchId, user.id, oldBalance, oldBalance - 1, matchPlayerIds)
             }
-
-            val randomPlayer = actualPlayers.random()
 
             trx.repoRounds.createRound(
                 matchId = matchId,
@@ -67,7 +68,8 @@ class MatchService(
             eventManager.notifyRoundStarted(
                 matchId = matchId,
                 roundNumber = 1,
-                currentPlayerIds = listOf(randomPlayer.id),
+                startPlayerId = randomPlayer.id,
+                currentPlayerIds = matchPlayerIds,
                 matchPlayerIds = matchPlayerIds,
             )
 
