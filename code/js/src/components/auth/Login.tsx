@@ -1,9 +1,9 @@
 import React, { useReducer } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router-dom";
 import { userService } from "../../services/userService";
 import { ApiError } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
-import "../../styles/App.css";
+import "../../styles/Auth.css";
 
 // State type
 type State = {
@@ -100,59 +100,69 @@ export function Login() {
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <h2>Login</h2>
-        <form onSubmit={handleSubmit}>
-          <div className="login-form-group">
-            <label className="login-form-label">
-              Username:
-              <input
-                type="text"
-                name="username"
-                value={state.username}
-                onChange={(e) =>
-                  dispatch({ 
-                    type: "input-change", 
-                    username: e.target.value,
-                    password: state.password
-                  })
-                }
-                required
-                autoComplete="username"
-                className="login-form-input"
-              />
-            </label>
+    <div className="auth-wrapper">
+      {/* Animated background blobs */}
+      <div className="auth-bg-blob auth-blob-amber"></div>
+      <div className="auth-bg-blob auth-blob-purple"></div>
+      <div className="auth-bg-blob auth-blob-cyan"></div>
+
+      <div className="auth-card">
+        <h2>Welcome</h2>
+        <p>Sign in to play</p>
+        
+        {state.error && <div className="auth-error">{state.error}</div>}
+        
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="auth-form-group">
+            <label>Username</label>
+            <input
+              type="text"
+              name="username"
+              placeholder="Enter your username"
+              value={state.username}
+              onChange={(e) =>
+                dispatch({ 
+                  type: "input-change", 
+                  username: e.target.value,
+                  password: state.password
+                })
+              }
+              required
+              autoComplete="username"
+            />
           </div>
-          <div className="login-form-group">
-            <label className="login-form-label">
-              Password:
-              <input
-                type="password"
-                name="password"
-                value={state.password}
-                onChange={(e) =>
-                  dispatch({ 
-                    type: "input-change",
-                    username: state.username,
-                    password: e.target.value
-                  })
-                }
-                required
-                autoComplete="current-password"
-                className="login-form-input"
-              />
-            </label>
+          
+          <div className="auth-form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              value={state.password}
+              onChange={(e) =>
+                dispatch({ 
+                  type: "input-change",
+                  username: state.username,
+                  password: e.target.value
+                })
+              }
+              required
+              autoComplete="current-password"
+            />
           </div>
-          {state.error && <div className="login-error">{state.error}</div>}
+          
           <button
             type="submit"
             disabled={state.stage === "posting"}
-            className="login-submit-btn"
+            className="auth-submit-btn"
           >
-            {state.stage === "posting" ? "Logging in..." : "Login"}
+            {state.stage === "posting" ? "Signing in..." : "Sign In"}
           </button>
         </form>
+        
+        <div className="auth-footer">
+          Don't have an account? <Link to="/register">Sign up</Link>
+        </div>
       </div>
     </div>
   );

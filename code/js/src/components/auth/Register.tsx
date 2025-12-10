@@ -1,8 +1,8 @@
 import React, { useReducer } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router-dom";
 import { userService } from "../../services/userService";
 import { ApiError } from "../../services/api";
-import "../../styles/App.css";
+import "../../styles/Auth.css";
 
 // State type
 type State = {
@@ -93,75 +93,84 @@ export function Register() {
   };
 
   return (
-    <div className="register-container">
-      <div className="register-card">
-        <h2>Register</h2>
-        <form onSubmit={handleSubmit}>
-          <div className="register-form-group">
-            <label className="register-form-label">
-              Name:
-              <input
-                type="text"
-                value={state.name}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    name: e.target.value,
-                    password: state.password,
-                    inviteCode: state.inviteCode,
-                  })
-                }
-                required
-                className="register-form-input"
-              />
-            </label>
+    <div className="auth-wrapper">
+      {/* Animated background blobs */}
+      <div className="auth-bg-blob auth-blob-amber"></div>
+      <div className="auth-bg-blob auth-blob-purple"></div>
+      <div className="auth-bg-blob auth-blob-cyan"></div>
+
+      <div className="auth-card">
+        <h2>Create Account</h2>
+        <p>Sign up to start playing</p>
+        
+        {state.error && <div className="auth-error">{state.error}</div>}
+        
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="auth-form-group">
+            <label>Username</label>
+            <input
+              type="text"
+              placeholder="Choose a username"
+              value={state.name}
+              onChange={(e) =>
+                dispatch({
+                  type: "input-change",
+                  name: e.target.value,
+                  password: state.password,
+                  inviteCode: state.inviteCode,
+                })
+              }
+              required
+            />
           </div>
-          <div className="register-form-group">
-            <label className="register-form-label">
-              Password:
-              <input
-                type="password"
-                value={state.password}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    name: state.name,
-                    password: e.target.value,
-                    inviteCode: state.inviteCode,
-                  })
-                }
-                required
-                className="register-form-input"
-              />
-            </label>
+          
+          <div className="auth-form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              placeholder="Create a strong password"
+              value={state.password}
+              onChange={(e) =>
+                dispatch({
+                  type: "input-change",
+                  name: state.name,
+                  password: e.target.value,
+                  inviteCode: state.inviteCode,
+                })
+              }
+              required
+            />
           </div>
-          <div className="register-form-group">
-            <label className="register-form-label">
-              Invite Code :
-              <input
-                type="text"
-                value={state.inviteCode}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    name: state.name,
-                    password: state.password,
-                    inviteCode: e.target.value,
-                  })
-                }
-                className="register-form-input"
-              />
-            </label>
+          
+          <div className="auth-form-group">
+            <label>Invite Code</label>
+            <input
+              type="text"
+              placeholder="Enter invite code "
+              value={state.inviteCode}
+              onChange={(e) =>
+                dispatch({
+                  type: "input-change",
+                  name: state.name,
+                  password: state.password,
+                  inviteCode: e.target.value,
+                })
+              }
+            />
           </div>
-          {state.error && <div className="register-error">{state.error}</div>}
+          
           <button
             type="submit"
             disabled={state.stage === "posting"}
-            className="register-submit-btn"
+            className="auth-submit-btn"
           >
-            {state.stage === "posting" ? "Registering..." : "Register"}
+            {state.stage === "posting" ? "Creating account..." : "Sign Up"}
           </button>
         </form>
+        
+        <div className="auth-footer">
+          Already have an account? <Link to="/login">Sign in</Link>
+        </div>
       </div>
     </div>
   );

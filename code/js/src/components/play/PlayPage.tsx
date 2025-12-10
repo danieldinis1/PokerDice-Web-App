@@ -6,6 +6,8 @@ import { ApiError } from '../../services/api';
 import { ProtectedLayout } from '../layout/ProtectedLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useEventListener } from '../../hooks/useEventListener';
+import '../../styles/LobbyPage.css';
+import dawhorizontallogo from '../../assets/dawhorizontallogo.png';
 
 export function PlayPage() {
     const [lobbies, setLobbies] = useState<Lobby[]>([]);
@@ -96,119 +98,159 @@ export function PlayPage() {
     if (loading) {
         return (
             <ProtectedLayout>
-                <div style={{ padding: '2rem', textAlign: 'center' }}>Loading lobbies...</div>
+                <div className="status-message">Loading lobbies...</div>
             </ProtectedLayout>
         );
     }
 
     return (
         <ProtectedLayout>
-            <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-                    <h1 style={{ margin: 0 }}>Game Lobbies</h1>
-                </div>
+            <div className="lobby-details-container">
+                <div className="lobby-details-card">
+                    <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+                        <img src={dawhorizontallogo} alt="DAW Logo" style={{ maxWidth: '300px', height: 'auto' }} />
+                    </div>
 
-            {error && (
-                <div style={{ padding: '1rem', backgroundColor: '#ffebee', color: '#c62828', borderRadius: '4px', marginBottom: '1rem' }}>
-                    {error}
-                </div>
-            )}
+                    <div className="lobby-header">
+                        <h1>Available Lobbies</h1>
+                        <p>Join a lobby to start playing or create your own</p>
+                    </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
-                {lobbies.length === 0 ? (
-                    <p style={{ gridColumn: '1 / -1', textAlign: 'center', color: '#666' }}>No lobbies available.</p>
-                ) : (
-                    lobbies.map((lobby) => (
-                        <div
-                            key={lobby.id}
-                            style={{
-                                padding: '1.5rem',
-                                border: '1px solid #ddd',
-                                borderRadius: '8px',
-                                backgroundColor: 'white',
-                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                    {error && (
+                        <div className="error-message">{error}</div>
+                    )}
+
+                    {/* Lobbies Grid */}
+                    <div style={{ 
+                        display: 'grid', 
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', 
+                        gap: '1.5rem',
+                        marginBottom: '2rem'
+                    }}>
+                        {lobbies.length === 0 ? (
+                            <div style={{ 
+                                gridColumn: '1 / -1', 
+                                textAlign: 'center', 
+                                padding: '3rem',
+                                color: 'var(--text-medium)'
+                            }}>
+                                <p style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>No lobbies available</p>
+                                <p style={{ fontSize: '0.9rem' }}>Be the first to create one!</p>
+                            </div>
+                        ) : (
+                            lobbies.map((lobby) => (
+                                <div
+                                    key={lobby.id}
+                                    style={{
+                                        background: 'white',
+                                        padding: '1.5rem',
+                                        borderRadius: 'var(--radius)',
+                                        border: '1px solid var(--border-light)',
+                                        boxShadow: 'var(--shadow)',
+                                        transition: 'transform 0.2s, box-shadow 0.2s',
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(-4px)';
+                                        e.currentTarget.style.boxShadow = '0 8px 16px rgba(0, 0, 0, 0.15)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(0)';
+                                        e.currentTarget.style.boxShadow = 'var(--shadow)';
+                                    }}
+                                >
+                                    <h3 style={{ 
+                                        margin: '0 0 0.5rem 0',
+                                        color: 'var(--text-dark)',
+                                        fontSize: '1.3rem'
+                                    }}>
+                                        {lobby.name}
+                                    </h3>
+                                    <p style={{ 
+                                        margin: '0 0 1rem 0', 
+                                        color: 'var(--text-medium)', 
+                                        fontSize: '0.9rem',
+                                        minHeight: '2.5rem'
+                                    }}>
+                                        {lobby.description}
+                                    </p>
+                                    
+                                    {/* Stats */}
+                                    <div style={{ 
+                                        display: 'flex', 
+                                        gap: '1rem', 
+                                        marginBottom: '1rem',
+                                        fontSize: '0.85rem',
+                                        color: 'var(--text-medium)'
+                                    }}>
+                                        <div>
+                                            <strong>Rounds:</strong> {lobby.numberRounds}
+                                        </div>
+                                        <div>
+                                            <strong>Players:</strong> {lobby.numberOfPlayers}/{lobby.maxPlayers}
+                                        </div>
+                                    </div>
+
+                                    {/* Status Badge */}
+                                    <div style={{
+                                        display: 'inline-block',
+                                        padding: '0.4rem 0.8rem',
+                                        borderRadius: '20px',
+                                        fontSize: '0.85rem',
+                                        fontWeight: 'bold',
+                                        backgroundColor: lobby.isStarted ? '#fff3e0' : '#e8f5e9',
+                                        color: lobby.isStarted ? '#e65100' : '#2e7d32',
+                                        marginBottom: '1rem'
+                                    }}>
+                                        {lobby.isStarted ? '🎮 In Progress' : '⏳ Waiting'}
+                                    </div>
+
+                                    {/* Action Button */}
+                                    {!lobby.isStarted && lobby.numberOfPlayers < lobby.maxPlayers ? (
+                                        <button
+                                            onClick={() => handleJoinLobby(lobby.id)}
+                                            className="create-lobby-btn"
+                                            style={{ 
+                                                width: '100%',
+                                                marginTop: '0.5rem',
+                                                background: 'linear-gradient(135deg, var(--primary-color), var(--secondary-color))'
+                                            }}
+                                        >
+                                            Join Lobby
+                                        </button>
+                                    ) : !lobby.isStarted && lobby.numberOfPlayers >= lobby.maxPlayers ? (
+                                        <div style={{
+                                            width: '100%',
+                                            padding: '0.75rem',
+                                            backgroundColor: '#ffecb3',
+                                            color: '#f57c00',
+                                            borderRadius: 'var(--radius)',
+                                            textAlign: 'center',
+                                            fontWeight: '600',
+                                            fontSize: '0.9rem'
+                                        }}>
+                                            🔒 Lobby Full
+                                        </div>
+                                    ) : null}
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    {/* Create Lobby Button */}
+                    <div style={{ textAlign: 'center' }}>
+                        <button
+                            onClick={() => navigate('/create-lobby')}
+                            className="create-lobby-btn"
+                            style={{ 
+                                padding: '1rem 2.5rem',
+                                fontSize: '1.1rem',
+                                background: 'linear-gradient(135deg, var(--primary-color), var(--secondary-color))'
                             }}
                         >
-                            <h3 style={{ margin: '0 0 0.5rem 0' }}>{lobby.name}</h3>
-                            <p style={{ margin: '0 0 1rem 0', color: '#666', fontSize: '0.9rem' }}>
-                                {lobby.description}
-                            </p>
-                            <div style={{ marginBottom: '0.5rem', color: '#666' }}>
-                                <strong>Rounds:</strong> {lobby.numberRounds}
-                            </div>
-                            <div style={{ marginBottom: '0.5rem', color: '#666' }}>
-                                <strong>Players:</strong> {lobby.numberOfPlayers} / {lobby.maxPlayers}
-                            </div>
-                            <div style={{ marginBottom: '0.5rem', color: '#666' }}>
-                                <strong>Status:</strong>{' '}
-                                <span style={{
-                                    color: lobby.isStarted ? '#ff9800' : '#4caf50',
-                                    fontWeight: 'bold'
-                                }}>
-                  {lobby.isStarted ? 'In Progress' : 'Waiting'}
-                </span>
-                            </div>
-                            
-                            {/* Join button - only show if not started and not full */}
-                            {!lobby.isStarted && lobby.numberOfPlayers < lobby.maxPlayers && (
-                                <button
-                                    onClick={() => handleJoinLobby(lobby.id)}
-                                    style={{
-                                        width: '100%',
-                                        marginTop: '1rem',
-                                        padding: '10px',
-                                        backgroundColor: '#4caf50',
-                                        color: 'white',
-                                        border: 'none',
-                                        borderRadius: '4px',
-                                        cursor: 'pointer',
-                                        fontSize: '0.95rem',
-                                        fontWeight: 'bold',
-                                        transition: 'background-color 0.2s',
-                                    }}
-                                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#45a049'}
-                                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#4caf50'}
-                                >
-                                    Join Lobby
-                                </button>
-                            )}
-                            
-                            {/* Show "Full" message if lobby is full */}
-                            {!lobby.isStarted && lobby.numberOfPlayers >= lobby.maxPlayers && (
-                                <div style={{
-                                    marginTop: '1rem',
-                                    padding: '10px',
-                                    backgroundColor: '#ff9800',
-                                    color: 'white',
-                                    borderRadius: '4px',
-                                    textAlign: 'center',
-                                    fontWeight: 'bold',
-                                    fontSize: '0.95rem'
-                                }}>
-                                    Lobby Full
-                                </div>
-                            )}
-                            
-                        </div>
-                    ))
-                )}
-            </div>
-
-            <button
-                onClick={() => navigate('/create-lobby')}
-                style={{
-                    marginTop: '2rem',
-                    padding: '10px 20px',
-                    backgroundColor: '#1976d2',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontSize: '1rem',
-                }}
-            >
-                Create Lobby
-            </button>
+                            ➕ Create New Lobby
+                        </button>
+                    </div>
+                </div>
             </div>
         </ProtectedLayout>
     );
