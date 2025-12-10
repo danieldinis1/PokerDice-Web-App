@@ -32,7 +32,7 @@ export function LobbyDetailsPage() {
       }, 1000);
       return () => clearTimeout(timerId);
     } else {
-      navigate(`/game/${lobbyId}/1`);
+      navigate(`/game/${lobbyId}`);
     }
   }, [countdown, lobbyId, navigate]);
 

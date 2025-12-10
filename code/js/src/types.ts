@@ -74,18 +74,18 @@ export interface LobbyDetailsOutputModel {
 }
 
 export interface MatchDetailsOutput{
+  currentRound: number
   id: number,
   lobbyId: number,
-  roundId: number ,
   maxRounds: number,
   winnerId: number
 }
 
-export interface Player{
+export interface PlayerInfo{
   id: number, 
-  lobbyId : number,
-  isReady : boolean,
-  hand : Hand,
+  name: string,
+  hand: string,
+  handRank: string
 }
 
 export interface CreateMatchInput{
@@ -93,17 +93,13 @@ export interface CreateMatchInput{
   maxRounds: number,
 }
 
-export interface Hand{
-  dices : Dice[]
-  rank: string
-}
 export interface GameHand{
-  id : number
-  matchId : number
-  roundNumber: number
-  playerId: number
-  handType: string
-  handRank: number
+  id : number,
+  matchId : number,
+  roundNumber: number,
+  playerId: number,
+  handType: string,
+  handRank: number,
   rollsRemaining: number
 }
 
@@ -111,7 +107,10 @@ export interface HoldInputModel{
   values: number[]
 }
 
-export interface Dice{
-  symbol: string
-  value: number
+export interface PlayerTurn{
+  currentPlayer: string,
+  nextPlayer: string,
+  allPlayers: string[],
+  isFinished: boolean
 }
+

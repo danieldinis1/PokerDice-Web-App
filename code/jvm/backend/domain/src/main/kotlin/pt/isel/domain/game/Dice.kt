@@ -1,7 +1,6 @@
 package pt.isel.domain.game
 
 enum class Dice(val symbol: String, val value: Int) {
-    EMPTY("-", 0),
     NINE("9", 1),
     TEN("10", 2),
     JACK("J", 3),

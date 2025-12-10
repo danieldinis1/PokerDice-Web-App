@@ -83,9 +83,9 @@ class MatchService(
         return trxManager.run { trx -> trx.repoMatches.findById(id) }
     }
 
-    fun getPlayersInMatchInfo(matchId: Int): List<PlayerInfoModel> {
+    fun getPlayersInMatchInfo(matchId: Int,roundId:Int): List<PlayerInfoModel> {
         return trxManager.run { trx ->
-            trx.repoMatches.getPlayersInMatchInfo(matchId)
+            trx.repoMatches.getPlayersInMatchInfo(matchId,roundId)
         }
     }
 }

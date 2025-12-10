@@ -1,5 +1,5 @@
 import { fetchApi, getAuthHeaders } from "./api";
-import { MatchDetailsOutput, CreateMatchInput,HoldInputModel,GameHand } from "../types";
+import { MatchDetailsOutput, CreateMatchInput,GameHand,HoldInputModel,PlayerInfo, PlayerTurn } from "../types";
 
 export const matchesService = {
   /**
@@ -56,11 +56,22 @@ async skipTurn(id:number,roundId: number):Promise<string>{
    * Get round turn
    * GET /api/matches/{id}/rounds/{id}/turn
    */
-async getTurn(id:number):Promise<string>{
-    return fetchApi<string>(`/matches/${id}/rounds/${1}/turn`,{
+async getTurn(id:number,roundId:number):Promise<PlayerTurn>{
+    return fetchApi<PlayerTurn>(`/matches/${id}/rounds/${roundId}/turn`,{
+        method: "GET",
+        headers: getAuthHeaders()
+    })
+},
+  /**
+   * Get round turn
+   * GET /api/matches/{id}/players
+   */
+async getPlayerInfo(id: number,roundId:number):Promise<PlayerInfo[]>{
+    return fetchApi<PlayerInfo[]>(`/matches/${id}/rounds/${roundId}/players`,{
         method: "GET",
         headers: getAuthHeaders()
     })
 }
+
 
 };

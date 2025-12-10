@@ -271,10 +271,12 @@ class MatchController(
     @GetMapping(Uris.Matches.GET_PLAYERS)
     fun getPlayersInMatchInfo(
         @PathVariable matchId: String,
+        @PathVariable roundId: String,
     ): ResponseEntity<*> {
         return try {
             val matchIdInt = matchId.toInt()
-            val playersInfo = matchService.getPlayersInMatchInfo(matchIdInt)
+            val roundIdInt = roundId.toInt()
+            val playersInfo = matchService.getPlayersInMatchInfo(matchIdInt,roundIdInt)
             ResponseEntity
                 .status(HttpStatus.OK)
                 .body(playersInfo)
