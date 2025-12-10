@@ -11,13 +11,19 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
+data class MatchListenerInfo(
+    val eventEmitter: EventEmitter,
+    val userId: Int,
+    val matchId: Int,
+)
+
 @Named
 class MatchEventManager {
     companion object {
         private val logger = LoggerFactory.getLogger(MatchEventManager::class.java)
     }
 
-    private val listeners = mutableListOf<ListenerInfo>()
+    private val listeners = mutableListOf<MatchListenerInfo>()
     private val lock = ReentrantLock()
 
     private val scheduler: ScheduledExecutorService =
@@ -33,9 +39,10 @@ class MatchEventManager {
     fun addEventEmitter(
         listener: EventEmitter,
         userId: Int,
+        matchId: Int,
     ) = lock.withLock {
-        logger.info("adding listener for user $userId")
-        listeners.add(ListenerInfo(listener, userId))
+        logger.info("adding listener for user $userId on match $matchId")
+        listeners.add(MatchListenerInfo(listener, userId, matchId))
         listener.onCompletion {
             removeListener(listener)
         }
@@ -201,13 +208,27 @@ class MatchEventManager {
         event: Event,
         matchPlayerIds: List<Int>,
     ) {
-        logger.info("Sending event to match players: $matchPlayerIds")
+        val matchId = when (event) {
+            is Event.MatchStarted -> event.matchId
+            is Event.MatchEnded -> event.matchId
+            is Event.RoundStarted -> event.matchId
+            is Event.RoundEnded -> event.matchId
+            is Event.DiceRolled -> event.matchId
+            is Event.TurnSkipped -> event.matchId
+            is Event.PlaceBet -> event.matchId
+            is Event.UpdatePlayerBalance -> event.matchId
+            is Event.ChangeTurnPlayer -> event.matchId
+            is Event.PlayerLeave -> event.matchId
+            else -> null
+        }
+        
+        logger.info("Sending event to match $matchId players: $matchPlayerIds")
         matchPlayerIds.forEach { userId ->
-            listeners.find { it.userId == userId }?.eventEmitter?.let { emitter ->
+            listeners.find { it.userId == userId && it.matchId == matchId }?.eventEmitter?.let { emitter ->
                 try {
                     emitter.emit(event)
                 } catch (ex: Exception) {
-                    logger.error("Exception while sending event to user $userId - ${ex.message}")
+                    logger.error("Exception while sending event to user $userId in match $matchId - ${ex.message}")
                 }
             }
         }

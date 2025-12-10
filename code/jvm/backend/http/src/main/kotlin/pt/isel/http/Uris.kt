@@ -56,11 +56,13 @@ object Uris {
         const val GET_HANDS = "$PREFIX/matches/{matchId}/rounds/{roundNumber}/hands"
         const val SKIP_TURN = "$PREFIX/matches/{matchId}/rounds/{roundNumber}/skip"
         const val GET_TURN = "$PREFIX/matches/{matchId}/rounds/{roundNumber}/turn"
-        const val LISTEN = "$PREFIX/matches/listen"
+        const val LISTEN = "$PREFIX/matches/{matchId}/listen"
 
         fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
 
         fun create(): URI = URI(CREATE)
+
+        fun listen(matchId: Int): URI = UriTemplate(LISTEN).expand(matchId)
     }
 
     object Invites {

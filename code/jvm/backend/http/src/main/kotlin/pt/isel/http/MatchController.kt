@@ -31,13 +31,27 @@ class MatchController(
     private val matchEventManager: MatchEventManager,
 ) {
     @GetMapping(Uris.Matches.LISTEN, produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
-    fun listen(user: AuthUser): SseEmitter {
-        val sseEmitter = SseEmitter(Long.MAX_VALUE)
-        val eventEmitter = SseEmitterBasedEventEmitter(sseEmitter)
+    fun listen(
+        @PathVariable matchId: String,
+        user: AuthUser,
+    ): SseEmitter {
+        return try {
+            val matchIdInt = matchId.toInt()
+            
+            val match = matchService.getMatchById(matchIdInt)
+            if (match == null) {
+                throw IllegalArgumentException("Match not found")
+            }
+            
+            val sseEmitter = SseEmitter(Long.MAX_VALUE)
+            val eventEmitter = SseEmitterBasedEventEmitter(sseEmitter)
 
-        matchEventManager.addEventEmitter(eventEmitter, user.user.id)
+            matchEventManager.addEventEmitter(eventEmitter, user.user.id, matchIdInt)
 
-        return sseEmitter
+            sseEmitter
+        } catch (e: NumberFormatException) {
+            throw IllegalArgumentException("Invalid match ID")
+        }
     }
 
     @PostMapping(Uris.Matches.CREATE)
