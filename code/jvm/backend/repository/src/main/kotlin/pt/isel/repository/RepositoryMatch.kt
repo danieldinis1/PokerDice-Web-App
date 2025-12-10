@@ -24,5 +24,5 @@ interface RepositoryMatch : Repository<Match> {
 
     fun countMatchesByPlayerId(playerId: Int): Int
 
-    fun getPlayersInMatchInfo(matchId: Int): List<PlayerInfoModel>
+    fun getPlayersInMatchInfo(matchId: Int,roundId:Int): List<PlayerInfoModel>
 }
