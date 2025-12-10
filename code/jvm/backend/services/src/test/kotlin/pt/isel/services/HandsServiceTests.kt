@@ -6,19 +6,21 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.mock
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 import pt.isel.domain.PasswordValidationInformation
 import pt.isel.domain.User
 import pt.isel.repository.mem.RepositoryGameHandInMem
+import pt.isel.repository.mem.RepositoryInviteInMem
 import pt.isel.repository.mem.RepositoryLobbyInMem
 import pt.isel.repository.mem.RepositoryMatchInMem
 import pt.isel.repository.mem.RepositoryRoundInMem
 import pt.isel.repository.mem.RepositoryUserInMem
+import pt.isel.repository.mem.TransactionManagerInMem
 
 @SpringJUnitConfig(TestConfig::class)
 class HandsServiceTests {
-    @Autowired
     private lateinit var handsService: HandsService
 
     @Autowired
@@ -39,10 +41,16 @@ class HandsServiceTests {
     @Autowired
     private lateinit var repoGameHands: RepositoryGameHandInMem
 
+    @Autowired
+    private lateinit var repoInvites: RepositoryInviteInMem
+
     private val player1Id = 1
     private val player2Id = 2
     private val player3Id = 3
     private val nonExistentPlayerId = 999
+
+    // Mock Event Manager
+    private val eventManager = mock(MatchEventManager::class.java)
 
     private fun createTestUser(
         id: Int,
@@ -97,10 +105,23 @@ class HandsServiceTests {
         repoMatches.clear()
         repoRounds.clear()
         repoGameHands.clear()
+        repoInvites.clear()
 
         createTestUser(player1Id, "player1", 100)
         createTestUser(player2Id, "player2", 100)
         createTestUser(player3Id, "player3", 100)
+
+        val trxManager =
+            TransactionManagerInMem(
+                repoUsers,
+                repoLobbies,
+                repoMatches,
+                repoInvites,
+                repoRounds,
+                repoGameHands,
+            )
+
+        handsService = HandsService(trxManager, eventManager)
     }
 
     @Test
@@ -442,6 +463,7 @@ class HandsServiceTests {
             handsService.rollDiceForPlayer(matchId, roundNumber, currentPlayer.id, emptyList())
             handsService.rollDiceForPlayer(matchId, roundNumber, currentPlayer.id, emptyList())
 
+            // Just reading to refresh persistence view if needed (though using in-mem)
             val updatedRound = repoRounds.findByMatchIdAndRoundNumber(matchId, roundNumber)
         }
 

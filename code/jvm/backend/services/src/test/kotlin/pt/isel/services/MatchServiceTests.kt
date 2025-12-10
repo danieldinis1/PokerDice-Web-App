@@ -1,23 +1,26 @@
 package pt.isel.services
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertNotNull
-import org.junit.jupiter.api.assertNull
+import org.mockito.Mockito.mock
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 import pt.isel.domain.PasswordValidationInformation
 import pt.isel.domain.User
+import pt.isel.repository.mem.RepositoryGameHandInMem
+import pt.isel.repository.mem.RepositoryInviteInMem
 import pt.isel.repository.mem.RepositoryLobbyInMem
 import pt.isel.repository.mem.RepositoryMatchInMem
 import pt.isel.repository.mem.RepositoryRoundInMem
 import pt.isel.repository.mem.RepositoryUserInMem
+import pt.isel.repository.mem.TransactionManagerInMem
 
 @SpringJUnitConfig(TestConfig::class)
 class MatchServiceTests {
-    @Autowired
     private lateinit var matchService: MatchService
 
     @Autowired
@@ -35,10 +38,19 @@ class MatchServiceTests {
     @Autowired
     private lateinit var repoRounds: RepositoryRoundInMem
 
+    @Autowired
+    private lateinit var repoGameHands: RepositoryGameHandInMem
+
+    @Autowired
+    private lateinit var repoInvites: RepositoryInviteInMem
+
     private val hostId = 1
     private val player2Id = 2
     private val player3Id = 3
     private val playerPoorId = 4
+
+    // Mock Event Manager
+    private val eventManager = mock(MatchEventManager::class.java)
 
     private fun createTestUser(
         id: Int,
@@ -63,11 +75,24 @@ class MatchServiceTests {
         repoLobbies.clear()
         repoMatches.clear()
         repoRounds.clear()
+        repoInvites.clear()
 
         createTestUser(hostId, "hostUser", 100)
         createTestUser(player2Id, "playerTwo", 100)
         createTestUser(player3Id, "playerThree", 100)
         createTestUser(playerPoorId, "poorUser", 0)
+
+        val trxManager =
+            TransactionManagerInMem(
+                repoUsers,
+                repoLobbies,
+                repoMatches,
+                repoInvites,
+                repoRounds,
+                repoGameHands,
+            )
+
+        matchService = MatchService(trxManager, eventManager)
     }
 
     @Test
@@ -88,13 +113,13 @@ class MatchServiceTests {
 
         val foundMatch = repoMatches.findById(createdMatch.id)
         assertNotNull(foundMatch)
-        assertEquals(lobby.id, foundMatch.lobbyId)
-        assertEquals(maxPlayers, foundMatch.players.size)
-        assertEquals(1, foundMatch.currentRound)
+        assertEquals(lobby.id, foundMatch?.lobbyId)
+        assertEquals(maxPlayers, foundMatch?.players?.size)
+        assertEquals(1, foundMatch?.currentRound)
 
         val round = repoRounds.findByMatchIdAndRoundNumber(createdMatch.id, 1)
         assertNotNull(round)
-        assertEquals(maxPlayers, round.totalTurns)
+        assertEquals(maxPlayers, round?.totalTurns)
     }
 
     @Test

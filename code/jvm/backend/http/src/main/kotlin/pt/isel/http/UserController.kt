@@ -82,7 +82,7 @@ class UserController(
                 val cookie =
                     Cookie(TOKEN_COOKIE_NAME, res.value.tokenValue).apply {
                         isHttpOnly = true
-                        secure = false 
+                        secure = false
                         path = COOKIE_PATH
                         maxAge = COOKIE_MAX_AGE
                     }
@@ -114,7 +114,7 @@ class UserController(
                 isHttpOnly = true
                 secure = false
                 path = COOKIE_PATH
-                maxAge = 0 
+                maxAge = 0
             }
         response.addCookie(cookie)
     }
