@@ -28,6 +28,7 @@ dependencies {
     testImplementation("org.springframework:spring-test:6.2.11")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.mockito:mockito-core:5.11.0")
 }
 
 tasks.test {

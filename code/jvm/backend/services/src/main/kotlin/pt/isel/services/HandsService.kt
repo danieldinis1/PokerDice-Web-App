@@ -25,7 +25,10 @@ sealed class HandsError {
 }
 
 @Named
-class HandsService(private val trxManager: TransactionManager) {
+class HandsService(
+    private val trxManager: TransactionManager,
+    private val eventManager: MatchEventManager,
+) {
     /**
      * Verifica e remove jogadores sem saldo suficiente no início de cada round
      * Remove o jogador de MATCH_PLAYERS, deleta as hands e atualiza total_turns
@@ -42,6 +45,8 @@ class HandsService(private val trxManager: TransactionManager) {
         val match = trx.repoMatches.findById(matchId)
         val lobbyId = match?.lobbyId
 
+        val currentMatchPlayerIds = playersInMatch.mapNotNull { trx.repoUsers.getUserByUsername(it)?.id }
+
         playersInMatch.forEach { playerUsername ->
             val player = trx.repoUsers.getUserByUsername(playerUsername)
             if (player == null || player.balance <= 0) {
@@ -53,6 +58,7 @@ class HandsService(private val trxManager: TransactionManager) {
                         trx.repoLobbies.leaveLobby(lobbyId, player.id)
                     }
                     removedPlayers.add(playerUsername)
+                    eventManager.notifyPlayerLeave(matchId, player.id, currentMatchPlayerIds)
                 }
             }
         }
@@ -138,6 +144,16 @@ class HandsService(private val trxManager: TransactionManager) {
             }
 
             val updatedHand = trx.repoGameHands.findById(gameHand.id)!!
+            val currentMatchPlayerIds = trx.repoRounds.getPlayersInMatch(matchId).mapNotNull { trx.repoUsers.getUserByUsername(it)?.id }
+            val newDicesSymbols = updatedHand.handType.split(",")
+
+            eventManager.notifyDiceRolled(
+                matchId = matchId,
+                playerId = playerId,
+                dices = newDicesSymbols,
+                rollsRemaining = updatedHand.rollsRemaining,
+                matchPlayerIds = currentMatchPlayerIds,
+            )
             if (updatedHand.rollsRemaining <= 0) {
                 trx.repoRounds.incrementTurnsPlayed(matchId, roundNumber)
 
@@ -149,10 +165,20 @@ class HandsService(private val trxManager: TransactionManager) {
                     // Finish current round first
                     val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
                     val playersBeforeCheck = trx.repoRounds.getPlayersInMatch(matchId)
+
+                    val playersInMatchIds = playersBeforeCheck.mapNotNull { trx.repoUsers.getUserByUsername(it)?.id }
+
                     val totalPot = playersBeforeCheck.size * round.bet
 
                     // Award winnings to winner's balance
                     trx.repoUsers.awardWinnings(winnerId, playersBeforeCheck.size, round.bet)
+
+                    eventManager.notifyRoundEnded(matchId, roundNumber, winnerId, playersInMatchIds)
+
+                    val winnerUser = trx.repoUsers.findById(winnerId)
+                    if (winnerUser != null) {
+                        eventManager.notifyUpdatePlayerBalance(matchId, winnerId, winnerUser.balance, playersInMatchIds)
+                    }
 
                     // Track coins won in this match
                     trx.repoRounds.incrementPlayerCoinsWon(matchId, winnerId, totalPot)
@@ -165,6 +191,7 @@ class HandsService(private val trxManager: TransactionManager) {
                         val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
                         if (finalWinnerId != null) {
                             trx.repoMatches.setWinner(matchId, finalWinnerId)
+                            eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
                         }
                         return@run success(updatedHand)
                     }
@@ -175,6 +202,8 @@ class HandsService(private val trxManager: TransactionManager) {
                     // Check and remove players without sufficient balance before creating next round
                     val playersWithBalance = removePlayersWithInsufficientBalance(trx, matchId)
 
+                    val remainingPlayersIds = playersWithBalance.mapNotNull { trx.repoUsers.getUserByUsername(it)?.id }
+
                     // If less than 2 players remain, end the match
                     if (playersWithBalance.size < 2) {
                         if (playersWithBalance.size == 1) {
@@ -182,12 +211,14 @@ class HandsService(private val trxManager: TransactionManager) {
                             val lastPlayer = trx.repoUsers.getUserByUsername(playersWithBalance[0])
                             if (lastPlayer != null) {
                                 trx.repoMatches.setWinner(matchId, lastPlayer.id)
+                                eventManager.notifyMatchEnded(matchId, match.lobbyId, lastPlayer.id, playersInMatchIds)
                             }
                         } else {
                             // No players left with balance - winner is who won most coins
                             val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
                             if (finalWinnerId != null) {
                                 trx.repoMatches.setWinner(matchId, finalWinnerId)
+                                eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
                             }
                         }
                         return@run success(updatedHand)
@@ -198,6 +229,7 @@ class HandsService(private val trxManager: TransactionManager) {
                         val playerUser = trx.repoUsers.getUserByUsername(playerUsername)
                         if (playerUser != null) {
                             trx.repoUsers.deductBalanceAndIncrementBets(playerUser.id, 1)
+                            eventManager.notifyUpdatePlayerBalance(matchId, playerUser.id, playerUser.balance - 1, remainingPlayersIds)
                         }
                     }
 
@@ -209,11 +241,25 @@ class HandsService(private val trxManager: TransactionManager) {
                         bet = 1,
                         totalTurns = playersWithBalance.size,
                     )
+                    val randomPlayerId = trx.repoUsers.getUserByUsername(randomPlayer)?.id
+                    if (randomPlayerId != null) {
+                        eventManager.notifyRoundStarted(matchId, roundNumber + 1, listOf(randomPlayerId), remainingPlayersIds)
+                    }
                 } else {
                     // Ainda há jogadores para jogar, avançar para o próximo
                     val nextPlayer = trx.repoRounds.getNextPlayerInTurn(matchId, player.username)
                     if (nextPlayer != null) {
                         trx.repoRounds.updatePlayerTurn(matchId, roundNumber, nextPlayer)
+
+                        val nextPlayerId = trx.repoUsers.getUserByUsername(nextPlayer)?.id
+                        val playersInMatchIds =
+                            trx.repoRounds.getPlayersInMatch(
+                                matchId,
+                            ).mapNotNull { trx.repoUsers.getUserByUsername(it)?.id }
+
+                        if (nextPlayerId != null) {
+                            eventManager.notifyRoundStarted(matchId, roundNumber, listOf(nextPlayerId), playersInMatchIds)
+                        }
                     }
                 }
             }
@@ -298,11 +344,17 @@ class HandsService(private val trxManager: TransactionManager) {
                 return@run failure(HandsError.NotPlayerTurn)
             }
 
-            // Verificar se o jogador está no match
             val playersInMatch = trx.repoRounds.getPlayersInMatch(matchId)
             if (!playersInMatch.contains(player.username)) {
                 return@run failure(HandsError.PlayerNotInMatch)
             }
+
+            val playersInMatchIds =
+                playersInMatch.mapNotNull { username ->
+                    trx.repoUsers.getUserByUsername(username)?.id
+                }
+
+            eventManager.notifyTurnSkipped(matchId, playerId, playersInMatchIds)
 
             // Incrementar turns_played quando jogador pula a vez
             trx.repoRounds.incrementTurnsPlayed(matchId, roundNumber)
@@ -314,11 +366,20 @@ class HandsService(private val trxManager: TransactionManager) {
                 // Todos os jogadores jogaram, avançar para próxima round
                 val match = trx.repoMatches.findById(matchId)!!
 
+                val playersInMatchIds = playersInMatch.mapNotNull { trx.repoUsers.getUserByUsername(it)?.id }
+
                 // Finish current round first
                 val winnerId = trx.repoRounds.getWinnerId(matchId, roundNumber)
                 val totalPot = playersInMatch.size * round.bet
 
                 trx.repoUsers.awardWinnings(winnerId, playersInMatch.size, round.bet)
+
+                eventManager.notifyRoundEnded(matchId, roundNumber, winnerId, playersInMatchIds)
+
+                val winnerUser = trx.repoUsers.findById(winnerId)
+                if (winnerUser != null) {
+                    eventManager.notifyUpdatePlayerBalance(matchId, winnerId, winnerUser.balance, playersInMatchIds)
+                }
 
                 // Track coins won in this match
                 trx.repoRounds.incrementPlayerCoinsWon(matchId, winnerId, totalPot)
@@ -331,6 +392,7 @@ class HandsService(private val trxManager: TransactionManager) {
                     val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
                     if (finalWinnerId != null) {
                         trx.repoMatches.setWinner(matchId, finalWinnerId)
+                        eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
                     }
                     return@run success("Match completed! All rounds finished.")
                 }
@@ -341,18 +403,22 @@ class HandsService(private val trxManager: TransactionManager) {
                 // Check and remove players without sufficient balance before creating next round
                 val playersWithBalance = removePlayersWithInsufficientBalance(trx, matchId)
 
+                val remainingPlayersIds = playersWithBalance.mapNotNull { trx.repoUsers.getUserByUsername(it)?.id }
+
                 // If less than 2 players remain, end the match
                 if (playersWithBalance.size < 2) {
                     if (playersWithBalance.size == 1) {
                         val lastPlayer = trx.repoUsers.getUserByUsername(playersWithBalance[0])
                         if (lastPlayer != null) {
                             trx.repoMatches.setWinner(matchId, lastPlayer.id)
+                            eventManager.notifyMatchEnded(matchId, match.lobbyId, lastPlayer.id, playersInMatchIds)
                         }
                     } else {
                         // No players left with balance - winner is who won most coins
                         val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
                         if (finalWinnerId != null) {
                             trx.repoMatches.setWinner(matchId, finalWinnerId)
+                            eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
                         }
                     }
                     return@run success("Match ended! Not enough players with sufficient balance.")
@@ -363,6 +429,8 @@ class HandsService(private val trxManager: TransactionManager) {
                     val playerUser = trx.repoUsers.getUserByUsername(playerUsername)
                     if (playerUser != null) {
                         trx.repoUsers.deductBalanceAndIncrementBets(playerUser.id, 1)
+
+                        eventManager.notifyUpdatePlayerBalance(matchId, playerUser.id, playerUser.balance - 1, remainingPlayersIds)
                     }
                 }
 
@@ -375,12 +443,25 @@ class HandsService(private val trxManager: TransactionManager) {
                     totalTurns = playersWithBalance.size,
                 )
 
+                val randomPlayerId = trx.repoUsers.getUserByUsername(randomPlayer)?.id
+                if (randomPlayerId != null) {
+                    eventManager.notifyRoundStarted(matchId, roundNumber + 1, listOf(randomPlayerId), remainingPlayersIds)
+                }
+
                 success("Round completed! New round ${roundNumber + 1} created. Next player: $randomPlayer")
             } else {
                 // Ainda há jogadores para jogar, avançar para o próximo
                 val nextPlayer = trx.repoRounds.getNextPlayerInTurn(matchId, player.username)
                 if (nextPlayer != null) {
                     trx.repoRounds.updatePlayerTurn(matchId, roundNumber, nextPlayer)
+
+                    val nextPlayerId = trx.repoUsers.getUserByUsername(nextPlayer)?.id
+                    val playersInMatchIds = playersInMatch.mapNotNull { trx.repoUsers.getUserByUsername(it)?.id }
+
+                    if (nextPlayerId != null) {
+                        eventManager.notifyRoundStarted(matchId, roundNumber, listOf(nextPlayerId), playersInMatchIds)
+                    }
+
                     success("Turn passed to $nextPlayer")
                 } else {
                     success("No more players in turn rotation")

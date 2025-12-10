@@ -1,5 +1,6 @@
 package pt.isel.services
 
+import org.mockito.Mockito
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.ComponentScan
 import org.springframework.context.annotation.Configuration
@@ -18,7 +19,7 @@ import java.time.Clock
 import java.time.Duration
 
 @Configuration
-@ComponentScan("pt.isel")
+@ComponentScan("pt.isel.services", "pt.isel.repository")
 class TestConfig {
     @Bean
     fun passwordEncoder() = BCryptPasswordEncoder()
@@ -65,13 +66,33 @@ class TestConfig {
     )
 
     @Bean
+    fun matchEventManager(): MatchEventManager {
+        return Mockito.mock(MatchEventManager::class.java)
+    }
+
+    @Bean
+    fun lobbyEventManager(): LobbyEventManager {
+        return Mockito.mock(LobbyEventManager::class.java)
+    }
+
+    @Bean
+    fun matchService(
+        trxManager: TransactionManagerInMem,
+        eventManager: MatchEventManager,
+    ) = MatchService(trxManager, eventManager)
+
+    @Bean
+    fun handsService(
+        trxManager: TransactionManagerInMem,
+        eventManager: MatchEventManager,
+    ) = HandsService(trxManager, eventManager)
+
+    @Bean
     fun lobbyService(
         trxManager: TransactionManagerInMem,
         matchService: MatchService,
-    ) = LobbyService(trxManager, matchService)
-
-    @Bean
-    fun matchService(trxManager: TransactionManagerInMem) = MatchService(trxManager)
+        lobbyEventManager: LobbyEventManager,
+    ) = LobbyService(trxManager, matchService, lobbyEventManager)
 
     @Bean
     fun userAuthService(
