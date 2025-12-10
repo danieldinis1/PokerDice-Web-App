@@ -67,7 +67,7 @@ class MatchEventManager {
         lobbyId: Int,
         maxRounds: Int,
         matchPlayerIds: List<Int>,
-        startPlayerId: Int, // New parameter
+        startPlayerId: Int, 
     ) = lock.withLock {
         logger.info("Match $matchId started with player $startPlayerId starting")
         val event =
