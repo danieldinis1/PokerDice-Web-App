@@ -1,6 +1,5 @@
 package pt.isel.http
 
-import isel.daw.imsystem.SseEmitterBasedEventEmitter
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity

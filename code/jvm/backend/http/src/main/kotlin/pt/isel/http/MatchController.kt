@@ -1,12 +1,14 @@
 package pt.isel.http
 
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType // Import needed
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter // Import needed
 import pt.isel.domain.AuthUser
 import pt.isel.domain.game.Match
 import pt.isel.http.model.CreateMatchInputModel
@@ -18,6 +20,7 @@ import pt.isel.services.Failure
 import pt.isel.services.HandsError
 import pt.isel.services.HandsService
 import pt.isel.services.MatchError
+import pt.isel.services.MatchEventManager
 import pt.isel.services.MatchService
 import pt.isel.services.Success
 
@@ -25,7 +28,32 @@ import pt.isel.services.Success
 class MatchController(
     private val matchService: MatchService,
     private val handsService: HandsService,
+    private val matchEventManager: MatchEventManager,
 ) {
+    @GetMapping(Uris.Matches.LISTEN, produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
+    fun listen(
+        @PathVariable matchId: String,
+        user: AuthUser,
+    ): SseEmitter {
+        return try {
+            val matchIdInt = matchId.toInt()
+            
+            val match = matchService.getMatchById(matchIdInt)
+            if (match == null) {
+                throw IllegalArgumentException("Match not found")
+            }
+            
+            val sseEmitter = SseEmitter(Long.MAX_VALUE)
+            val eventEmitter = SseEmitterBasedEventEmitter(sseEmitter)
+
+            matchEventManager.addEventEmitter(eventEmitter, user.user.id, matchIdInt)
+
+            sseEmitter
+        } catch (e: NumberFormatException) {
+            throw IllegalArgumentException("Invalid match ID")
+        }
+    }
+
     @PostMapping(Uris.Matches.CREATE)
     fun createMatch(
         @RequestBody input: CreateMatchInputModel,

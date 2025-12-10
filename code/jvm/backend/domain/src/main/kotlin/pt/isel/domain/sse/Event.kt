@@ -3,15 +3,6 @@ package pt.isel.domain.sse
 import java.time.Instant
 
 sealed interface Event {
-    data class Message(
-        val id: Int,
-        val username: String,
-        val content: String,
-        val channelName: String,
-        val channelId: Int,
-        val createdAt: String,
-    ) : Event
-
     data class KeepAlive(
         val timestamp: Instant,
     ) : Event
@@ -55,6 +46,81 @@ sealed interface Event {
         val currentPlayers: Int,
         val maxPlayers: Int,
         val isStarted: Boolean,
+        val timestamp: Instant,
+    ) : Event
+
+    // Match Events
+    data class MatchStarted(
+        val matchId: Int,
+        val lobbyId: Int,
+        val maxRounds: Int,
+        val players: List<Int>,
+        val startPlayerId: Int,
+        val timestamp: Instant,
+    ) : Event
+
+    data class MatchEnded(
+        val matchId: Int,
+        val lobbyId: Int,
+        val winnerId: Int?,
+        val timestamp: Instant,
+    ) : Event
+
+    data class RoundStarted(
+        val matchId: Int,
+        val roundNumber: Int,
+        val startPlayerId: Int,
+        val currentPlayers: List<Int>,
+        val timestamp: Instant,
+    ) : Event
+
+
+    data class ChangeTurnPlayer(
+        val matchId: Int,
+        val roundNumber: Int,
+        val nextPlayerId: Int,
+        val timestamp: Instant,
+    ) : Event
+
+    data class RoundEnded(
+        val matchId: Int,
+        val roundNumber: Int,
+        val roundWinnerId: Int,
+        val timestamp: Instant,
+    ) : Event
+
+    data class PlayerLeave(
+        val matchId: Int,
+        val playerId: Int,
+        val timestamp: Instant,
+    ) : Event
+
+    data class PlaceBet(
+        val matchId: Int,
+        val playerId: Int,
+        val betAmount: Int,
+        val timestamp: Instant,
+    ) : Event
+
+    data class UpdatePlayerBalance(
+        val matchId: Int,
+        val playerId: Int,
+        val oldBalance: Int,
+        val newBalance: Int,
+        val timestamp: Instant,
+    ) : Event
+
+    data class DiceRolled(
+        val matchId: Int,
+        val playerId: Int,
+        val diceValues: List<String>,
+        val rollsRemaining: Int,
+        val timestamp: Instant,
+    ) : Event
+
+    data class TurnSkipped(
+        val matchId: Int,
+        val playerId: Int,
         val timestamp: Instant,
     ) : Event
 }
