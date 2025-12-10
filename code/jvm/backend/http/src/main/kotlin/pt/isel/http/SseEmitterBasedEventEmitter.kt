@@ -99,6 +99,12 @@ class SseEmitterBasedEventEmitter(
                         .event()
                         .name("turn-skipped")
                         .data(event)
+
+                is Event.ChangeTurnPlayer ->
+                    SseEmitter
+                        .event()
+                        .name("change-turn-player")
+                        .data(event)
             }
         sseEmitter.send(sseEvent)
     }

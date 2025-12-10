@@ -60,14 +60,16 @@ class MatchEventManager {
         lobbyId: Int,
         maxRounds: Int,
         matchPlayerIds: List<Int>,
+        startPlayerId: Int, // New parameter
     ) = lock.withLock {
-        logger.info("Match $matchId started")
+        logger.info("Match $matchId started with player $startPlayerId starting")
         val event =
             Event.MatchStarted(
                 matchId = matchId,
                 lobbyId = lobbyId,
                 maxRounds = maxRounds,
                 players = matchPlayerIds,
+                startPlayerId = startPlayerId,
                 timestamp = Instant.now(),
             )
         sendEventToMatch(event, matchPlayerIds)
@@ -93,15 +95,35 @@ class MatchEventManager {
     fun notifyRoundStarted(
         matchId: Int,
         roundNumber: Int,
+        startPlayerId: Int,
         currentPlayerIds: List<Int>,
         matchPlayerIds: List<Int>,
     ) = lock.withLock {
-        logger.info("Round $roundNumber started in match $matchId")
+        logger.info("Round $roundNumber started in match $matchId with player $startPlayerId")
         val event =
             Event.RoundStarted(
                 matchId = matchId,
                 roundNumber = roundNumber,
+                startPlayerId = startPlayerId,
                 currentPlayers = currentPlayerIds,
+                timestamp = Instant.now(),
+            )
+        sendEventToMatch(event, matchPlayerIds)
+    }
+
+
+    fun notifyChangeTurnPlayer(
+        matchId: Int,
+        roundNumber: Int,
+        nextPlayerId: Int,
+        matchPlayerIds: List<Int>,
+    ) = lock.withLock {
+        logger.info("Turn changed to player $nextPlayerId in match $matchId round $roundNumber")
+        val event =
+            Event.ChangeTurnPlayer(
+                matchId = matchId,
+                roundNumber = roundNumber,
+                nextPlayerId = nextPlayerId,
                 timestamp = Instant.now(),
             )
         sendEventToMatch(event, matchPlayerIds)
@@ -159,14 +181,16 @@ class MatchEventManager {
     fun notifyUpdatePlayerBalance(
         matchId: Int,
         playerId: Int,
+        oldBalance: Int,
         newBalance: Int,
         matchPlayerIds: List<Int>,
     ) = lock.withLock {
-        logger.info("Player $playerId balance updated to $newBalance in match $matchId")
+        logger.info("Player $playerId balance updated from $oldBalance to $newBalance in match $matchId")
         val event =
             Event.UpdatePlayerBalance(
                 matchId = matchId,
                 playerId = playerId,
+                oldBalance = oldBalance,
                 newBalance = newBalance,
                 timestamp = Instant.now(),
             )
