@@ -239,4 +239,19 @@ class MatchController(
             Problem.InvalidMatchOrRoundNumber.response(HttpStatus.BAD_REQUEST)
         }
     }
+
+    @GetMapping(Uris.Matches.GET_PLAYERS)
+    fun getPlayersInMatchInfo(
+        @PathVariable matchId: String,
+    ): ResponseEntity<*> {
+        return try {
+            val matchIdInt = matchId.toInt()
+            val playersInfo = matchService.getPlayersInMatchInfo(matchIdInt)
+            ResponseEntity
+                .status(HttpStatus.OK)
+                .body(playersInfo)
+        } catch (e: NumberFormatException) {
+            Problem.MatchNotFound.response(HttpStatus.BAD_REQUEST)
+        }
+    }
 }

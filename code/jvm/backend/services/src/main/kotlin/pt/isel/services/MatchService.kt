@@ -1,6 +1,7 @@
 package pt.isel.services
 
 import jakarta.inject.Named
+import pt.isel.domain.PlayerInfoModel
 import pt.isel.domain.game.Match
 import pt.isel.repository.TransactionManager
 
@@ -75,6 +76,12 @@ class MatchService(private val trxManager: TransactionManager) {
     fun getMatchById(id: Int): Match? {
         return trxManager.run { trx ->
             trx.repoMatches.findById(id)
+        }
+    }
+
+    fun getPlayersInMatchInfo(matchId: Int): List<PlayerInfoModel> {
+        return trxManager.run { trx ->
+            trx.repoMatches.getPlayersInMatchInfo(matchId)
         }
     }
 }
