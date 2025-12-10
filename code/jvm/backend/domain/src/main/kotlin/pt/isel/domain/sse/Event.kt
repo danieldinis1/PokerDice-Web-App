@@ -74,7 +74,6 @@ sealed interface Event {
         val timestamp: Instant,
     ) : Event
 
-
     data class ChangeTurnPlayer(
         val matchId: Int,
         val roundNumber: Int,

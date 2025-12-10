@@ -67,7 +67,7 @@ class MatchEventManager {
         lobbyId: Int,
         maxRounds: Int,
         matchPlayerIds: List<Int>,
-        startPlayerId: Int, 
+        startPlayerId: Int,
     ) = lock.withLock {
         logger.info("Match $matchId started with player $startPlayerId starting")
         val event =
@@ -117,7 +117,6 @@ class MatchEventManager {
             )
         sendEventToMatch(event, matchPlayerIds)
     }
-
 
     fun notifyChangeTurnPlayer(
         matchId: Int,
@@ -208,20 +207,21 @@ class MatchEventManager {
         event: Event,
         matchPlayerIds: List<Int>,
     ) {
-        val matchId = when (event) {
-            is Event.MatchStarted -> event.matchId
-            is Event.MatchEnded -> event.matchId
-            is Event.RoundStarted -> event.matchId
-            is Event.RoundEnded -> event.matchId
-            is Event.DiceRolled -> event.matchId
-            is Event.TurnSkipped -> event.matchId
-            is Event.PlaceBet -> event.matchId
-            is Event.UpdatePlayerBalance -> event.matchId
-            is Event.ChangeTurnPlayer -> event.matchId
-            is Event.PlayerLeave -> event.matchId
-            else -> null
-        }
-        
+        val matchId =
+            when (event) {
+                is Event.MatchStarted -> event.matchId
+                is Event.MatchEnded -> event.matchId
+                is Event.RoundStarted -> event.matchId
+                is Event.RoundEnded -> event.matchId
+                is Event.DiceRolled -> event.matchId
+                is Event.TurnSkipped -> event.matchId
+                is Event.PlaceBet -> event.matchId
+                is Event.UpdatePlayerBalance -> event.matchId
+                is Event.ChangeTurnPlayer -> event.matchId
+                is Event.PlayerLeave -> event.matchId
+                else -> null
+            }
+
         logger.info("Sending event to match $matchId players: $matchPlayerIds")
         matchPlayerIds.forEach { userId ->
             listeners.find { it.userId == userId && it.matchId == matchId }?.eventEmitter?.let { emitter ->

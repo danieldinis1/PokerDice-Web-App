@@ -37,12 +37,12 @@ class MatchController(
     ): SseEmitter {
         return try {
             val matchIdInt = matchId.toInt()
-            
+
             val match = matchService.getMatchById(matchIdInt)
             if (match == null) {
                 throw IllegalArgumentException("Match not found")
             }
-            
+
             val sseEmitter = SseEmitter(Long.MAX_VALUE)
             val eventEmitter = SseEmitterBasedEventEmitter(sseEmitter)
 
@@ -276,7 +276,7 @@ class MatchController(
         return try {
             val matchIdInt = matchId.toInt()
             val roundIdInt = roundId.toInt()
-            val playersInfo = matchService.getPlayersInMatchInfo(matchIdInt,roundIdInt)
+            val playersInfo = matchService.getPlayersInMatchInfo(matchIdInt, roundIdInt)
             ResponseEntity
                 .status(HttpStatus.OK)
                 .body(playersInfo)

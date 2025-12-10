@@ -115,7 +115,10 @@ class RepositoryMatchJdbi(private val handle: Handle) : RepositoryMatch {
             .one()
     }
 
-    override fun getPlayersInMatchInfo(matchId: Int, roundId:Int): List<PlayerInfoModel> {
+    override fun getPlayersInMatchInfo(
+        matchId: Int,
+        roundId: Int,
+    ): List<PlayerInfoModel> {
         return handle.createQuery(
             """
             SELECT mp.playerId , u.username, h.id as handId, h.handType,h.hand_rank
@@ -127,7 +130,7 @@ class RepositoryMatchJdbi(private val handle: Handle) : RepositoryMatch {
             """,
         )
             .bind("matchId", matchId)
-            .bind("roundId",roundId)
+            .bind("roundId", roundId)
             .mapTo(PlayerInfoModel::class.java)
             .list()
     }

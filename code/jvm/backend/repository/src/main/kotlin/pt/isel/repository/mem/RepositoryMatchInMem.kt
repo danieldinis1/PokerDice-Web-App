@@ -72,7 +72,10 @@ class RepositoryMatchInMem(private val userRepo: RepositoryUser) : RepositoryMat
         }
     }
 
-    override fun getPlayersInMatchInfo(matchId: Int,roundId:Int): List<PlayerInfoModel> {
+    override fun getPlayersInMatchInfo(
+        matchId: Int,
+        roundId: Int,
+    ): List<PlayerInfoModel> {
         return emptyList()
     }
 

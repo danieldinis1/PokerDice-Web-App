@@ -72,7 +72,7 @@ export default function HomePage() {
                 {/* Tagline */}
                 <div className="tagline">
                     <Icons.Sparkles />
-                    <span>Win Big Or Go Home</span>
+                    <span>Go Big Or Go Home</span>
                     <Icons.Sparkles />
                 </div>
 

@@ -8,12 +8,19 @@ import pt.isel.repository.TransactionManager
 
 sealed class HandsError {
     data object MatchNotFound : HandsError()
+
     data object RoundNotFound : HandsError()
+
     data object PlayerNotFound : HandsError()
+
     data object NotPlayerTurn : HandsError()
+
     data object HandNotFound : HandsError()
+
     data object NoRollsRemaining : HandsError()
+
     data object PlayerNotInMatch : HandsError()
+
     data object RoundAlreadyFinished : HandsError()
 }
 
@@ -22,7 +29,6 @@ class HandsService(
     private val trxManager: TransactionManager,
     private val eventManager: MatchEventManager,
 ) {
-
     private fun removePlayersWithInsufficientBalance(
         trx: pt.isel.repository.Transaction,
         matchId: Int,
@@ -72,7 +78,7 @@ class HandsService(
                 winnerId,
                 oldWinnerBalance,
                 newWinnerBalance,
-                playersInMatchIds
+                playersInMatchIds,
             )
         }
 
@@ -82,7 +88,6 @@ class HandsService(
         trx.repoRounds.markAsFinished(matchId, roundNumber, winnerId)
 
         val match = trx.repoMatches.findById(matchId)!!
-
 
         if (roundNumber >= match.maxRounds) {
             val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
@@ -127,14 +132,13 @@ class HandsService(
 
         val randomPlayerId = trx.repoUsers.getUserByUsername(randomPlayer)?.id
 
-
         if (randomPlayerId != null) {
             eventManager.notifyRoundStarted(
                 matchId = matchId,
                 roundNumber = nextRoundNumber,
                 startPlayerId = randomPlayerId,
                 currentPlayerIds = remainingPlayersIds,
-                matchPlayerIds = remainingPlayersIds
+                matchPlayerIds = remainingPlayersIds,
             )
         }
 
@@ -148,7 +152,7 @@ class HandsService(
                     playerUser.id,
                     oldBalance,
                     playerUser.balance - 1,
-                    remainingPlayersIds
+                    remainingPlayersIds,
                 )
             }
         }
@@ -198,9 +202,12 @@ class HandsService(
             val currentMatchPlayerIds = trx.repoRounds.getPlayersInMatch(matchId).mapNotNull { trx.repoUsers.getUserByUsername(it)?.id }
 
             eventManager.notifyDiceRolled(
-                matchId, playerId, updatedHand.handType.split(","), updatedHand.rollsRemaining, currentMatchPlayerIds
+                matchId,
+                playerId,
+                updatedHand.handType.split(","),
+                updatedHand.rollsRemaining,
+                currentMatchPlayerIds,
             )
-
 
             if (updatedHand.rollsRemaining <= 0) {
                 trx.repoRounds.incrementTurnsPlayed(matchId, roundNumber)
@@ -251,7 +258,6 @@ class HandsService(
             val updatedRound = trx.repoRounds.findByMatchIdAndRoundNumber(matchId, roundNumber)!!
 
             if (updatedRound.turnsPlayed >= updatedRound.totalTurns) {
-
                 val matchEnded = handleRoundEnd(trx, matchId, roundNumber, round.bet)
                 if (matchEnded) {
                     success("Match completed.")
@@ -259,7 +265,6 @@ class HandsService(
                     success("Round completed. Next round started.")
                 }
             } else {
-
                 val nextPlayer = trx.repoRounds.getNextPlayerInTurn(matchId, player.username)
                 if (nextPlayer != null) {
                     trx.repoRounds.updatePlayerTurn(matchId, roundNumber, nextPlayer)
@@ -276,7 +281,6 @@ class HandsService(
             }
         }
     }
-
 
     fun getAllHandsInRound(
         matchId: Int,
@@ -300,12 +304,13 @@ class HandsService(
             val playersInMatch = trx.repoRounds.getPlayersInMatch(matchId)
             val nextPlayer = trx.repoRounds.getNextPlayerInTurn(matchId, round.playerTurn)
 
-            val turnInfo = mapOf(
-                "currentPlayer" to round.playerTurn,
-                "nextPlayer" to (nextPlayer ?: "No next player"),
-                "allPlayers" to playersInMatch,
-                "isFinished" to round.isFinished,
-            )
+            val turnInfo =
+                mapOf(
+                    "currentPlayer" to round.playerTurn,
+                    "nextPlayer" to (nextPlayer ?: "No next player"),
+                    "allPlayers" to playersInMatch,
+                    "isFinished" to round.isFinished,
+                )
             success(turnInfo)
         }
     }
