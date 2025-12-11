@@ -105,6 +105,9 @@ export function PlayPage() {
 
     return (
         <ProtectedLayout>
+            <button onClick={() => navigate('/')} className="back-button">
+                ← Back to Home
+            </button>
             <div className="lobby-details-container">
                 <div className="lobby-details-card">
                     <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
