@@ -206,6 +206,7 @@ class HandsService(
                 playerId,
                 updatedHand.handType.split(","),
                 updatedHand.rollsRemaining,
+                updatedHand.handRank,
                 currentMatchPlayerIds,
             )
 

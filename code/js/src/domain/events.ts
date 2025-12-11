@@ -110,6 +110,7 @@ export interface DiceRolledEvent {
   playerId: number;
   diceValues: string[];
   rollsRemaining: number;
+  handRank: number;
   timestamp: string;
 }
 

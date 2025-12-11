@@ -114,6 +114,7 @@ sealed interface Event {
         val playerId: Int,
         val diceValues: List<String>,
         val rollsRemaining: Int,
+        val handRank: Int,
         val timestamp: Instant,
     ) : Event
 

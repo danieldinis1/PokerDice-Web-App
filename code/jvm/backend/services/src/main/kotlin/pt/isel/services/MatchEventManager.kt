@@ -239,6 +239,7 @@ class MatchEventManager {
         playerId: Int,
         dices: List<String>,
         rollsRemaining: Int,
+        handRank: Int,
         matchPlayerIds: List<Int>,
     ) = lock.withLock {
         logger.info("Player $playerId rolled in match $matchId")
@@ -248,6 +249,7 @@ class MatchEventManager {
                 playerId = playerId,
                 diceValues = dices,
                 rollsRemaining = rollsRemaining,
+                handRank = handRank,
                 timestamp = Instant.now(),
             )
         sendEventToMatch(event, matchPlayerIds)

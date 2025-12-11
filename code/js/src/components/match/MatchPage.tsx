@@ -6,6 +6,7 @@ import { ApiError } from '../../services/api';
 import { MatchDetailsOutput, PlayerInfo } from "../../types";
 import { useAuth } from "../../context/AuthContext";
 import { useMatchEventListener } from "../../hooks/useMatchEventListener";
+import { getRankName } from "../../utils/rankUtils";
 import '../../styles/MatchPage.css';
 
 export  function GamePage() {
@@ -29,14 +30,28 @@ export  function GamePage() {
     switch (event.type) {
       case "dice-rolled":
         if (event.data.matchId === currentMatchId) {
-          // Atualizar mão do jogador que rolou os dados
+          // Debug: verificar o que está chegando
+          console.log("Dice rolled event data:", {
+            playerId: event.data.playerId,
+            diceValues: event.data.diceValues,
+            handRank: event.data.handRank,
+            handRankName: getRankName(event.data.handRank)
+          });
+          
+          // Atualizar mão e rank do jogador que rolou os dados
           setPlayerInfo((prev) => {
             if (!prev) return prev;
-            return prev.map(player => 
+            const updated = prev.map(player => 
               player.id === event.data.playerId
-                ? { ...player, hand: event.data.diceValues.join(', ') }
+                ? { 
+                    ...player, 
+                    hand: event.data.diceValues.join(', '),
+                    handRank: getRankName(event.data.handRank)
+                  }
                 : player
             );
+            console.log("Updated playerInfo:", updated);
+            return updated;
           });
         }
         break;
@@ -110,11 +125,18 @@ export  function GamePage() {
 
       case "player-leave":
         if (event.data.matchId === currentMatchId) {
-          // Remover jogador que saiu
-          setPlayerInfo((prev) => {
-            if (!prev) return prev;
-            return prev.filter(player => player.id !== event.data.playerId);
-          });
+          // Verificar se é o próprio jogador que foi removido
+          if (event.data.playerId === Number(userId)) {
+            // Foi kickado (provavelmente por falta de balance)
+            alert("You have been removed from the match ");
+            navigate('/play');
+          } else {
+            // Outro jogador saiu - remover da lista
+            setPlayerInfo((prev) => {
+              if (!prev) return prev;
+              return prev.filter(player => player.id !== event.data.playerId);
+            });
+          }
         }
         break;
 
