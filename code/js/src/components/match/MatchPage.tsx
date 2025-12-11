@@ -1,14 +1,16 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from 'react';
 import { ProtectedLayout } from "../layout/ProtectedLayout";
 import { matchesService} from "../../services/matchesService"
 import { ApiError } from '../../services/api';
 import { MatchDetailsOutput, PlayerInfo } from "../../types";
 import { useAuth } from "../../context/AuthContext";
+import { useMatchEventListener } from "../../hooks/useMatchEventListener";
 import '../../styles/MatchPage.css';
 
 export  function GamePage() {
   const {lobbyId} = useParams();
+  const navigate = useNavigate();
   const { userId } = useAuth();
   const [playerInfo, setPlayerInfo] = useState<PlayerInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -18,6 +20,112 @@ export  function GamePage() {
   
   // Novo estado para controlar quais dados estão travados
   const [lockedDice, setLockedDice] = useState<boolean[]>([false, false, false, false, false]);
+
+  // SSE para atualizações em tempo real do match
+  useMatchEventListener(lobbyId, (event) => {
+    console.log("Match event received:", event.type, event.data);
+    const currentMatchId = Number(lobbyId);
+    
+    switch (event.type) {
+      case "dice-rolled":
+        if (event.data.matchId === currentMatchId) {
+          // Atualizar mão do jogador que rolou os dados
+          setPlayerInfo((prev) => {
+            if (!prev) return prev;
+            return prev.map(player => 
+              player.id === event.data.playerId
+                ? { ...player, hand: event.data.diceValues.join(', ') }
+                : player
+            );
+          });
+        }
+        break;
+
+      case "turn-skipped":
+        if (event.data.matchId === currentMatchId) {
+          console.log(`Player ${event.data.playerId} skipped turn`);
+        }
+        break;
+
+      case "change-turn-player":
+        if (event.data.matchId === currentMatchId) {
+          // Atualizar o turno do jogador diretamente
+          setPlayerInfo((prev) => {
+            if (!prev) return prev;
+            const nextPlayer = prev.find(p => p.id === event.data.nextPlayerId);
+            if (nextPlayer) {
+              setTurn(nextPlayer.name);
+            }
+            return prev;
+          });
+        }
+        break;
+
+      case "round-started":
+        if (event.data.matchId === currentMatchId) {
+          setCurrRound(event.data.roundNumber);
+          // Limpar as mãos dos jogadores para a nova rodada
+          setPlayerInfo((prev) => {
+            if (!prev) return prev;
+            return prev.map(player => ({
+              ...player,
+              hand: '',
+              handRank: ''
+            }));
+          });
+          // Definir o jogador inicial
+          const startPlayer = playerInfo?.find(p => p.id === event.data.startPlayerId);
+          if (startPlayer) {
+            setTurn(startPlayer.name);
+          }
+        }
+        break;
+
+      case "round-ended":
+        if (event.data.matchId === currentMatchId) {
+          // Rodada terminou - esperar 2 segundos para todos verem as mãos
+          console.log(`Round ${event.data.roundNumber} ended. Winner: ${event.data.roundWinnerId}`);
+          setTimeout(() => {
+            // Limpar as mãos após 2 segundos
+            setPlayerInfo((prev) => {
+              if (!prev) return prev;
+              return prev.map(player => ({
+                ...player,
+                hand: '',
+                handRank: ''
+              }));
+            });
+          }, 2000);
+        }
+        break;
+
+      case "match-ended":
+        if (event.data.matchId === currentMatchId) {
+          // Match terminou - redirecionar ou mostrar resultado
+          const winnerName = playerInfo?.find(p => p.id === event.data.winnerId)?.name;
+          alert(winnerName ? `Match ended! Winner: ${winnerName}` : "Match ended in a draw!");
+          navigate('/play');
+        }
+        break;
+
+      case "player-leave":
+        if (event.data.matchId === currentMatchId) {
+          // Remover jogador que saiu
+          setPlayerInfo((prev) => {
+            if (!prev) return prev;
+            return prev.filter(player => player.id !== event.data.playerId);
+          });
+        }
+        break;
+
+      case "update-player-balance":
+        if (event.data.matchId === currentMatchId) {
+          // Atualização de saldo - pode adicionar indicador visual se necessário
+          console.log(`Player ${event.data.playerId} balance: ${event.data.oldBalance} → ${event.data.newBalance}`);
+        }
+        break;
+    }
+  });
 
   // Toggle lock de um dado
   const toggleLock = (index: number) => {
@@ -46,13 +154,13 @@ export  function GamePage() {
       // Resetar locks após o roll
       resetLocks();
       
-      // Recarregar dados do match
-      await fetchMatchDetails();
+      // SSE vai atualizar automaticamente com o evento dice-rolled
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
+        // Mostrar erro como alert para não perder a conexão SSE
+        alert(err.message);
       } else {
-        setError('Failed to roll dice');
+        alert('Failed to roll dice');
       }
     } 
   }
@@ -63,9 +171,10 @@ export  function GamePage() {
     }
     catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
+        // Mostrar erro como alert para não perder a conexão SSE
+        alert(err.message);
       } else {
-        setError('Failed to skip turn');
+        alert('Failed to skip turn');
       }
     } 
 

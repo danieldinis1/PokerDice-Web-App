@@ -45,6 +45,80 @@ export interface KeepAliveEvent {
   timestamp: string;
 }
 
+// Match Events
+export interface MatchStartedEvent {
+  matchId: number;
+  lobbyId: number;
+  maxRounds: number;
+  players: number[];
+  startPlayerId: number;
+  timestamp: string;
+}
+
+export interface MatchEndedEvent {
+  matchId: number;
+  lobbyId: number;
+  winnerId: number | null;
+  timestamp: string;
+}
+
+export interface RoundStartedEvent {
+  matchId: number;
+  roundNumber: number;
+  startPlayerId: number;
+  currentPlayers: number[];
+  timestamp: string;
+}
+
+export interface ChangeTurnPlayerEvent {
+  matchId: number;
+  roundNumber: number;
+  nextPlayerId: number;
+  timestamp: string;
+}
+
+export interface RoundEndedEvent {
+  matchId: number;
+  roundNumber: number;
+  roundWinnerId: number;
+  timestamp: string;
+}
+
+export interface PlayerLeaveEvent {
+  matchId: number;
+  playerId: number;
+  timestamp: string;
+}
+
+export interface PlaceBetEvent {
+  matchId: number;
+  playerId: number;
+  betAmount: number;
+  timestamp: string;
+}
+
+export interface UpdatePlayerBalanceEvent {
+  matchId: number;
+  playerId: number;
+  oldBalance: number;
+  newBalance: number;
+  timestamp: string;
+}
+
+export interface DiceRolledEvent {
+  matchId: number;
+  playerId: number;
+  diceValues: string[];
+  rollsRemaining: number;
+  timestamp: string;
+}
+
+export interface TurnSkippedEvent {
+  matchId: number;
+  playerId: number;
+  timestamp: string;
+}
+
 export interface EventHandlers {
   onPlayerJoined?: (event: PlayerJoinedEvent) => void;
   onPlayerLeft?: (event: PlayerLeftEvent) => void;
