@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { userService } from "../../services/userService";
 import { UserHomeOutputModel } from "../../types";
 import { ApiError } from "../../services/api";
 import "../../styles/UserProfile.css";
 
 export function UserProfile() {
+  const navigate = useNavigate();
   const [userStats, setUserStats] = useState<UserHomeOutputModel | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -112,6 +114,9 @@ export function UserProfile() {
 
   return (
     <div className="profile-container">
+      <button onClick={() => navigate('/')} className="back-button">
+        ← Back to Home
+      </button>
       <div className="profile-card">
         <div className="profile-header">
           <div className="profile-avatar">
