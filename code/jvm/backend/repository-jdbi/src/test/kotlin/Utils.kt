@@ -25,8 +25,8 @@ val jdbi =
         .create(
             PGSimpleDataSource().apply {
                 setURL(Environment.getDbUrl())
-                user = Environment.getDbUser() // Nome de usuário do banco de dados
-                password = Environment.getDbPassword() // Senha do banco de dados
+                user = Environment.getDbUser()
+                password = Environment.getDbPassword()
             },
         ).configureWithAppRequirements()
 

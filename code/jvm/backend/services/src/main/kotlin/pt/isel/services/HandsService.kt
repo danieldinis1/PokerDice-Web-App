@@ -167,7 +167,7 @@ class HandsService(
         dicesToRoll: List<Int>,
     ): Either<HandsError, GameHand> {
         return trxManager.run { trx ->
-            val match = trx.repoMatches.findById(matchId) ?: return@run failure(HandsError.MatchNotFound)
+            trx.repoMatches.findById(matchId) ?: return@run failure(HandsError.MatchNotFound)
             val round = trx.repoRounds.findByMatchIdAndRoundNumber(matchId, roundNumber) ?: return@run failure(HandsError.RoundNotFound)
 
             if (round.isFinished) return@run failure(HandsError.RoundAlreadyFinished)

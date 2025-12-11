@@ -31,7 +31,7 @@ class MatchService(
         if (maxRounds <= 0) return failure(MatchError.InvalidMaxRounds)
 
         return trxManager.run { trx ->
-            val lobby = trx.repoLobbies.findById(lobbyId) ?: return@run failure(MatchError.LobbyNotFound)
+            trx.repoLobbies.findById(lobbyId) ?: return@run failure(MatchError.LobbyNotFound)
             val lobbyPlayers = trx.repoLobbies.getPlayersInLobby(lobbyId)
 
             if (lobbyPlayers.isEmpty()) return@run failure(MatchError.LobbyNotFound)

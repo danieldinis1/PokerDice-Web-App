@@ -1,5 +1,6 @@
 package pt.isel
 
+import org.mockito.Mockito
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -24,7 +25,9 @@ import pt.isel.repository.mem.RepositoryUserInMem
 import pt.isel.repository.mem.TransactionManagerInMem
 import pt.isel.services.HandsService
 import pt.isel.services.InviteService
+import pt.isel.services.LobbyEventManager
 import pt.isel.services.LobbyService
+import pt.isel.services.MatchEventManager
 import pt.isel.services.MatchService
 import pt.isel.services.UserAuthService
 import java.time.Clock
@@ -88,16 +91,39 @@ class TestConfig {
         )
 
     @Bean
-    fun matchService(transactionManager: TransactionManager) = MatchService(transactionManager)
+    fun matchEventManager(): MatchEventManager = Mockito.mock(MatchEventManager::class.java)
 
     @Bean
-    fun handsService(transactionManager: TransactionManager) = HandsService(transactionManager)
+    fun lobbyEventManager(): LobbyEventManager = Mockito.mock(LobbyEventManager::class.java)
+
+    @Bean
+    fun matchService(
+        transactionManager: TransactionManager,
+        matchEventManager: MatchEventManager,
+    ) = MatchService(
+        trxManager = transactionManager,
+        eventManager = matchEventManager,
+    )
+
+    @Bean
+    fun handsService(
+        transactionManager: TransactionManager,
+        matchEventManager: MatchEventManager,
+    ) = HandsService(
+        trxManager = transactionManager,
+        eventManager = matchEventManager,
+    )
 
     @Bean
     fun lobbyService(
         transactionManager: TransactionManager,
         matchService: MatchService,
-    ) = LobbyService(transactionManager, matchService)
+        lobbyEventManager: LobbyEventManager,
+    ) = LobbyService(
+        trxManager = transactionManager,
+        matchService = matchService,
+        lobbyEventManager = lobbyEventManager,
+    )
 
     @Bean
     fun inviteService(transactionManager: TransactionManager) = InviteService(transactionManager)
@@ -110,7 +136,14 @@ class TestConfig {
         transactionManager: TransactionManager,
         clock: Clock,
         inviteService: InviteService,
-    ) = UserAuthService(passwordEncoder, tokenEncoder, usersDomainConfig, transactionManager, clock, inviteService)
+    ) = UserAuthService(
+        passwordEncoder = passwordEncoder,
+        tokenEncoder = tokenEncoder,
+        config = usersDomainConfig,
+        trxManager = transactionManager,
+        clock = clock,
+        inviteService = inviteService,
+    )
 }
 
 @Configuration
