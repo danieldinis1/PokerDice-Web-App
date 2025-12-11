@@ -105,6 +105,9 @@ export function LobbyDetailsPage() {
 
   return (
       <ProtectedLayout>
+        <button onClick={() => navigate('/play')} className="back-button">
+          ← Back to Lobbies
+        </button>
         <div className="lobby-details-container">
           <div className="lobby-details-card">
 
