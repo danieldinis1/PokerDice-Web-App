@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { ProtectedLayout } from "../layout/ProtectedLayout";
 import { matchesService} from "../../services/matchesService"
 import { ApiError } from '../../services/api';
-import {HoldInputModel, MatchDetailsOutput, PlayerInfo} from "../../types";
+import { MatchDetailsOutput, PlayerInfo } from "../../types";
 import { useAuth } from "../../context/AuthContext";
 import '../../styles/MatchPage.css';
 
@@ -12,16 +12,42 @@ export  function GamePage() {
   const { userId } = useAuth();
   const [playerInfo, setPlayerInfo] = useState<PlayerInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [hold, setHold] = useState<HoldInputModel | null>(null);
   const [match,setMatch] = useState<MatchDetailsOutput| null>(null);
   const [currRound, setCurrRound] = useState<number | null>(null);
   const [turn, setTurn] = useState<string | null>(null);
+  
+  // Novo estado para controlar quais dados estão travados
+  const [lockedDice, setLockedDice] = useState<boolean[]>([false, false, false, false, false]);
 
+  // Toggle lock de um dado
+  const toggleLock = (index: number) => {
+    setLockedDice(prev => {
+      const newLocked = [...prev];
+      newLocked[index] = !newLocked[index];
+      return newLocked;
+    });
+  };
+
+  // Resetar locks após cada roll
+  const resetLocks = () => {
+    setLockedDice([false, false, false, false, false]);
+  };
+
+  // Converter para o formato do backend (locked = 0, unlocked = 1)
+  const getHoldValues = (): number[] => {
+    return lockedDice.map(locked => locked ? 0 : 1);
+  };
 
   const handleRoll = async () => {
     try{
-      setHold({"values":[1,1,1,1,1]})
-      await matchesService.rollDice(Number(lobbyId),Number(currRound),hold!)
+      const holdValues = getHoldValues();
+      await matchesService.rollDice(Number(lobbyId), Number(currRound), { values: holdValues });
+      
+      // Resetar locks após o roll
+      resetLocks();
+      
+      // Recarregar dados do match
+      await fetchMatchDetails();
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -112,13 +138,26 @@ export  function GamePage() {
           <div className="your-hand-section">
             <h2>🎴 Your Hand</h2>
             {currentPlayer?.hand ? (
-              <div className="dice-display">
-                {currentPlayer.hand.split(',').map((die, idx) => (
-                  <div key={idx} className="dice">
-                    {die.trim()}
-                  </div>
-                ))}
-              </div>
+              <>
+                <div className="dice-display">
+                  {currentPlayer.hand.split(',').map((die, idx) => (
+                    <div 
+                      key={idx} 
+                      className={`dice ${lockedDice[idx] ? 'dice-locked' : ''}`}
+                      onClick={() => toggleLock(idx)}
+                      title={lockedDice[idx] ? "Click to unlock (will roll)" : "Click to lock (won't roll)"}
+                    >
+                      {die.trim()}
+                      {lockedDice[idx] && <span className="lock-icon">🔒</span>}
+                    </div>
+                  ))}
+                </div>
+                <p className="dice-hint">
+                  💡 {lockedDice.some(l => l) 
+                    ? "Locked dice (🔒) won't roll. Click to unlock." 
+                    : "Click dice to lock them before rolling again."}
+                </p>
+              </>
             ) : (
               <div className="no-hand-message">
                 No dice rolled yet - click Roll to play!

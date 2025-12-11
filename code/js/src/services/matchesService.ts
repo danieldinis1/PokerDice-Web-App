@@ -28,7 +28,7 @@ async getMatch(id: number):Promise<MatchDetailsOutput>{
 async rollDice(id: number,roundId: number,hold: HoldInputModel):Promise<GameHand>{
     return fetchApi<GameHand>(`/matches/${id}/rounds/${roundId}/roll`,{
         method: "POST",
-        body: JSON.stringify(hold.values)
+        body: JSON.stringify(hold)
     });
 },
 
