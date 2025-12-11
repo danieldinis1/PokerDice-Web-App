@@ -1,4 +1,4 @@
-import { fetchApi, getAuthHeaders } from "./api";
+import { fetchApi } from "./api";
 import { Lobby, CreateLobbyInput, LobbyDetailsOutputModel } from "../types";
 
 /**
@@ -13,7 +13,6 @@ export const lobbiesService = {
   async getAllLobbies(): Promise<Lobby[]> {
     return fetchApi<Lobby[]>("/lobbies", {
       method: "GET",
-      headers: getAuthHeaders(),
     });
   },
 
@@ -24,7 +23,6 @@ export const lobbiesService = {
   async createLobby(input: CreateLobbyInput): Promise<number> {
     const response = await fetchApi<{ id: number }>("/lobbies", {
       method: "POST",
-      headers: getAuthHeaders(),
       body: JSON.stringify(input),
     });
     return response.id;
@@ -37,7 +35,6 @@ export const lobbiesService = {
   async getLobby(id: number): Promise<LobbyDetailsOutputModel> {
     return fetchApi<LobbyDetailsOutputModel>(`/lobbies/${id}`, {
       method: "GET",
-      headers: getAuthHeaders(),
     });
   },
 
@@ -48,7 +45,6 @@ export const lobbiesService = {
   async joinLobby(id: number): Promise<void> {
     return fetchApi<void>(`/lobbies/${id}/join`, {
       method: "POST",
-      headers: getAuthHeaders(),
     });
   },
 
@@ -59,7 +55,6 @@ export const lobbiesService = {
   async leaveLobby(id: number): Promise<void> {
     return fetchApi<void>(`/lobbies/${id}/leave`, {
       method: "POST",
-      headers: getAuthHeaders(),
     });
   },
 };

@@ -76,13 +76,10 @@ export function Login() {
         password: state.password,
       });
       
-      // Salvar token temporariamente para buscar userId
-      localStorage.setItem("token", response.token);
-      
-      // Buscar informações do usuário para pegar o userId
+      // Backend sets cookie automatically, now fetch user info
       const userInfo = await userService.getMe();
       
-      // Fazer login com token e userId
+      // Login with token (for state) and userId
       login(response.token, userInfo.id.toString());
       
       dispatch({ type: "success" });

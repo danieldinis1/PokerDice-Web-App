@@ -8,11 +8,6 @@ class ApiError extends Error {
   }
 }
 
-export function getAuthHeaders(): HeadersInit {
-  const token = localStorage.getItem("token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
 export async function fetchApi<T>(
   endpoint: string,
   options: RequestInit = {}
@@ -20,6 +15,7 @@ export async function fetchApi<T>(
   await delay(1000);
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
+    credentials: 'include', // Send cookies automatically
     headers: {
       "Content-Type": "application/json",
       ...options.headers,

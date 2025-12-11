@@ -5,7 +5,7 @@ import {
   UserHomeOutputModel,
   UserOutputModel,
 } from "../types";
-import { fetchApi, getAuthHeaders, ApiError, API_BASE_URL } from "./api";
+import { fetchApi, ApiError, API_BASE_URL } from "./api";
 import { getErrorDescription } from "../errorDescriptions";
 
 /**
@@ -20,6 +20,7 @@ export const userService = {
   async register(input: UserInput): Promise<string> {
     const response = await fetch(`${API_BASE_URL}/users`, {
       method: "POST",
+      credentials: 'include', // Send cookies
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     });
@@ -57,19 +58,16 @@ export const userService = {
   async logout(): Promise<void> {
     return fetchApi<void>("/logout", {
       method: "POST",
-      headers: getAuthHeaders(),
     });
   },
 
   /**
    * Get current user information and statistics
    * GET /api/me
-   * Uses token from localStorage automatically
+   * Uses cookies automatically
    */
   async getMe(): Promise<UserHomeOutputModel> {
-    return fetchApi<UserHomeOutputModel>("/me", {
-      headers: getAuthHeaders(),
-    });
+    return fetchApi<UserHomeOutputModel>("/me");
   },
 
   /**
@@ -77,9 +75,7 @@ export const userService = {
    * GET /api/users/{id}
    */
   async getUserById(id: number): Promise<any> {
-    return fetchApi<any>(`/users/${id}`, {
-      headers: getAuthHeaders(),
-    });
+    return fetchApi<any>(`/users/${id}`);
   },
 
   /**
@@ -89,7 +85,6 @@ export const userService = {
   async addBalance(amount: number): Promise<UserOutputModel> {
     return fetchApi<UserOutputModel>("/me/balance", {
       method: "PUT",
-      headers: getAuthHeaders(),
       body: JSON.stringify({ amount }),
     });
   },
@@ -97,7 +92,6 @@ export const userService = {
   async createInvite(): Promise<any> {
     const response = await fetchApi<any>("/invites", {
       method: "POST",
-      headers: getAuthHeaders(),
     });
     return response.invite.code;
   },

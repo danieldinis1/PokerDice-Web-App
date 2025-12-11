@@ -4,9 +4,12 @@ import { ProtectedLayout } from "../layout/ProtectedLayout";
 import { matchesService} from "../../services/matchesService"
 import { ApiError } from '../../services/api';
 import {HoldInputModel, MatchDetailsOutput, PlayerInfo} from "../../types";
+import { useAuth } from "../../context/AuthContext";
+import '../../styles/MatchPage.css';
 
 export  function GamePage() {
   const {lobbyId} = useParams();
+  const { userId } = useAuth();
   const [playerInfo, setPlayerInfo] = useState<PlayerInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hold, setHold] = useState<HoldInputModel | null>(null);
@@ -64,50 +67,77 @@ export  function GamePage() {
     fetchMatchDetails();
   }, [lobbyId]);
 
-  if (error) return <ProtectedLayout><div className="status-message error">{error}</div></ProtectedLayout>;
-  if (!playerInfo) return <ProtectedLayout><div className="status-message error">Players not found</div></ProtectedLayout>;
-    return (
+  if (error) return <ProtectedLayout><div className="match-status-message" style={{color: '#fca5a5'}}>Error: {error}</div></ProtectedLayout>;
+  if (!playerInfo) return <ProtectedLayout><div className="match-status-message">Loading players...</div></ProtectedLayout>;
+  
+  // Find current player's data using userId from auth token
+  const currentPlayer = playerInfo.find(p => p.id === Number(userId));
+    
+  return (
     <ProtectedLayout>
-      <div className="flex flex-col items-center py-10 w-full">
-        <h2 className="text-gray-600 mb-6">
-          Match is running for Lobby #{lobbyId}
-          </h2>
-          <h3 className= "Player Turn"> Current Player : {turn}</h3>
-        <div className="w-full bg-gray-100 border rounded-xl p-6 max-w-4xl mb-10 text-center text-gray-700 text-lg font-medium">
-          <h3>Round {Number(currRound)}</h3>
-        </div>
-        
-  <div className="flex flex-col gap-4 w-full max-w-xl">
-        {playerInfo.map((p) => (
-          <div key={p.id} className="flex items-center justify-between">
-            <div className="flex-1 border border-black p-4 rounded-md bg-white text-left font-medium">
-              <p className="font-semibold">{p.name}</p>
-              <p className="text-gray-700 mt-1">{p.hand ?? "No hand yet"}</p>
-            </div>
-            <div className="ml-4 bg-gray-100 px-4 py-2 rounded-md border text-gray-700 font-medium">
-              {p.handRank ?? "—"}
+      <div className="match-wrapper">
+        <div className="match-container">
+          {/* Header with Round Info */}
+          <div className="match-header">
+            <h2>🎲 Poker Dice Match 🎲</h2>
+            <div className="match-info-group">
+              <span className="lobby-badge">Lobby #{lobbyId}</span>
+              <span className="round-badge">Round {currRound}/{match?.maxRounds || '?'}</span>
             </div>
           </div>
-        ))}
-      </div>
 
-      <h2 className="text-2xl font-semibold mt-10 mb-4">Your Hand</h2>
+          {/* Current Player Turn */}
+          <div className="current-player-banner">
+            🎯 Current Turn: {turn || 'Loading...'}
+          </div>
 
-      <div className="flex gap-4 text-xl font-semibold">
-        {playerInfo?.[0]?.hand ?? "No dice rolled"}
-      </div>
+          {/* Players Section */}
+          <div className="players-section">
+            <div className="players-grid">
+              {playerInfo.map((p) => (
+                <div key={p.id} className="player-card">
+                  <div className="player-info">
+                    <span className="player-name">👤 {p.name}</span>
+                    {p.handRank && <span className="player-rank">{p.handRank}</span>}
+                  </div>
+                  <div className="player-hand-text">
+                    {p.hand || "Waiting for roll..."}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
-        <div className="flex gap-8 mt-10">
-          <button className="roll-dices-btn" onClick={handleRoll}>
-            Roll
-          </button>
-          <button className="skip-turn-btn" onClick={handleSkip}>
-            Skip
-          </button>
+          {/* Your Hand */}
+          <div className="your-hand-section">
+            <h2>🎴 Your Hand</h2>
+            {currentPlayer?.hand ? (
+              <div className="dice-display">
+                {currentPlayer.hand.split(',').map((die, idx) => (
+                  <div key={idx} className="dice">
+                    {die.trim()}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="no-hand-message">
+                No dice rolled yet - click Roll to play!
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="match-actions">
+            <button className="poker-btn roll-btn" onClick={handleRoll}>
+              🎲 Roll Dice
+            </button>
+            <button className="poker-btn skip-btn" onClick={handleSkip}>
+              ⏭️ Skip Turn
+            </button>
+          </div>
         </div>
       </div>
     </ProtectedLayout>
   );
-
 }
 
