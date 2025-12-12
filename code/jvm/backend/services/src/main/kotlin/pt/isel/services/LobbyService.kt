@@ -109,11 +109,22 @@ class LobbyService(
                     lobbyPlayerIds = lobbyPlayerIds,
                 )
 
-                matchService.createMatch(lobbyId, 1, lobby.numberRounds)
-                trx.repoLobbies.startLobby(lobbyId)
+                val matchResult = matchService.createMatch(lobbyId, 1, lobby.numberRounds)
 
-                // Notify lobby started
-                lobbyEventManager.notifyLobbyStarted(lobbyId, lobbyPlayerIds)
+                when (matchResult) {
+                    is Success -> {
+                        val match = matchResult.value
+                        trx.repoLobbies.setMatchId(lobbyId, match.id)
+                        trx.repoLobbies.startLobby(lobbyId)
+
+                        // Notify lobby started with matchId
+                        lobbyEventManager.notifyLobbyStarted(lobbyId, match.id, lobbyPlayerIds)
+                    }
+                    is Failure -> {
+                        // Match creation failed, but player still joined
+                        return@run success(Unit)
+                    }
+                }
 
                 return@run success(Unit)
             }

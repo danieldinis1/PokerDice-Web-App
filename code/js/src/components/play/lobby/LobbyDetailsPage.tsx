@@ -32,9 +32,11 @@ export function LobbyDetailsPage() {
       }, 1000);
       return () => clearTimeout(timerId);
     } else {
-      navigate(`/game/${lobbyId}`);
+      // Redirect using matchId from lobby if available, otherwise fallback to lobbyId
+      const redirectId = lobby?.matchId || lobbyId;
+      navigate(`/game/${redirectId}`);
     }
-  }, [countdown, lobbyId, navigate]);
+  }, [countdown, lobby, lobbyId, navigate]);
 
   useEventListener(userId, (event) => {
     const currentLobbyId = Number(lobbyId);
@@ -51,7 +53,7 @@ export function LobbyDetailsPage() {
 
       case "lobby-started":
         if (event.data.lobbyId === currentLobbyId) {
-          setLobby((prev) => prev ? { ...prev, isStarted: true } : null);
+          setLobby((prev) => prev ? { ...prev, isStarted: true, matchId: event.data.matchId } : null);
           setCountdown(5);
         }
         break;

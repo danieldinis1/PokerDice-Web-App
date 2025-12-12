@@ -25,7 +25,8 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
                 UPDATE dbo.lobbies 
                 SET hostId = :hostId, description = :description, 
                     number_rounds = :numberRounds, max_players = :maxPlayers,
-                    number_of_players = :numberOfPlayers, is_started = :isStarted
+                    number_of_players = :numberOfPlayers, is_started = :isStarted,
+                    match_id = :matchId
                 WHERE id = :id
                 """,
             ).bind("hostId", entity.hostId)
@@ -34,6 +35,7 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
             .bind("maxPlayers", entity.maxPlayers)
             .bind("numberOfPlayers", entity.numberOfPlayers)
             .bind("isStarted", entity.isStarted)
+            .bind("matchId", entity.matchId)
             .bind("id", entity.id)
             .execute()
     }
@@ -58,8 +60,8 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
         val id =
             handle.createUpdate(
                 """
-            INSERT INTO dbo.lobbies (hostId, description, number_rounds, max_players, number_of_players, is_started) 
-            VALUES (:hostId, :description, :numberRounds, :maxPlayers, 1, false)
+            INSERT INTO dbo.lobbies (hostId, description, number_rounds, max_players, number_of_players, is_started, match_id) 
+            VALUES (:hostId, :description, :numberRounds, :maxPlayers, 1, false, null)
             """,
             ).bind("hostId", hostId)
                 .bind("description", description)
@@ -72,7 +74,7 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
         // Add the host as a player
         addPlayerToLobby(id, hostId, true)
 
-        return Lobby(id, hostId, description, numberRounds, maxPlayers, 1, false)
+        return Lobby(id, hostId, description, numberRounds, maxPlayers, 1, false, null)
     }
 
     override fun joinLobby(
@@ -164,6 +166,17 @@ class RepositoryLobbyJdbi(private val handle: Handle) : RepositoryLobby {
         return handle.createUpdate(
             "UPDATE dbo.lobbies SET is_started = true WHERE id = :lobbyId",
         ).bind("lobbyId", lobbyId)
+            .execute() > 0
+    }
+
+    override fun setMatchId(
+        lobbyId: Int,
+        matchId: Int,
+    ): Boolean {
+        return handle.createUpdate(
+            "UPDATE dbo.lobbies SET match_id = :matchId WHERE id = :lobbyId",
+        ).bind("lobbyId", lobbyId)
+            .bind("matchId", matchId)
             .execute() > 0
     }
 

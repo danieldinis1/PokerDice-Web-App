@@ -139,12 +139,14 @@ class LobbyEventManager {
     // Notify when a lobby starts
     fun notifyLobbyStarted(
         lobbyId: Int,
+        matchId: Int,
         lobbyPlayerIds: List<Int>,
     ) = lock.withLock {
-        logger.info("Lobby $lobbyId started")
+        logger.info("Lobby $lobbyId started with match $matchId")
         val event =
             Event.LobbyStarted(
                 lobbyId = lobbyId,
+                matchId = matchId,
                 timestamp = Instant.now(),
             )
         // Send to all players in the lobby

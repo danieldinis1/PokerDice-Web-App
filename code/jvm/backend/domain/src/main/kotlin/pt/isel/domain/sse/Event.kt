@@ -38,6 +38,7 @@ sealed interface Event {
 
     data class LobbyStarted(
         val lobbyId: Int,
+        val matchId: Int,
         val timestamp: Instant,
     ) : Event
 

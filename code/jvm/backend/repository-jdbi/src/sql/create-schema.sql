@@ -81,3 +81,6 @@ create table dbo.HANDS(
     rolls_remaining integer not null default 3,
     foreign key (matchId, round_number) references dbo.ROUNDS(matchId, round_number) on delete cascade
 );
+
+-- Add match_id column to LOBBIES after MATCHES table is created (to avoid circular dependency)
+ALTER TABLE dbo.LOBBIES ADD COLUMN match_id INTEGER REFERENCES dbo.MATCHES(id) ON DELETE SET NULL;

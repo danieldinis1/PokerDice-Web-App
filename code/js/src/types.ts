@@ -52,6 +52,7 @@ export interface Lobby {
   maxPlayers: number;
   numberOfPlayers: number;
   isStarted: boolean;
+  matchId?: number | null;
 }
 
 // POST /api/lobbies - Create lobby input
@@ -71,6 +72,7 @@ export interface LobbyDetailsOutputModel {
   numberOfPlayers: number;
   players: string[];
   isStarted: boolean;
+  matchId?: number | null;
 }
 
 export interface MatchDetailsOutput{

@@ -41,6 +41,11 @@ interface RepositoryLobby : Repository<Lobby> {
 
     fun startLobby(lobbyId: Int): Boolean
 
+    fun setMatchId(
+        lobbyId: Int,
+        matchId: Int,
+    ): Boolean
+
     fun incrementPlayerCount(lobbyId: Int)
 
     fun decrementPlayerCount(lobbyId: Int)

@@ -30,6 +30,7 @@ export interface LobbyCreatedEvent {
 
 export interface LobbyStartedEvent {
   lobbyId: number;
+  matchId: number;
   timestamp: string;
 }
 
