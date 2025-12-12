@@ -301,9 +301,11 @@ export  function GamePage() {
             <button className="poker-btn roll-btn" onClick={handleRoll}>
               🎲 Roll Dice
             </button>
-            <button className="poker-btn skip-btn" onClick={handleSkip}>
-              ⏭️ Skip Turn
-            </button>
+            {currentPlayer?.hand && (
+              <button className="poker-btn skip-btn" onClick={handleSkip}>
+                ⏭️ Skip Turn
+              </button>
+            )}
           </div>
         </div>
       </div>
