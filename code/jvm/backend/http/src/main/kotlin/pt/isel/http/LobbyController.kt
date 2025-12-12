@@ -55,6 +55,7 @@ class LobbyController(
                             maxPlayers = result.value.maxPlayers,
                             numberOfPlayers = result.value.numberOfPlayers,
                             isStarted = result.value.isStarted,
+                            matchId = result.value.matchId,
                         ),
                     )
 
@@ -105,6 +106,7 @@ class LobbyController(
                             maxPlayers = lobby.maxPlayers,
                             numberOfPlayers = lobby.numberOfPlayers,
                             isStarted = lobby.isStarted,
+                            matchId = lobby.matchId,
                         ),
                     )
             } else {
@@ -129,6 +131,7 @@ class LobbyController(
                     maxPlayers = lobby.maxPlayers,
                     numberOfPlayers = lobby.numberOfPlayers,
                     isStarted = lobby.isStarted,
+                    matchId = lobby.matchId,
                 )
             }
 

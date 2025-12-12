@@ -93,6 +93,15 @@ class RepositoryLobbyInMem(
         return true
     }
 
+    override fun setMatchId(
+        lobbyId: Int,
+        matchId: Int,
+    ): Boolean {
+        val lobby = lobbies[lobbyId] ?: return false
+        lobbies[lobbyId] = lobby.copy(matchId = matchId)
+        return true
+    }
+
     override fun incrementPlayerCount(lobbyId: Int) {
         lobbies[lobbyId]?.let {
             lobbies[lobbyId] = it.copy(numberOfPlayers = it.numberOfPlayers + 1)

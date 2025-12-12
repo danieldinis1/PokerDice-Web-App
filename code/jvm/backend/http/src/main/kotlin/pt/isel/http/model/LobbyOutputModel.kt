@@ -8,4 +8,5 @@ data class LobbyOutputModel(
     val maxPlayers: Int,
     val numberOfPlayers: Int,
     val isStarted: Boolean,
+    val matchId: Int?,
 )
