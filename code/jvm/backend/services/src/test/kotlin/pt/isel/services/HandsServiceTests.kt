@@ -466,8 +466,7 @@ class HandsServiceTests {
             handsService.rollDiceForPlayer(matchId, roundNumber, currentPlayer.id, emptyList())
             handsService.rollDiceForPlayer(matchId, roundNumber, currentPlayer.id, emptyList())
 
-            // Just reading to refresh persistence view if needed (though using in-mem)
-            val updatedRound = repoRounds.findByMatchIdAndRoundNumber(matchId, roundNumber)
+            repoRounds.findByMatchIdAndRoundNumber(matchId, roundNumber)
         }
 
         val result = handsService.getAllHandsInRound(matchId, roundNumber)

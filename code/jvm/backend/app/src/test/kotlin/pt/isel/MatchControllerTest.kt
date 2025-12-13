@@ -757,9 +757,8 @@ class MatchControllerTest {
     @Test
     fun `error responses contain correct problem types`() {
         val client = webClient()
-        val token = loginAndGetToken(client, baseUsername, basePassword)
+        loginAndGetToken(client, baseUsername, basePassword)
 
-        // Test various error scenarios
         listOf(
             Triple("/matches/invalid", "GET", "match-not-found"),
             Triple("/matches/99999", "GET", "match-not-found"),

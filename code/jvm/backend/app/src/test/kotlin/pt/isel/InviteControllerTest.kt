@@ -152,9 +152,8 @@ class InviteControllerTest {
         val client = webClient()
         val token = loginAndGetToken(client, baseUsername, basePassword)
 
-        // Create multiple invites for the user
-        val invite1 = inviteService.createInvite(baseUser.id) as Success
-        val invite2 = inviteService.createInvite(baseUser.id) as Success
+        inviteService.createInvite(baseUser.id) as Success
+        inviteService.createInvite(baseUser.id) as Success
 
         client
             .get()
