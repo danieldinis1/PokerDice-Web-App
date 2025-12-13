@@ -20,7 +20,6 @@ export function PlayPage() {
         fetchLobbies();
     }, []);
 
-    // SSE para atualizações em tempo real
     useEventListener(userId, (event) => {
         switch (event.type) {
             case "lobby-created":

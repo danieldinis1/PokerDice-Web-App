@@ -19,10 +19,8 @@ export  function GamePage() {
   const [currRound, setCurrRound] = useState<number | null>(null);
   const [turn, setTurn] = useState<string | null>(null);
   
-  // Novo estado para controlar quais dados estão travados
   const [lockedDice, setLockedDice] = useState<boolean[]>([false, false, false, false, false]);
 
-  // SSE para atualizações em tempo real do match
   useMatchEventListener(lobbyId, (event) => {
     console.log("Match event received:", event.type, event.data);
     const currentMatchId = Number(lobbyId);
@@ -30,15 +28,7 @@ export  function GamePage() {
     switch (event.type) {
       case "dice-rolled":
         if (event.data.matchId === currentMatchId) {
-          // Debug: verificar o que está chegando
-          console.log("Dice rolled event data:", {
-            playerId: event.data.playerId,
-            diceValues: event.data.diceValues,
-            handRank: event.data.handRank,
-            handRankName: getRankName(event.data.handRank)
-          });
           
-          // Atualizar mão e rank do jogador que rolou os dados
           setPlayerInfo((prev) => {
             if (!prev) return prev;
             const updated = prev.map(player => 
@@ -64,7 +54,7 @@ export  function GamePage() {
 
       case "change-turn-player":
         if (event.data.matchId === currentMatchId) {
-          // Atualizar o turno do jogador diretamente
+          // Atualizar o turno do jogador
           setPlayerInfo((prev) => {
             if (!prev) return prev;
             const nextPlayer = prev.find(p => p.id === event.data.nextPlayerId);
@@ -79,7 +69,6 @@ export  function GamePage() {
       case "round-started":
         if (event.data.matchId === currentMatchId) {
           setCurrRound(event.data.roundNumber);
-          // Limpar as mãos dos jogadores para a nova rodada
           setPlayerInfo((prev) => {
             if (!prev) return prev;
             return prev.map(player => ({
@@ -88,7 +77,6 @@ export  function GamePage() {
               handRank: ''
             }));
           });
-          // Definir o jogador inicial
           const startPlayer = playerInfo?.find(p => p.id === event.data.startPlayerId);
           if (startPlayer) {
             setTurn(startPlayer.name);
@@ -98,7 +86,6 @@ export  function GamePage() {
 
       case "round-ended":
         if (event.data.matchId === currentMatchId) {
-          // Rodada terminou - esperar 2 segundos para todos verem as mãos
           console.log(`Round ${event.data.roundNumber} ended. Winner: ${event.data.roundWinnerId}`);
           setTimeout(() => {
             // Limpar as mãos após 2 segundos
@@ -142,7 +129,6 @@ export  function GamePage() {
 
       case "update-player-balance":
         if (event.data.matchId === currentMatchId) {
-          // Atualização de saldo - pode adicionar indicador visual se necessário
           console.log(`Player ${event.data.playerId} balance: ${event.data.oldBalance} → ${event.data.newBalance}`);
         }
         break;
@@ -227,7 +213,6 @@ export  function GamePage() {
   if (error) return <ProtectedLayout><div className="match-status-message" style={{color: '#fca5a5'}}>Error: {error}</div></ProtectedLayout>;
   if (!playerInfo) return <ProtectedLayout><div className="match-status-message">Loading players...</div></ProtectedLayout>;
   
-  // Find current player's data using userId from auth token
   const currentPlayer = playerInfo.find(p => p.id === Number(userId));
     
   return (

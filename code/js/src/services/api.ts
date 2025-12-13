@@ -15,7 +15,7 @@ export async function fetchApi<T>(
   await delay(1000);
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
-    credentials: 'include', // Send cookies automatically
+    credentials: 'include', 
     headers: {
       "Content-Type": "application/json",
       ...options.headers,
