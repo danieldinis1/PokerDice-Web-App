@@ -24,6 +24,7 @@ export interface LobbyCreatedEvent {
   description: string;
   maxPlayers: number;
   numberRounds: number;
+  creatorId: number;
   creatorUsername: string;
   timestamp: string;
 }

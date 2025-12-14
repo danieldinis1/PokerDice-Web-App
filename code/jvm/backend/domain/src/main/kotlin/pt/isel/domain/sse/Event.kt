@@ -32,6 +32,7 @@ sealed interface Event {
         val description: String,
         val maxPlayers: Int,
         val numberRounds: Int,
+        val creatorId: Int,
         val creatorUsername: String,
         val timestamp: Instant,
     ) : Event
