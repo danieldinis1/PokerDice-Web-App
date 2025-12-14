@@ -6,6 +6,7 @@ import {
   LobbyStartedEvent,
   LobbyUpdatedEvent,
   KeepAliveEvent,
+  MatchEndedEvent
 } from "../domain/events";
 
 // Union type of all possible events
@@ -15,6 +16,7 @@ export type SSEEvent =
     | { type: "lobby-created"; data: LobbyCreatedEvent }
     | { type: "lobby-started"; data: LobbyStartedEvent }
     | { type: "lobby-updated"; data: LobbyUpdatedEvent }
+    | { type: "match-ended"; data: MatchEndedEvent }
     | { type: "keep-alive"; data: KeepAliveEvent };
 
 export function useEventListener(
@@ -90,6 +92,15 @@ export function useEventListener(
         safeOnMessage({ type: "lobby-updated", data });
       } catch (error) {
         console.error("Error parsing lobby-updated event:", error);
+      }
+    });
+
+    eventSource.addEventListener("match-ended", (event) => {
+      try {
+        const data: MatchEndedEvent = JSON.parse(event.data);
+        safeOnMessage({ type: "match-ended", data });
+      } catch (error) {
+        console.error("Error parsing match-ended event:", error);
       }
     });
 

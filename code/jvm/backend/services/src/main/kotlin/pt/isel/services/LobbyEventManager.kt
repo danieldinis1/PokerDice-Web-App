@@ -119,6 +119,7 @@ class LobbyEventManager {
         description: String,
         maxPlayers: Int,
         numberRounds: Int,
+        creatorId: Int,
         creatorUsername: String,
     ) = lock.withLock {
         logger.info("New lobby created: $lobbyName (ID: $lobbyId)")
@@ -129,10 +130,10 @@ class LobbyEventManager {
                 description = description,
                 maxPlayers = maxPlayers,
                 numberRounds = numberRounds,
+                creatorId = creatorId,
                 creatorUsername = creatorUsername,
                 timestamp = Instant.now(),
             )
-        // Send to all connected users
         sendEventToAll(event)
     }
 
@@ -149,7 +150,6 @@ class LobbyEventManager {
                 matchId = matchId,
                 timestamp = Instant.now(),
             )
-        // Send to all players in the lobby
         sendEventToLobby(event, lobbyPlayerIds)
         // Also notify all users that lobby status changed
         sendEventToAll(Event.LobbyUpdated(lobbyId, lobbyPlayerIds.size, lobbyPlayerIds.size, true, Instant.now()))

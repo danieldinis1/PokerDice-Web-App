@@ -55,6 +55,7 @@ class LobbyService(
                 description = lobby.description,
                 maxPlayers = lobby.maxPlayers,
                 numberRounds = lobby.numberRounds,
+                creatorId = hostId,
                 creatorUsername = user.username,
             )
 

@@ -94,6 +94,7 @@ class HandsService(
             if (finalWinnerId != null) {
                 trx.repoMatches.setWinner(matchId, finalWinnerId)
                 eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
+                trx.repoLobbies.deleteById(match.lobbyId)
             }
             return true
         }
@@ -110,12 +111,14 @@ class HandsService(
                 if (lastPlayer != null) {
                     trx.repoMatches.setWinner(matchId, lastPlayer.id)
                     eventManager.notifyMatchEnded(matchId, match.lobbyId, lastPlayer.id, playersInMatchIds)
+                    trx.repoLobbies.deleteById(match.lobbyId)
                 }
             } else {
                 val finalWinnerId = trx.repoRounds.getPlayerWithMostCoinsWon(matchId)
                 if (finalWinnerId != null) {
                     trx.repoMatches.setWinner(matchId, finalWinnerId)
                     eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
+                    trx.repoLobbies.deleteById(match.lobbyId)
                 }
             }
             return true

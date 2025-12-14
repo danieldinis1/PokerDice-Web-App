@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { lobbiesService } from '../../services/lobbiesService';
+import { matchesService } from '../../services/matchesService';
 import { Lobby } from '../../types';
 import { ApiError } from '../../services/api';
 import { ProtectedLayout } from '../layout/ProtectedLayout';
@@ -20,49 +21,28 @@ export function PlayPage() {
         fetchLobbies();
     }, []);
 
-    useEventListener(userId, (event) => {
-        switch (event.type) {
-            case "lobby-created":
-                // Adicionar novo lobby à lista
-                const newLobby: Lobby = {
-                    id: event.data.lobbyId,
-                    name: event.data.lobbyName,
-                    description: event.data.description,
-                    maxPlayers: event.data.maxPlayers,
-                    numberOfPlayers: 1,
-                    numberRounds: event.data.numberRounds,
-                    isStarted: false,
-                };
-                setLobbies((prev) => [...prev, newLobby]);
-                break;
+    const fetchActiveMatchPlayers = async (currentLobbies: Lobby[]) => {
+        const updatedLobbies = await Promise.all(
+            currentLobbies.map(async (lobby) => {
+                if (lobby.isStarted && lobby.matchId && !lobby.playerIds) {
+                    try {
+                        const match = await matchesService.getMatch(lobby.matchId);
+                        const players = await matchesService.getPlayerInfo(lobby.matchId, match.currentRound);
 
-            case "lobby-updated":
-                // Atualizar lobby existente
-                setLobbies((prev) =>
-                    prev.map((lobby) =>
-                        lobby.id === event.data.lobbyId
-                            ? {
-                                ...lobby,
-                                numberOfPlayers: event.data.currentPlayers,
-                                isStarted: event.data.isStarted,
-                            }
-                            : lobby
-                    )
-                );
-                break;
-
-            case "lobby-started":
-                // Marcar lobby como iniciado
-                setLobbies((prev) =>
-                    prev.map((lobby) =>
-                        lobby.id === event.data.lobbyId
-                            ? { ...lobby, isStarted: true }
-                            : lobby
-                    )
-                );
-                break;
-        }
-    });
+                        return {
+                            ...lobby,
+                            playerIds: players.map(p => p.id)
+                        };
+                    } catch (err) {
+                        console.error(`Failed to fetch players for match ${lobby.matchId}`, err);
+                        return lobby;
+                    }
+                }
+                return lobby;
+            })
+        );
+        setLobbies(updatedLobbies);
+    };
 
     const fetchLobbies = async () => {
         try {
@@ -70,6 +50,8 @@ export function PlayPage() {
             setError(null);
             const data = await lobbiesService.getAllLobbies();
             setLobbies(data);
+            await fetchActiveMatchPlayers(data);
+
         } catch (err) {
             if (err instanceof ApiError) {
                 setError(err.message);
@@ -80,6 +62,74 @@ export function PlayPage() {
             setLoading(false);
         }
     };
+
+
+    useEventListener(userId, (event) => {
+        switch (event.type) {
+            case "lobby-created":
+                const newLobby: Lobby = {
+                    id: event.data.lobbyId,
+                    name: event.data.lobbyName,
+                    description: event.data.description,
+                    maxPlayers: event.data.maxPlayers,
+                    numberOfPlayers: 1,
+                    numberRounds: event.data.numberRounds,
+                    isStarted: false,
+                    playerIds: [event.data.creatorId],
+                };
+                setLobbies((prev) => [...prev, newLobby]);
+                break;
+
+            case "player-joined":
+                setLobbies((prev) =>
+                    prev.map((lobby) =>
+                        lobby.id === event.data.lobbyId
+                            ? {
+                                ...lobby,
+                                numberOfPlayers: event.data.currentPlayers,
+                                playerIds: [...(lobby.playerIds || []), event.data.playerId]
+                            }
+                            : lobby
+                    )
+                );
+                break;
+
+            case "player-left":
+                setLobbies((prev) =>
+                    prev.map((lobby) =>
+                        lobby.id === event.data.lobbyId
+                            ? {
+                                ...lobby,
+                                numberOfPlayers: event.data.currentPlayers,
+                                playerIds: (lobby.playerIds || []).filter(id => id !== event.data.playerId)
+                            }
+                            : lobby
+                    )
+                );
+                break;
+
+            case "lobby-started":
+                setLobbies((prev) =>
+                    prev.map((lobby) =>
+                        lobby.id === event.data.lobbyId
+                            ? { ...lobby, isStarted: true, matchId: event.data.matchId }
+                            : lobby
+                    )
+                );
+                break;
+
+            case "match-ended":
+                if (event.data.lobbyId) {
+                    const idToRemove = Number(event.data.lobbyId);
+                    // Remove the lobby from the list entirely
+                    setLobbies((prev) =>
+                        prev.filter((lobby) => lobby.id !== idToRemove)
+                    );
+                }
+                break;
+
+        }
+    });
 
     const handleJoinLobby = async (lobbyId: number) => {
         try {
@@ -95,18 +145,12 @@ export function PlayPage() {
     };
 
     if (loading) {
-        return (
-            <ProtectedLayout>
-                <div className="status-message">Loading lobbies...</div>
-            </ProtectedLayout>
-        );
+        return <ProtectedLayout><div className="status-message">Loading lobbies...</div></ProtectedLayout>;
     }
 
     return (
         <ProtectedLayout>
-            <button onClick={() => navigate('/')} className="back-button">
-                ← Back to Home
-            </button>
+            <button onClick={() => navigate('/')} className="back-button">← Back to Home</button>
             <div className="lobby-details-container">
                 <div className="lobby-details-card">
                     <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
@@ -118,137 +162,84 @@ export function PlayPage() {
                         <p>Join a lobby to start playing or create your own</p>
                     </div>
 
-                    {error && (
-                        <div className="error-message">{error}</div>
-                    )}
+                    {error && <div className="error-message">{error}</div>}
 
-                    {/* Lobbies Grid */}
-                    <div style={{ 
-                        display: 'grid', 
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', 
-                        gap: '1.5rem',
-                        marginBottom: '2rem'
-                    }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                         {lobbies.length === 0 ? (
-                            <div style={{ 
-                                gridColumn: '1 / -1', 
-                                textAlign: 'center', 
-                                padding: '3rem',
-                                color: 'var(--text-medium)'
-                            }}>
+                            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '3rem', color: 'var(--text-medium)' }}>
                                 <p style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>No lobbies available</p>
-                                <p style={{ fontSize: '0.9rem' }}>Be the first to create one!</p>
                             </div>
                         ) : (
-                            lobbies.map((lobby) => (
-                                <div
-                                    key={lobby.id}
-                                    style={{
-                                        background: 'white',
-                                        padding: '1.5rem',
-                                        borderRadius: 'var(--radius)',
-                                        border: '1px solid var(--border-light)',
-                                        boxShadow: 'var(--shadow)',
-                                        transition: 'transform 0.2s, box-shadow 0.2s',
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.transform = 'translateY(-4px)';
-                                        e.currentTarget.style.boxShadow = '0 8px 16px rgba(0, 0, 0, 0.15)';
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.transform = 'translateY(0)';
-                                        e.currentTarget.style.boxShadow = 'var(--shadow)';
-                                    }}
-                                >
-                                    <h3 style={{ 
-                                        margin: '0 0 0.5rem 0',
-                                        color: 'var(--text-dark)',
-                                        fontSize: '1.3rem'
-                                    }}>
-                                        {lobby.name}
-                                    </h3>
-                                    <p style={{ 
-                                        margin: '0 0 1rem 0', 
-                                        color: 'var(--text-medium)', 
-                                        fontSize: '0.9rem',
-                                        minHeight: '2.5rem'
-                                    }}>
-                                        {lobby.description}
-                                    </p>
-                                    
-                                    {/* Stats */}
-                                    <div style={{ 
-                                        display: 'flex', 
-                                        gap: '1rem', 
-                                        marginBottom: '1rem',
-                                        fontSize: '0.85rem',
-                                        color: 'var(--text-medium)'
-                                    }}>
-                                        <div>
-                                            <strong>Rounds:</strong> {lobby.numberRounds}
-                                        </div>
-                                        <div>
-                                            <strong>Players:</strong> {lobby.numberOfPlayers}/{lobby.maxPlayers}
-                                        </div>
-                                    </div>
+                            lobbies.map((lobby) => {
+                                const isUserInMatch = userId && lobby.playerIds?.includes(Number(userId));
+                                const isFinished = !lobby.isStarted && lobby.matchId;
+                                const isWaiting = !lobby.isStarted && !lobby.matchId;
 
-                                    {/* Status Badge */}
-                                    <div style={{
-                                        display: 'inline-block',
-                                        padding: '0.4rem 0.8rem',
-                                        borderRadius: '20px',
-                                        fontSize: '0.85rem',
-                                        fontWeight: 'bold',
-                                        backgroundColor: lobby.isStarted ? '#fff3e0' : '#e8f5e9',
-                                        color: lobby.isStarted ? '#e65100' : '#2e7d32',
-                                        marginBottom: '1rem'
-                                    }}>
-                                        {lobby.isStarted ? '🎮 In Progress' : '⏳ Waiting'}
-                                    </div>
+                                // Badge Styles
+                                let badgeText = '⏳ Waiting';
+                                let badgeBg = '#e8f5e9';
+                                let badgeColor = '#2e7d32';
 
-                                    {/* Action Button */}
-                                    {!lobby.isStarted && lobby.numberOfPlayers < lobby.maxPlayers ? (
-                                        <button
-                                            onClick={() => handleJoinLobby(lobby.id)}
-                                            className="create-lobby-btn"
-                                            style={{ 
-                                                width: '100%',
-                                                marginTop: '0.5rem',
-                                                background: 'linear-gradient(135deg, var(--primary-color), var(--secondary-color))'
-                                            }}
-                                        >
-                                            Join Lobby
-                                        </button>
-                                    ) : !lobby.isStarted && lobby.numberOfPlayers >= lobby.maxPlayers ? (
-                                        <div style={{
-                                            width: '100%',
-                                            padding: '0.75rem',
-                                            backgroundColor: '#ffecb3',
-                                            color: '#f57c00',
-                                            borderRadius: 'var(--radius)',
-                                            textAlign: 'center',
-                                            fontWeight: '600',
-                                            fontSize: '0.9rem'
-                                        }}>
-                                            🔒 Lobby Full
+                                if (isFinished) {
+                                    badgeText = '✅ Finished';
+                                    badgeBg = '#e3f2fd';
+                                    badgeColor = '#1565c0';
+                                } else if (lobby.isStarted) {
+                                    badgeText = '🎮 In Progress';
+                                    badgeBg = '#fff3e0';
+                                    badgeColor = '#e65100';
+                                }
+
+                                return (
+                                    <div key={lobby.id} style={{ background: 'white', padding: '1.5rem', borderRadius: 'var(--radius)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow)', transition: 'transform 0.2s' }}>
+                                        <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--text-dark)', fontSize: '1.3rem' }}>{lobby.name}</h3>
+                                        <p style={{ margin: '0 0 1rem 0', color: 'var(--text-medium)', fontSize: '0.9rem', minHeight: '2.5rem' }}>{lobby.description}</p>
+
+                                        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', fontSize: '0.85rem', color: 'var(--text-medium)' }}>
+                                            <div><strong>Rounds:</strong> {lobby.numberRounds}</div>
+                                            <div><strong>Players:</strong> {lobby.numberOfPlayers}/{lobby.maxPlayers}</div>
                                         </div>
-                                    ) : null}
-                                </div>
-                            ))
+
+                                        <div style={{ display: 'inline-block', padding: '0.4rem 0.8rem', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 'bold', backgroundColor: badgeBg, color: badgeColor, marginBottom: '1rem' }}>
+                                            {badgeText}
+                                        </div>
+
+                                        {/*BUTTON LOGIC */}
+                                        {lobby.isStarted && lobby.matchId ? (
+                                            isUserInMatch ? (
+                                                <button
+                                                    onClick={() => navigate(`/game/${lobby.matchId}`)}
+                                                    className="create-lobby-btn"
+                                                    style={{
+                                                        width: '100%',
+                                                        marginTop: '0.5rem',
+                                                        background: 'linear-gradient(135deg, #ff9800, #f57c00)'
+                                                    }}
+                                                >
+                                                    🔄 Reconnect
+                                                </button>
+                                            ) : null
+                                        ) : isWaiting && lobby.numberOfPlayers < lobby.maxPlayers ? (
+                                            <button
+                                                onClick={() => handleJoinLobby(lobby.id)}
+                                                className="create-lobby-btn"
+                                                style={{ width: '100%', marginTop: '0.5rem', background: 'linear-gradient(135deg, var(--primary-color), var(--secondary-color))' }}
+                                            >
+                                                Join Lobby
+                                            </button>
+                                        ) : isWaiting && lobby.numberOfPlayers >= lobby.maxPlayers ? (
+                                            <div style={{ width: '100%', padding: '0.75rem', backgroundColor: '#ffecb3', color: '#f57c00', borderRadius: 'var(--radius)', textAlign: 'center', fontWeight: '600', fontSize: '0.9rem' }}>
+                                                🔒 Lobby Full
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                );
+                            })
                         )}
                     </div>
 
-                    {/* Create Lobby Button */}
                     <div style={{ textAlign: 'center' }}>
-                        <button
-                            onClick={() => navigate('/create-lobby')}
-                            className="create-lobby-btn"
-                            style={{ 
-                                padding: '1rem 2.5rem',
-                                fontSize: '1.1rem',
-                                background: 'linear-gradient(135deg, var(--primary-color), var(--secondary-color))'
-                            }}
-                        >
+                        <button onClick={() => navigate('/create-lobby')} className="create-lobby-btn" style={{ padding: '1rem 2.5rem', fontSize: '1.1rem', background: 'linear-gradient(135deg, var(--primary-color), var(--secondary-color))' }}>
                             ➕ Create New Lobby
                         </button>
                     </div>

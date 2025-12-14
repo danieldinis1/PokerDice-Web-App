@@ -10,7 +10,7 @@ import { getRankName } from "../../utils/rankUtils";
 import '../../styles/MatchPage.css';
 
 export  function GamePage() {
-  const {lobbyId} = useParams();
+  const {gameId} = useParams();
   const navigate = useNavigate();
   const { userId } = useAuth();
   const [playerInfo, setPlayerInfo] = useState<PlayerInfo[] | null>(null);
@@ -21,9 +21,9 @@ export  function GamePage() {
   
   const [lockedDice, setLockedDice] = useState<boolean[]>([false, false, false, false, false]);
 
-  useMatchEventListener(lobbyId, (event) => {
+  useMatchEventListener(gameId, (event) => {
     console.log("Match event received:", event.type, event.data);
-    const currentMatchId = Number(lobbyId);
+    const currentMatchId = Number(gameId);
     
     switch (event.type) {
       case "dice-rolled":
@@ -157,7 +157,7 @@ export  function GamePage() {
   const handleRoll = async () => {
     try{
       const holdValues = getHoldValues();
-      await matchesService.rollDice(Number(lobbyId), Number(currRound), { values: holdValues });
+      await matchesService.rollDice(Number(gameId), Number(currRound), { values: holdValues });
       
       // Resetar locks após o roll
       resetLocks();
@@ -175,7 +175,7 @@ export  function GamePage() {
 
   const handleSkip = async() =>{
     try {
-      await matchesService.skipTurn(Number(lobbyId),Number(currRound));
+      await matchesService.skipTurn(Number(gameId),Number(currRound));
     }
     catch (err) {
       if (err instanceof ApiError) {
@@ -190,12 +190,12 @@ export  function GamePage() {
 
   const fetchMatchDetails = async () => {
     try {
-      const match = (await matchesService.getMatch(Number(lobbyId)))
+      const match = (await matchesService.getMatch(Number(gameId)))
       setMatch(match)
       setCurrRound(match.currentRound)
-      const playerInfo = await matchesService.getPlayerInfo(Number(lobbyId),match.currentRound);
+      const playerInfo = await matchesService.getPlayerInfo(Number(gameId),match.currentRound);
       setPlayerInfo(playerInfo);
-      const currentTurn = await matchesService.getTurn(Number(lobbyId),match.currentRound);
+      const currentTurn = await matchesService.getTurn(Number(gameId),match.currentRound);
       setTurn(currentTurn.currentPlayer);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -208,7 +208,7 @@ export  function GamePage() {
 
   useEffect(() => {
     fetchMatchDetails();
-  }, [lobbyId]);
+  }, [gameId]);
 
   if (error) return <ProtectedLayout><div className="match-status-message" style={{color: '#fca5a5'}}>Error: {error}</div></ProtectedLayout>;
   if (!playerInfo) return <ProtectedLayout><div className="match-status-message">Loading players...</div></ProtectedLayout>;
@@ -223,7 +223,7 @@ export  function GamePage() {
           <div className="match-header">
             <h2>🎲 Poker Dice Match 🎲</h2>
             <div className="match-info-group">
-              <span className="lobby-badge">Lobby #{lobbyId}</span>
+              <span className="lobby-badge">Lobby #{match?.lobbyId || '?'}</span>
               <span className="round-badge">Round {currRound}/{match?.maxRounds || '?'}</span>
             </div>
           </div>

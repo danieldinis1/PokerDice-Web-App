@@ -53,6 +53,7 @@ export interface Lobby {
   numberOfPlayers: number;
   isStarted: boolean;
   matchId?: number | null;
+  playerIds: number[];
 }
 
 // POST /api/lobbies - Create lobby input
