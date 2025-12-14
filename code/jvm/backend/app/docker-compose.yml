@@ -24,3 +24,16 @@ services:
       DB_URL: "jdbc:postgresql://pokerdice-postgres:5432/db?user=dbuser&password=postgres"
     ports:
       - 8080:8080
+
+  
+  nginx:
+    container_name: pokerdice-nginx
+    build:
+      context: ../../../../
+      dockerfile: code/jvm/Backend/app/docker/Dockerfile-nginx
+    ports:
+      - 3000:3000
+      - 3001:3001
+      - 4000:4000
+    depends_on:
+      - pokerdice-jvm
