@@ -120,7 +120,7 @@ class HandsServiceTests {
                 repoGameHands,
             )
 
-        handsService = HandsService(trxManager, eventManager)
+        handsService = HandsService(trxManager, eventManager, mock(LobbyEventManager::class.java))
     }
 
     @Test

@@ -28,6 +28,7 @@ sealed class HandsError {
 class HandsService(
     private val trxManager: TransactionManager,
     private val eventManager: MatchEventManager,
+    private val lobbyEventManager: LobbyEventManager,
 ) {
     private fun removePlayersWithInsufficientBalance(
         trx: pt.isel.repository.Transaction,
@@ -94,6 +95,8 @@ class HandsService(
             if (finalWinnerId != null) {
                 trx.repoMatches.setWinner(matchId, finalWinnerId)
                 eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
+                // Notify all users that the lobby is deleted
+                lobbyEventManager.notifyLobbyDeleted(match.lobbyId)
                 trx.repoLobbies.deleteById(match.lobbyId)
             }
             return true
@@ -111,6 +114,8 @@ class HandsService(
                 if (lastPlayer != null) {
                     trx.repoMatches.setWinner(matchId, lastPlayer.id)
                     eventManager.notifyMatchEnded(matchId, match.lobbyId, lastPlayer.id, playersInMatchIds)
+                    // Notify all users that the lobby is deleted
+                    lobbyEventManager.notifyLobbyDeleted(match.lobbyId)
                     trx.repoLobbies.deleteById(match.lobbyId)
                 }
             } else {
@@ -118,6 +123,8 @@ class HandsService(
                 if (finalWinnerId != null) {
                     trx.repoMatches.setWinner(matchId, finalWinnerId)
                     eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
+                    // Notify all users that the lobby is deleted
+                    lobbyEventManager.notifyLobbyDeleted(match.lobbyId)
                     trx.repoLobbies.deleteById(match.lobbyId)
                 }
             }

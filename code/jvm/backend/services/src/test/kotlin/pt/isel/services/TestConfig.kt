@@ -85,7 +85,8 @@ class TestConfig {
     fun handsService(
         trxManager: TransactionManagerInMem,
         eventManager: MatchEventManager,
-    ) = HandsService(trxManager, eventManager)
+        lobbyEventManager: LobbyEventManager,
+    ) = HandsService(trxManager, eventManager, lobbyEventManager)
 
     @Bean
     fun lobbyService(

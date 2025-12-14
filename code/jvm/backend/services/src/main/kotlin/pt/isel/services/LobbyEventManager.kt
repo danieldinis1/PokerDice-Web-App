@@ -155,6 +155,22 @@ class LobbyEventManager {
         sendEventToAll(Event.LobbyUpdated(lobbyId, lobbyPlayerIds.size, lobbyPlayerIds.size, true, Instant.now()))
     }
 
+    // Notify when a lobby is deleted (e.g., after match ends or host leaves)
+    fun notifyLobbyDeleted(lobbyId: Int) =
+        lock.withLock {
+            logger.info("Lobby $lobbyId deleted")
+            // Send lobby-updated event with currentPlayers = 0 to indicate deletion
+            val event =
+                Event.LobbyUpdated(
+                    lobbyId = lobbyId,
+                    currentPlayers = 0,
+                    maxPlayers = 0,
+                    isStarted = false,
+                    timestamp = Instant.now(),
+                )
+            sendEventToAll(event)
+        }
+
     // Send event to specific lobby players
     private fun sendEventToLobby(
         event: Event,

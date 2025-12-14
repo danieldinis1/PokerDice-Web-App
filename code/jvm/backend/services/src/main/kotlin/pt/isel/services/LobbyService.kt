@@ -194,6 +194,9 @@ class LobbyService(
                     lobbyPlayerIds = lobbyPlayerIds,
                 )
 
+                // Notify all users that the lobby is deleted
+                lobbyEventManager.notifyLobbyDeleted(lobbyId)
+
                 trx.repoLobbies.deleteById(lobbyId)
                 return@run success(Unit)
             }

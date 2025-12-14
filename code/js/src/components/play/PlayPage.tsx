@@ -118,6 +118,28 @@ export function PlayPage() {
                 );
                 break;
 
+            case "lobby-updated":
+                // If currentPlayers is 0, the lobby was deleted
+                if (event.data.currentPlayers === 0) {
+                    setLobbies((prev) =>
+                        prev.filter((lobby) => lobby.id !== event.data.lobbyId)
+                    );
+                } else {
+                    // Update lobby information
+                    setLobbies((prev) =>
+                        prev.map((lobby) =>
+                            lobby.id === event.data.lobbyId
+                                ? {
+                                    ...lobby,
+                                    numberOfPlayers: event.data.currentPlayers,
+                                    isStarted: event.data.isStarted
+                                }
+                                : lobby
+                        )
+                    );
+                }
+                break;
+
             case "match-ended":
                 if (event.data.lobbyId) {
                     const idToRemove = Number(event.data.lobbyId);
