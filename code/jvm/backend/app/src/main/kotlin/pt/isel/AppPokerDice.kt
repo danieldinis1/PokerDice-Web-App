@@ -38,8 +38,10 @@ class PipelineConfigurer(
     override fun addCorsMappings(registry: CorsRegistry) {
         registry
             .addMapping("/**")
-            .allowedOrigins("http://localhost:5173") // Vite dev server
-            .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+            .allowedOrigins(
+                "http://localhost:5173", // Vite dev server
+                "http://localhost:4000", // Nginx production
+            ).allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
             .allowedHeaders("*")
             .allowCredentials(true) // Importante para cookies!
             .maxAge(3600)

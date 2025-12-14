@@ -60,10 +60,16 @@ npm run dev
 
 #### **Production Mode (with Nginx)**
 
+```bash
+cd code/js
+npm run build
 ```
-TODO()
+```bash
+cd code/jvm/backend
+./gradlew ./buildImageAll
+./gradlew ./allUp
 ```
-
+Nginx is deployed on port 4000!
 ---
 
 ## 🛠️ Common Commands

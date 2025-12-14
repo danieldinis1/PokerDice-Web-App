@@ -51,6 +51,7 @@ kotlin {
 /**
  * Docker related tasks
  */
+val dockerImageNginx = "pokerdice-nginx"
 val dockerImageJvm = "pokerdice-jvm"
 val dockerImagePostgres = "pokerdice-postgres"
 val dockerImageUbuntu = "pokerdice-ubuntu"
@@ -100,10 +101,16 @@ tasks.register<Exec>("buildImageUbuntu") {
     commandLine(dockerExe, "build", "-t", dockerImageUbuntu, "-f", "docker/Dockerfile-ubuntu", ".")
 }
 
+tasks.register<Exec>("buildImageNginx") {
+    commandLine(dockerExe, "build", "-t", dockerImageNginx, "-f", "code/jvm/Backend/app/docker/Dockerfile-nginx", ".")
+    workingDir(file("../../../../"))
+}
+
 tasks.register("buildImageAll") {
     dependsOn("buildImageJvm")
     dependsOn("buildImagePostgres")
     dependsOn("buildImageUbuntu")
+    dependsOn("buildImageNginx")
 }
 
 tasks.register<Exec>("allUp") {
