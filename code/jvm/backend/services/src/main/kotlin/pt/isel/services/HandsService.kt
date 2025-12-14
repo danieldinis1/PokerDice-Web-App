@@ -101,6 +101,7 @@ class HandsService(
                 trx.repoLobbies.deleteById(match.lobbyId)
             } else {
                 eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
+                lobbyEventManager.notifyLobbyDeleted(match.lobbyId)
                 trx.repoLobbies.deleteById(match.lobbyId)
             }
             return true
