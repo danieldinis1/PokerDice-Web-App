@@ -135,7 +135,7 @@ export function UserProfile() {
           <div className="stat-item">
             <div className="stat-icon">🎲</div>
             <div className="stat-value">{userStats.matchesPlayed}</div>
-            <div className="stat-label">Matches Played</div>
+            <div className="stat-label">Matches Finished</div>
           </div>
 
           <div className="stat-item">
