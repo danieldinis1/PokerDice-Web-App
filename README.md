@@ -72,6 +72,20 @@ cd code/jvm/backend
 Nginx is deployed on port 4000!
 ---
 
+### **Running Tests**
+Backend
+```bash
+cd code/jvm/backend
+./gradlew clean build
+```
+
+Frontend
+```bash
+cd code/js
+npx playwright install
+npm run test
+```
+
 ## 🛠️ Common Commands
 
 | Command | Description |
