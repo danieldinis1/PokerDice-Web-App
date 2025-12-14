@@ -37,9 +37,9 @@ create table dbo.LOBBY_PLAYERS
 
 create table dbo.MATCHES(
     id serial primary key,
-    lobbyId integer references dbo.LOBBIES(id) on delete cascade not null,
+    lobbyId integer references dbo.LOBBIES(id) on delete set null,
     current_round integer not null,
-    max_rounds integer not null,
+    max_rounds integer not null,    
     winnerId integer references dbo.USERS(id) on delete cascade
 );
 
