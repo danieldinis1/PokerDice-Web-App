@@ -4,6 +4,7 @@ import jakarta.inject.Named
 import pt.isel.domain.game.Dice
 import pt.isel.domain.game.GameHand
 import pt.isel.domain.game.Hand
+import pt.isel.repository.Transaction
 import pt.isel.repository.TransactionManager
 
 sealed class HandsError {
@@ -58,7 +59,7 @@ class HandsService(
     }
 
     private fun handleRoundEnd(
-        trx: pt.isel.repository.Transaction,
+        trx: Transaction,
         matchId: Int,
         roundNumber: Int,
         roundBet: Int,
@@ -97,6 +98,9 @@ class HandsService(
                 eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
                 // Notify all users that the lobby is deleted
                 lobbyEventManager.notifyLobbyDeleted(match.lobbyId)
+                trx.repoLobbies.deleteById(match.lobbyId)
+            } else {
+                eventManager.notifyMatchEnded(matchId, match.lobbyId, finalWinnerId, playersInMatchIds)
                 trx.repoLobbies.deleteById(match.lobbyId)
             }
             return true
