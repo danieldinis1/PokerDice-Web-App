@@ -15,8 +15,8 @@ const authors = [
     {
         name: "Rodrigo Meneses",
         email: "50542@alunos.isel.pt",
-        githubLink: "https://github.com/rodrigobmeneses17",
-        image: "https://github.com/rodrigobmeneses17.png"
+        githubLink: "https://github.com/rodrigombmeneses17",
+        image: "https://github.com/rodrigombmeneses17.png"
     },
     {
         name: "Afonso Santos",
